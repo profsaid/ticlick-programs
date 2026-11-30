@@ -681,7 +681,9 @@ svg[data-ic="tc-stages"]>*,svg[data-ic="tc-pipeline"]>*,svg[data-ic="tc-ranking"
   .ntf-sk i{flex:none;width:40px;height:40px;border-radius:9999px;background:#F5F3F6}
   .ntf-sk span{flex:1;display:flex;flex-direction:column;gap:8px;justify-content:center}
   .ntf-sk b{height:10px;border-radius:6px;background:#F5F3F6}.ntf-sk b:nth-child(1){width:45%}.ntf-sk b:nth-child(2){width:90%}.ntf-sk b:nth-child(3){width:25%}
-  /* ===== Table style: New (prototype switch) — dense grid, row numbers, header type icons, groups, calculate footer, floating bulk bar ===== */
+  /* Bell focus state (Figma 24101:555033): open or keyboard focus = primary-100 fill + bold icon */
+[data-act="notif"][aria-expanded="true"],[data-act="notif"]:focus-visible{background:#EFEAF6!important;border-color:#DED6EE!important;outline:none}
+/* ===== Table style: New (prototype switch) — dense grid, row numbers, header type icons, groups, calculate footer, floating bulk bar ===== */
   .tbl .rnum{display:none}
   body.tnew .tbl th,body.tnew .tbl td{height:44px;font-size:13px;border-right:1px solid #EFEAF6}
   body.tnew .tbl th{background:#fff;color:#584777;font-weight:500;border-bottom:1px solid #DED6EE}
@@ -1137,6 +1139,7 @@ function pageTitle(){const el=$('#page-title');if(!el)return;const[g,sub]=menuAc
  el.innerHTML=(back?`<a href="#${back[0]}" class="w-8 h-8 rounded-lg inline-flex items-center justify-center text-grey-700 hover:bg-primary-50 shrink-0" aria-label="Back to ${esc(back[1])}" title="Back to ${esc(back[1])}">${ic('arrowL',18)||'←'}</a>`:'')
   +`<span class="w-8 h-8 rounded-lg bg-primary-50 text-primary-1000 inline-flex items-center justify-center shrink-0">${ico||mi(MOD_ICO[g]||'category',18)}</span>${$('#page h1')?`<span class="font-semibold text-grey-1000 truncate">${esc(name)}</span>`:`<h1 class="text-base font-semibold text-grey-1000 truncate">${esc(name)}</h1>`}`
   +(PAGE_TB&&!$('#page>.tbl-page')?'':PAGE_TB?`<span class="w-px h-5 bg-primary-200 mx-2 shrink-0"></span><span class="flex items-center gap-1 shrink-0">${PAGE_TB}</span>`:'')}
+const BELL_ON='<svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M19.3399 14.49L18.3399 12.83C18.1299 12.46 17.9399 11.76 17.9399 11.35V8.82C17.9399 6.47 16.5599 4.44 14.5699 3.49C14.0499 2.57 13.0899 2 11.9899 2C10.8999 2 9.91994 2.59 9.39994 3.52C7.44994 4.49 6.09994 6.5 6.09994 8.82V11.35C6.09994 11.76 5.90994 12.46 5.69994 12.82L4.68994 14.49C4.28994 15.16 4.19994 15.9 4.44994 16.58C4.68994 17.25 5.25994 17.77 5.99994 18.02C7.93994 18.68 9.97994 19 12.0199 19C14.0599 19 16.0999 18.68 18.0399 18.03C18.7399 17.8 19.2799 17.27 19.5399 16.58C19.7999 15.89 19.7299 15.13 19.3399 14.49Z" fill="#5B31AA"/><path d="M14.8297 20.01C14.4097 21.17 13.2997 22 11.9997 22C11.2097 22 10.4297 21.68 9.87969 21.11C9.55969 20.81 9.31969 20.41 9.17969 20C9.30969 20.02 9.43969 20.03 9.57969 20.05C9.80969 20.08 10.0497 20.11 10.2897 20.13C10.8597 20.18 11.4397 20.21 12.0197 20.21C12.5897 20.21 13.1597 20.18 13.7197 20.13C13.9297 20.11 14.1397 20.1 14.3397 20.07C14.4997 20.05 14.6597 20.03 14.8297 20.01Z" fill="#5B31AA"/></svg>';
 function initShell(){
   $$('[data-icon]').forEach(el=>{el.innerHTML=SHELL_ICONS[el.dataset.icon]||''});
   const menu=$('#sidemenu');
@@ -4884,6 +4887,12 @@ let tabRaf=0;const sfxObs=new MutationObserver(ms=>{let open=0,close=0;for(const
  if(!tabRaf)tabRaf=requestAnimationFrame(()=>{tabRaf=0;decorateTabs();syncThh();tagIcons()})});
 sfxObs.observe(document.body,{childList:true,subtree:true});decorateTabs();tagIcons();
 initShell();onHash();
+/* Bell focus state: bold icon while open or keyboard-focused (Figma 24101:555033) */
+(()=>{const b=document.querySelector('button[data-act="notif"]');if(!b)return;let on=null;
+ const sync=()=>{const v=b.getAttribute('aria-expanded')==='true'||b.matches(':focus-visible');if(v===on)return;on=v;b.innerHTML=v?BELL_ON:SHELL_ICONS.navBell};
+ new MutationObserver(()=>setTimeout(sync,0)).observe(b,{attributes:true,attributeFilter:['aria-expanded']});
+ b.addEventListener('focus',()=>setTimeout(sync,0));b.addEventListener('blur',()=>setTimeout(sync,0));})();
+
 document.body.classList.add('tnew');
 $('#menu-tabs').addEventListener('scroll',e=>$('#logo-bar').classList.toggle('scrolled',e.target.scrollTop>4),{passive:true});
 showLoader(1200);
