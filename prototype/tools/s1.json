@@ -1,0 +1,2 @@
+[{"hash":"#reminders"},{"text":"All reminders","exact":true},{"shot":"rem"},{"eval":"[...document.querySelectorAll('[data-act=filterMenu]')].length"},
+ {"eval":"[...document.querySelectorAll('.side button, .side a, nav button')].map(b=>b.textContent.trim()).filter(Boolean).join(' | ').slice(0,1500)"}]

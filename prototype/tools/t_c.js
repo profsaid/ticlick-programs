@@ -1,0 +1,14 @@
+module.exports=async T=>{const {ev,W,log,shot,errs}=T;
+await ev(()=>{location.hash='#leads'});await W(900);
+await ev(()=>document.querySelector('#page [data-act=colSet][data-k=leads]').click());await W(400);
+log('footer before',await ev(()=>!!document.querySelector('.col-drawer [data-vupd],.col-drawer [data-vsave]')));
+await ev(()=>document.querySelectorAll('.col-drawer [data-cp]')[1].click());await W(300);
+log('footer after pin',await ev(()=>document.querySelector('.col-drawer [data-vupd]')?.textContent));
+await ev(()=>document.querySelector('.col-drawer [data-crn]').click());await W(200);
+await ev(()=>{const i=document.querySelector('[data-crni]');i.value='Mobile';i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter'}))});await W(400);
+log(await ev(()=>[...document.querySelectorAll('.col-drawer .col-row span.truncate')].slice(0,3).map(x=>x.textContent)));
+await ev(()=>document.querySelector('.col-drawer [data-vupd]').click());await W(300);
+await ev(()=>document.querySelector('.col-drawer [data-vname]')&&0);
+log(await ev(()=>!!document.querySelector('.col-drawer [data-vname]')));
+await shot('col1');
+};

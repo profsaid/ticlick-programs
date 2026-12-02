@@ -1,0 +1,4 @@
+[
+ {"click":"button[aria-label=Notifications]","w":700},
+ {"eval":"(()=>{const b=document.querySelector('button[aria-label=Notifications]');return {exp:b.getAttribute('aria-expanded'),html:b.innerHTML.slice(0,80),rules:[...document.styleSheets].flatMap(s=>{try{return [...s.cssRules]}catch(e){return []}}).filter(r=>r.selectorText&&r.selectorText.includes('data-act=\"notif\"')).map(r=>r.cssText.slice(0,120))}})()"}
+]

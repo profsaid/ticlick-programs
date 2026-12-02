@@ -1,0 +1,2 @@
+[{"eval":"location.hash='#lead'","w":600},
+ {"eval":"(()=>{const R=leadRec();return JSON.stringify({id:R.id,progs:R.progs,prog:fcGet(R,'prog'),opts:PROG_OPTS().slice(0,4),ex:S.T.progEx.slice(0,3).map(x=>x.name),sa:S.T.progSa.slice(0,2).map(x=>x.name),keys:Object.keys(R),exrow:Object.keys(S.T.progEx[0])})})()"}]

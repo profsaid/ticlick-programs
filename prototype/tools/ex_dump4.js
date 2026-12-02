@@ -1,0 +1,12 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const fs=require('fs');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();
+await p.route(/^https?:\/\//,r=>r.abort());
+await p.goto('file:///home/claude/ex/v2/build.html',{waitUntil:'load'});await p.waitForTimeout(800);
+const out=await p.evaluate(()=>S.leads.slice(0,120).map(r=>{fcSeed(r);const n=pxNotes(r);return {id:r.id,name:r.name,code:r.code,email:r.email,assigned:r.assigned&&r.assigned!=='—'?r.assigned:'',status:r.status,rank:r.rank,source:leadSrc(r),labels:r.labels||[],programs:r.f.prog,phone:r.f.phone,wa:r.f.wa,eng:r.f.eng,nat:r.f.nat,dob:r.f.age,gender:r.f.gender,created:r.created,notes:n.map(x=>({t:x.t,by:x.by,at:x.at,on:x.on,fu:x.fu||null})),dup:!!r.dup,archived:!!r.archived,partner:r.partner||''}}));
+fs.mkdirSync('/home/claude/ex/react/ticlick-crm/src/data',{recursive:true});
+fs.writeFileSync('/home/claude/ex/react/ticlick-crm/src/data/leads.json',JSON.stringify(out));
+console.log(out.length,JSON.stringify(out[3]).slice(0,900));
+const meta=await p.evaluate(()=>({LEAD_ST,LSRC,LABELS,ASG,EXPn:typeof EXP!=='undefined'?EXP:null,SAPn:typeof SAP!=='undefined'?SAP:null,FU_CLS:typeof FU_CLS!=='undefined'?FU_CLS:null,RANKC:typeof RANK_CLS!=='undefined'?RANK_CLS:null}));
+fs.writeFileSync('/home/claude/ex/react/extract/meta.json',JSON.stringify(meta));console.log(JSON.stringify(meta).slice(0,1200));
+await b.close()})();

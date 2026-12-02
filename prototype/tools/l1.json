@@ -1,0 +1,3 @@
+[{"eval":"location.hash='#lead'","w":900},
+ {"shot":"lp_app"},
+ {"eval":"document.querySelectorAll('[data-act=lpEditSec]').length"}]

@@ -1,0 +1,3 @@
+[{"hash":"#sa/applications","w":1500},{"click":"[data-act=filterMenu]","w":700},{"eval":"document.querySelector('.pop2, [role=dialog]')?.innerText.replace(/\\n+/g,' | ').slice(0,600)"},
+ {"eval":"(()=>{const sp=FSPEC.saApps.find(s=>s.id==='c_schools');S.xf.saApps.c_schools=new Set(['Offer received']);PG.saApps=1;render();return document.querySelector('.pager, [class*=Showing]')?.innerText||document.body.innerText.match(/Showing[^\\n]+/)[0]})()"},
+ {"shot":"saf2"}]

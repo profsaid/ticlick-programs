@@ -1,0 +1,6 @@
+[
+ {"click":"button[aria-label=Notifications]","w":700,"shot":"bell_open"},
+ {"eval":"(()=>{const b=document.querySelector('button[aria-label=Notifications]');const cs=getComputedStyle(b);return {exp:b.getAttribute('aria-expanded'),panel:!!document.querySelector('.ntf'),bg:cs.backgroundColor,bd:cs.borderColor,fill:b.querySelector('path').getAttribute('fill'),w:b.offsetWidth,h:b.offsetHeight}})()"},
+ {"key":"Escape","w":300},
+ {"eval":"(()=>{const b=document.querySelector('button[aria-label=Notifications]');return {stroke:b.querySelector('svg').getAttribute('stroke'),exp:b.getAttribute('aria-expanded'),bg:getComputedStyle(b).backgroundColor}})()"}
+]

@@ -1,0 +1,13 @@
+module.exports=async T=>{const {ev,W,log,p}=T;
+await ev(()=>{location.hash='#placements'});await W(900);
+await p.locator('#page tbody tr').first().locator('input[type=checkbox]').click();await W(400);
+log(await ev(()=>document.querySelector('#page').innerText.slice(0,200).replace(/\n/g,' | ')));
+log('plMore',await ev(()=>!!document.querySelector('#bulkbar [data-act=paxMore][data-k=cePlace]')));
+await p.click('#bulkbar [data-act=paxMore]');await W(300);
+await ev(()=>[...document.querySelectorAll('.pop2 button,.menu button,[role=menuitem]')].find(b=>/Assign placements/.test(b.textContent))?.click());await W(500);
+log(await ev(()=>document.body.innerText.match(/(assigned|skipped)[^\n]*/i)?.[0]));
+await ev(()=>{location.hash='#sa/applications'});await W(900);
+log(await ev(()=>[...document.querySelectorAll('#page thead th')].map(t=>t.textContent.trim()).filter(Boolean).join(' · ')));
+await ev(()=>{location.hash='#tracker'});await W(900);
+log(await ev(()=>[...document.querySelectorAll('#page tbody tr')].slice(0,3).map(r=>r.innerText.match(/(Paid|Unpaid)[^\n]*/)?.[0]).join(' / ')));
+};

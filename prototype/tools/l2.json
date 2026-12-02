@@ -1,0 +1,1 @@
+[{"eval":"(()=>{route='lead';try{const h=pgLead();return 'ok '+h.length}catch(e){return 'ERR '+e.message+' :: '+(e.stack||'').split('\\n').slice(0,4).join(' | ')}})()"}]

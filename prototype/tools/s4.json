@@ -1,0 +1,4 @@
+[{"hash":"#sa/applications","w":1200},{"eval":"[...document.querySelectorAll('thead th')].map(t=>t.innerText.trim()+(t.querySelector('.colf')?' [F]':'')).join(' | ')"},
+{"hash":"#leads/follow-ups","w":1000},{"eval":"[...document.querySelectorAll('thead th')].map(t=>t.innerText.trim()+(t.querySelector('.colf')?' [F]':'')).join(' | ')"},
+{"hash":"#tracker","w":1000},{"eval":"[...document.querySelectorAll('thead th')].map(t=>t.innerText.trim()+(t.querySelector('.colf')?' [F]':'')).join(' | ')"},
+{"hash":"#sa/tracker","w":1000},{"eval":"[...document.querySelectorAll('thead th')].map(t=>t.innerText.trim()+(t.querySelector('.colf')?' [F]':'')).join(' | ')"}]

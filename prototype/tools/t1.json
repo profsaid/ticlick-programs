@@ -1,0 +1,4 @@
+[{"eval":"location.hash='#lead'","w":600},
+ {"eval":"[...document.querySelectorAll('.pipe-f button')].map(b=>b.textContent+':'+b.className).join(' | ')"},
+ {"click":".pipe-f button:nth-child(9)","w":300},
+ {"eval":"[...document.querySelectorAll('.pipe-f button')].map(b=>b.textContent+':'+b.className).join(' | ')+' // '+document.querySelector('[data-act=leadStatusDD]').textContent"}]

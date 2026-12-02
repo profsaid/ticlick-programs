@@ -1,0 +1,2 @@
+module.exports=async T=>{const {ev,W,log}=T;await ev(()=>{location.hash='#tracker'});await W(1200);
+log(await ev(()=>{const t=document.querySelector('[aria-label="Ready to move"]');const f=t.closest('.fc');const o=x=>x.tagName+'.'+x.className+' w'+Math.round(x.getBoundingClientRect().width)+' l'+Math.round(x.getBoundingClientRect().left);return [o(f.parentElement),o(f),...[...f.children].map(o),...[...f.querySelector('.fc-v').children].map(o)].join('\n')+'\n'+getComputedStyle(f.querySelector('.fc-v')).cssText.slice(0,0)+getComputedStyle(f.querySelector('.fc-v')).flex}));};

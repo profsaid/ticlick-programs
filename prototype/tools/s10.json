@@ -1,0 +1,8 @@
+[{"hash":"#tasks","w":1000},
+ {"eval":"(()=>{S.cxCols.tasks=[{k:'cx_tasks_a',label:'Budget',t:'single',opts:['Low','High']}];render();return [...document.querySelectorAll('thead th')].map(t=>t.innerText.trim()).join('|')})()"},
+ {"click":"[data-act=colSet]","w":600},{"shot":"cs1"},
+ {"click":"[data-cxe]","w":500},{"shot":"cs2"},
+ {"eval":"(()=>{const i=document.querySelector('[data-xn]');i.value='Budget level';i.dispatchEvent(new Event('input',{bubbles:true}));document.querySelector('[data-xs]').click();return [...document.querySelectorAll('thead th')].map(t=>t.innerText.trim()).join('|')})()"},
+ {"eval":"localStorage.getItem('ticlick.cx')"},
+ {"click":"[data-coldrawer] [data-cxd]","w":500},{"eval":"[...document.querySelectorAll('thead th')].map(t=>t.innerText.trim()).join('|')+' :: '+localStorage.getItem('ticlick.cx')"},{"shot":"cs3"},
+ {"eval":"(()=>{const b=document.querySelector('.tst-u');b&&b.click();return [...document.querySelectorAll('thead th')].map(t=>t.innerText.trim()).join('|')})()"}]

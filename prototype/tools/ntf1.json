@@ -1,0 +1,12 @@
+[
+ {"click":"button[aria-label=Notifications]","w":120,"shot":"ntf_loading"},
+ {"eval":"new Promise(r=>setTimeout(r,700)).then(()=>{const p=document.querySelector('.ntf');const b=p.getBoundingClientRect();return {w:b.width,h:b.height,l:b.left,t:b.top,cards:p.querySelectorAll('.ntf-c').length,unread:p.querySelectorAll('.ntf-c.un').length,groups:[...p.querySelectorAll('.ntf-g')].map(x=>x.textContent),expanded:document.querySelector('button[aria-label=Notifications]').getAttribute('aria-expanded'),heights:[...p.querySelectorAll('.ntf-c')].slice(0,12).map(x=>Math.round(x.getBoundingClientRect().height))}})"},
+ {"shot":"ntf_all"},
+ {"eval":"(()=>{const l=document.querySelector('[data-ntfl]');l.scrollTop=9999;return l.scrollTop})()","w":200},
+ {"shot":"ntf_bottom"},
+ {"eval":"document.querySelector('[data-ntfl]').scrollTop=0"},
+ {"click":"[data-ntf=tab][data-v=unread]","shot":"ntf_unread"},
+ {"click":"[data-ntf=all]","w":500,"shot":"ntf_markall"},
+ {"eval":"document.querySelector('[data-ntf=all]').disabled"},
+ {"click":"[data-ntf=tab][data-v=all]","shot":"ntf_all_read"}
+]

@@ -1,0 +1,19 @@
+[
+ {"click":"button[aria-label=Notifications]","w":150,"shot":"ntf_loading"},
+ {"eval":"new Promise(r=>setTimeout(r,700)).then(()=>document.querySelector('.ntf-c.un')&&1)"},
+ {"click":".ntf-c.un","w":300},
+ {"eval":"({un:document.querySelectorAll('.ntf-c.un').length,markDisabled:document.querySelector('[data-ntf=all]').disabled,iconBg:document.querySelectorAll('.ntf-i')[1].style.background})"},
+ {"eval":"document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))||1"},
+ {"eval":"(()=>{const p=document.querySelector('.ntf');p.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));return {open:!!document.querySelector('.ntf'),focus:document.activeElement.getAttribute('aria-label'),exp:document.querySelector('button[aria-label=Notifications]').getAttribute('aria-expanded')}})()"},
+ {"click":"button[aria-label=Notifications]","w":200},
+ {"eval":"!!document.querySelector('.ntf')"},
+ {"click":"button[aria-label=Notifications]","w":200},
+ {"eval":"!!document.querySelector('.ntf')"},
+ {"click":"button[aria-label=Notifications]","w":200},
+ {"click":"#page","w":200},
+ {"eval":"!!document.querySelector('.ntf')"},
+ {"hash":"dashboard"},
+ {"click":"button[aria-label=Notifications]","w":200,"shot":"ntf_dash"},
+ {"click":"[data-ntf=close]","w":200},
+ {"eval":"({open:!!document.querySelector('.ntf'),focus:document.activeElement.getAttribute('aria-label')})"}
+]

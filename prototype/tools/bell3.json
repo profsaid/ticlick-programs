@@ -1,0 +1,5 @@
+[
+ {"click":"button[aria-label=Notifications]","w":600},
+ {"eval":"document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))","w":400},
+ {"eval":"(()=>{const b=document.querySelector('button[aria-label=Notifications]');return {stroke:b.querySelector('svg').getAttribute('stroke'),exp:b.getAttribute('aria-expanded'),panel:!!document.querySelector('.ntf'),bg:getComputedStyle(b).backgroundColor}})()"}
+]

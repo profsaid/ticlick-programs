@@ -1,0 +1,1 @@
+[{"hash":"#sa/applications","w":1500},{"shot":"saapps"},{"click":"[data-act=filterMenu]","w":700},{"eval":"[...document.querySelectorAll('.fpanel label, [class*=filter] .text-sm.font-medium, .fp-lbl')].map(e=>e.textContent.trim()).filter(Boolean).slice(0,30).join(' | ')"},{"shot":"saappsf"}]

@@ -1,0 +1,1 @@
+module.exports=async T=>{const {ev,log}=T;log(await ev(()=>Object.keys(V).filter(k=>/rot|ref|undo|reset|redo|repeat|back|arrow/i.test(k)).join(',')+' | ALIAS: '+Object.keys(ALIAS).filter(k=>/rot|ref|undo|reset|redo/i.test(k)).join(',')))};

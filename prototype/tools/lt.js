@@ -1,0 +1,12 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1512,height:950}});
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route(/^https?:\/\//,r=>r.abort());
+await p.goto('file:///home/claude/ex/v2/build.html',{waitUntil:'load'});await p.waitForTimeout(800);
+const W=ms=>p.waitForTimeout(ms),ev=(f,a)=>p.evaluate(f,a),clk=async s=>{await p.click(s,{timeout:3000});await W(250)},shot=n=>p.screenshot({path:'/home/claude/ex/shots/'+n+'.png'});
+const log=(...a)=>console.log(...a);
+await ev(()=>{location.hash='#lead'});await W(900);
+const tab=async t=>{await ev(t=>[...document.querySelectorAll('.ptabs-f button')].find(x=>x.textContent.trim()===t).click(),t);await W(800)};
+global.T={p,W,ev,clk,shot,log,tab,errs};
+const sc=require('./'+process.argv[2]);await sc(T);
+console.log('errors',errs);await b.close()})();

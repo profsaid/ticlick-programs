@@ -1,0 +1,10 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+const fs=require('fs');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();
+await p.route(/^https?:\/\//,r=>r.abort());
+await p.goto('file:///home/claude/ex/v2/build.html',{waitUntil:'load'});await p.waitForTimeout(800);
+const out=await p.evaluate(()=>{const g=n=>{try{return eval(n)}catch(e){return null}};
+ return {V:g('V'),ALIAS:g('ALIAS'),ROT:g('ROT'),MIMAP:g('MIMAP'),TCL:g('TCL'),TCB:g('TCB')}});
+fs.writeFileSync('/home/claude/ex/react/extract/icons.json',JSON.stringify(out));
+console.log(Object.keys(out.V||{}).length,Object.keys(out.ALIAS||{}).length,Object.keys(out.ROT||{}).length,Object.keys(out.MIMAP||{}).length);console.log(Object.keys(out.TCL||{}).length,Object.keys(out.TCB||{}).length);
+await b.close()})();

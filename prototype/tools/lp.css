@@ -1,0 +1,11 @@
+/* ===== Lead profile interactions ===== */
+.lp-sk{display:flex;flex-direction:column;gap:12px}
+.lp-sk .h{height:28px;width:220px;border-radius:8px}
+.lp-sk .c{display:flex;gap:12px;padding:16px;border:1px solid #DED6EE;border-radius:12px}
+.lp-sk i{flex:none;width:40px;height:40px;border-radius:9999px}
+.lp-sk span{flex:1;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.lp-sk b{display:block;height:12px;border-radius:6px}
+.lp-sk b:last-child{width:60%}
+.lp-sk .h,.lp-sk i,.lp-sk b{background:linear-gradient(90deg,#F5F3F6 25%,#EFEAF6 50%,#F5F3F6 75%);background-size:200% 100%;animation:lpsk 1.2s linear infinite}
+@keyframes lpsk{to{background-position:-200% 0}}
+.lp-edit .fc{min-height:40px}

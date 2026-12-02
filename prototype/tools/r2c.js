@@ -1,0 +1,16 @@
+module.exports=async T=>{const {ev,W,log,shot,p}=T;
+await ev(()=>{location.hash='#tracker'});await W(1200);
+await ev(()=>{const c=document.querySelector('#page th[data-k=plc],#page .stg-cell');(c||document.body).scrollIntoView({inline:'start'})});await W(300);
+await ev(()=>{const t=document.querySelector('#page .tscroll,#page [data-tscroll]')||document.querySelector('#page table').parentElement;const th=[...document.querySelectorAll('#page th')].find(h=>h.innerText.trim()==='Stage');t.scrollLeft=th.offsetLeft-300});await W(300);
+await shot('r2_7_stage');
+log('stage ticks x:',await ev(()=>[...document.querySelectorAll('.stg-cell')].map(c=>{const t=c.querySelector('[aria-label="Ready to move"]');return t?Math.round(t.getBoundingClientRect().left):null}).filter(Boolean).join(',')));
+await ev(()=>{const t=document.querySelector('#page table').parentElement;const th=[...document.querySelectorAll('#page th')].find(h=>h.innerText.trim()==='Placement');t.scrollLeft=th.offsetLeft-400});await W(300);
+await shot('r2_8_place');
+log('8 cells:',await ev(()=>[...new Set([...document.querySelectorAll('.pl-cell')].map(c=>c.innerText.replace(/\s+/g,' ')))].join(' | ')));
+await ev(()=>document.querySelector('[data-act=plOpen]').click());await W(400);await shot('r2_8_pop');
+log('8 pop:',await ev(()=>document.querySelector('.pop2')?.innerText.replace(/\s+/g,' ')));
+await ev(()=>document.querySelector('.pop2 [data-plr]').click());await W(400);
+log('8 after reject:',await ev(()=>document.querySelector('.pop2')?.innerText.replace(/\s+/g,' ')));await shot('r2_8_pop_rej');
+await ev(()=>document.querySelector('.pop2 [data-pla]').click());await W(400);
+log('8 after approve pop gone:',await ev(()=>!document.querySelector('.pop2')),'toast',await ev(()=>document.querySelector('.toast,[role=status]')?.innerText));
+};

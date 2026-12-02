@@ -1,0 +1,12 @@
+module.exports=async T=>{const {ev,W,log,p}=T;
+await ev(()=>{location.hash='#sa/applications'});await W(1000);
+await ev(()=>{const th=[...document.querySelectorAll('#page thead th')].find(t=>t.textContent.trim()==='Assigned to');th.querySelector('[data-act=colFilt]').click()});await W(400);
+await p.fill('.pop2 [data-cq]','sa');await W(200);await p.click('.pop2 [data-cclr]');await W(400);
+log('col: search "sa" + Select all ->',await ev(()=>[...S.colF.saApps.assigned].join(', ')));
+await p.keyboard.press('Escape');
+await ev(()=>{location.hash='#leads'});await W(900);
+await ev(()=>[...document.querySelectorAll('#page button')].find(x=>/^Filter/.test(x.textContent.trim())).click());await W(400);
+const id=await ev(()=>{const b=[...document.querySelectorAll('[data-ff]')].find(b=>b.closest('.ff').querySelector('.ff-lbl').textContent==='Programs');b.click();return b.dataset.ff});await W(300);
+await p.fill('.ff-menu [data-fsq]','usa');await W(200);await p.click('.ff-menu [data-fall]');await W(300);
+log('panel: search "usa" + Select all ->',await ev(()=>document.querySelector('[data-ff]')&&[...document.querySelectorAll('[data-ff]')].find(b=>b.closest('.ff').querySelector('.ff-lbl').textContent==='Programs').innerText));
+};
