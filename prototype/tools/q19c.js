@@ -1,0 +1,11 @@
+module.exports=async T=>{const {ev,W,log,shot}=T;await ev(()=>{location.hash='#leads'});await W(1000);
+await ev(()=>H.pvOpen({dataset:{id:S.leads[0].id},matches:()=>false}));await W(600);
+const row=()=>ev(()=>document.querySelectorAll('#pv-layer .pv-tags')[1]?.innerText.replace(/\s+/g,' '));
+await ev(()=>document.querySelectorAll('#pv-layer .pv-tags')[1].querySelector('[data-act]').click());await W(300);
+await ev(()=>[...document.querySelectorAll('.fc-list [role=option], .fc-list button, .fc-list li')].find(x=>/Interested/.test(x.innerText))?.click());await W(500);
+log('after status:',await row(),'lead=',await ev(()=>S.leads[0].status),'table row:',await ev(()=>document.querySelector('tbody tr')?.innerText.includes('Interested')));
+const acts=await ev(()=>document.querySelectorAll('#pv-layer .pv-tags')[1].querySelectorAll('[data-act]').length);
+await ev(()=>{const a=document.querySelectorAll('#pv-layer .pv-tags')[1].querySelectorAll('[data-act]');a[a.length-1].click()});await W(300);
+log('rank list',await ev(()=>document.querySelector('.fc-list')?.innerText.replace(/\n/g,'|')));
+await ev(()=>[...document.querySelectorAll('.fc-list [role=option], .fc-list button, .fc-list li')].find(x=>/Cold/.test(x.innerText))?.click());await W(500);
+log('after rank:',await row(),await ev(()=>S.leads[0].rank));await shot('q19c');};
