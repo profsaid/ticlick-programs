@@ -501,6 +501,7 @@ tailwind.config = {
   .tbl tr:not(.clickable) td.nm-td{cursor:default}
   [data-pin]{background:inherit}.tbl td[data-pin]{background:#fff}.tbl tr:hover td[data-pin]{background:#F7F5FB}.tbl td.pin-last,.tbl th.pin-last{box-shadow:8px 0 10px -8px rgba(46,25,85,.18)}
   .col-drawer{animation:pvIn 200ms cubic-bezier(.2,.8,.3,1)}
+.pv-asg{display:inline-flex;max-width:100%}.pv-asg .fc{margin:0 0 0 -6px;height:28px;min-height:28px;padding:0 2px 0 6px;border:0;border-radius:8px;display:inline-flex;align-items:center;gap:4px;width:auto;max-width:100%}.pv-asg .fc:hover,.pv-asg .fc:focus-visible{background:#F7F5FB}.pv-asg .fc-v{display:inline-flex;align-items:center;gap:6px;min-width:0}.pv-asg .fc-aff{position:static;transform:none;opacity:1;margin:0;color:#584777}
 .modal.mdrawer{width:440px;max-width:100%;height:100%;max-height:none;border-radius:0;padding:0;margin:0;display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(46,25,85,.18);overflow:hidden}
 .msub{width:440px;max-width:calc(100vw - 440px);align-self:center;height:auto;max-height:calc(100vh - 120px);background:#fff;display:flex;flex-direction:column;border-radius:16px 0 0 16px;overflow:hidden;box-shadow:-8px 0 32px rgba(46,25,85,.18);border:1px solid #E5DEF2;border-right:0;animation:pvIn 200ms cubic-bezier(.2,.8,.3,1)}.msub>.flex-1{min-height:0} /* 6 Dec: the sub-drawer is a shorter card than the main drawer */
 .inv-tbl{border:1px solid #E5DEF2;border-radius:12px;overflow:hidden}.inv-tbl .ih{display:grid;grid-template-columns:1fr 84px 104px 36px;background:#F7F5FB;font-size:13px;font-weight:500;color:#2E1955}.inv-tbl .ih>span{padding:10px 12px;border-right:1px solid #E5DEF2}.inv-tbl .ih>span:last-child{border-right:0}.inv-tbl .ir{display:grid;grid-template-columns:1fr 84px 104px 36px;border-top:1px solid #E5DEF2;align-items:center}.inv-tbl .ir input{height:40px;border:0;background:transparent;padding:0 12px;font-size:14px;width:100%;min-width:0}.inv-tbl .ir input:focus{outline:2px solid #5B31AA;outline-offset:-2px}.inv-tbl .ir input[aria-invalid=true]{background:#FDF2F2}
@@ -1375,7 +1376,7 @@ function xfRows(key,rows){const X=S.xf?.[key];if(X&&!FSPEC_MANUAL.has(key)&&!FSP
   if(sp.needs&&!(X[sp.needs]&&X[sp.needs].size))return;
   rows=rows.filter(r=>{const x=sp.get(r),a=Array.isArray(x)?x:(x?[x]:[]);return a.length?a.some(y=>v.has(y)):v.has('__none')})});
  const F=S.colF[key];if(F)Object.entries(F).forEach(([k,set])=>{if(k[0]!=='@'||!set||!set.size)return;const c=(COLS[key]||[]).find(x=>x.k===k.slice(1));if(!c||!c.dv)return;const t=[...set][0];rows=rows.filter(r=>dqMatch(t,c.dv(r)))});
- if(F)Object.entries(F).forEach(([k,set])=>{if(k[0]!=='#'||!set||!set.size)return;const c=(COLS[key]||[]).find(x=>x.k===k.slice(1));if(!c||!c.nc)return;const t=[...set][0];rows=rows.filter(r=>ncMatch(t,c.nc(r)))});
+ if(F)Object.entries(F).forEach(([k,set])=>{if(k[0]!=='#'||!set||!set.size)return;const c=(COLS[key]||[]).find(x=>x.k===k.slice(1));if(!c||!c.nc)return;rows=rows.filter(r=>ncMatch(set,c.nc(r)))});
  return rows}
 /* column filter for date columns: the same date options + No date */
 function colDatePop(anchor,key,c){const F=S.colF[key]||(S.colF[key]={}),set=F['@'+c.k]||(F['@'+c.k]=new Set()),nset=c.nc?(F['#'+c.k]||(F['#'+c.k]=new Set())):null;let mode=null;
@@ -1386,30 +1387,29 @@ function colDatePop(anchor,key,c){const F=S.colF[key]||(S.colF[key]={}),set=F['@
   p.innerHTML=`<div class="flex flex-col">${DQ_PRE.map(([t,l])=>`<button type="button" class="opt ${cur===t?'on':''}" data-dq="${t}"><span class="flex-1 text-left">${l}</span>${cur===t?TK:''}</button>`).join('')}
    ${DQ_MODE.map(([m,l])=>{const on=cur.startsWith(m+':'),op=on||mode===m;return `<button type="button" class="opt ${on?'on':''}" data-dm="${m}" aria-expanded="${op}"><span class="flex-1 text-left">${l}${on?` · <span class="text-grey-600">${fcFmtDate(cur.split(':')[1])}</span>`:''}</span>${vx('calendar',16)}</button>${op?`<div class="px-2.5 pb-2"><input type="date" class="w-full h-9 rounded-lg border border-primary-200 bg-[#FAF9FC] px-2.5 text-[13px]" data-di="${m}" value="${on?cur.split(':')[1]:''}" aria-label="${l}"></div>`:''}`}).join('')}
    <div class="border-t border-primary-100 mt-1 pt-1"><button type="button" class="opt ${cur==='none'?'on':''}" data-dq="none"><span class="flex-1 text-left">No date</span><span class="text-[11px] text-grey-500">${none}</span>${cur==='none'?TK:''}</button></div>
-   ${nset?(()=>{const nc=[...nset][0]||'',[op,v]=nc?nc.split(':'):['eq',''];return `<div class="border-t border-primary-100 mt-1 pt-2 px-1"><div class="text-xs font-medium text-grey-600 mb-1.5">Number of notes</div>
-    ${ncSeg(op)}<div class="flex items-center gap-1.5 mt-1.5">
-    <input type="number" min="0" step="1" inputmode="numeric" class="h-9 w-16 rounded-lg border border-primary-200 bg-[#FAF9FC] px-2 text-[13px] focus:border-primary-1000 focus:ring-0" data-ncv value="${esc(v)}" placeholder="0" aria-label="Number of notes">
-    <button type="button" class="h-9 px-3 rounded-lg bg-primary-1000 text-white text-[13px] font-medium hover:bg-primary-900" data-ncgo>Apply</button></div></div>`})():''}
-   <div class="flex items-center justify-between gap-2 px-1 pt-2 mt-2 border-t border-primary-100"><button class="text-xs font-medium text-red-600 hover:underline disabled:text-grey-400 disabled:no-underline shrink-0" data-cclr ${cur||nset?.size?'':'disabled'}>Clear Selection</button><span class="text-[11px] text-grey-500 truncate">${[cur?dqLabel(cur):'',nset?.size?ncLabel([...nset][0]):''].filter(Boolean).map(esc).join(' · ')}</span></div></div>`;
+   ${nset?`<div class="border-t border-primary-100 mt-1 pt-2"><div class="text-xs font-medium text-grey-600 mb-1 px-2.5">Number of notes</div><div class="max-h-[180px] overflow-y-auto">${ncOpts(key,c,nset).map(l=>`<label class="opt cursor-pointer"><input type="checkbox" class="ck" data-ncpick="${esc(l)}" ${nset.has(l)?'checked':''}><span class="flex-1 text-left">${esc(l)}</span></label>`).join('')}</div></div>`:''}
+   <div class="flex items-center justify-between gap-2 px-1 pt-2 mt-2 border-t border-primary-100"><button class="text-xs font-medium text-red-600 hover:underline disabled:text-grey-400 disabled:no-underline shrink-0" data-cclr ${cur||nset?.size?'':'disabled'}>Clear Selection</button><span class="text-[11px] text-grey-500 truncate">${[cur?dqLabel(cur):'',nset?.size?[...nset].join(', '):''].filter(Boolean).map(esc).join(' · ')}</span></div></div>`;
   p.querySelector('[data-di]')?.focus()};
  const apply=t=>{set.clear();if(t)set.add(t);PG[key]=1;render();closePop()};
  const ncGo=()=>{const i=p.querySelector('[data-ncv]'),v=i.value.trim();if(v===''||!Number.isInteger(+v)||+v<0){toast('Enter a whole number of notes');i.focus();return}nset.clear();nset.add(p.querySelector('[data-ncop]').value+':'+(+v));PG[key]=1;render();closePop()};
  draw();document.body.appendChild(p);const r=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(r.left-8,innerWidth-(c.nc?288:268)))+'px';p.style.top=(r.bottom+6)+'px';
  p.addEventListener('click',e=>{e.stopPropagation();const t=e.target;const q=t.closest('[data-dq]');if(q)return apply(q.dataset.dq);const m=t.closest('[data-dm]');if(m){mode=mode===m.dataset.dm?null:m.dataset.dm;draw();return}if(t.closest('[data-ncgo]'))return ncGo();if(t.closest('[data-cclr]')){nset?.clear();apply('')}});
  p.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.closest('[data-ncv]')){e.preventDefault();ncGo()}});
- p.addEventListener('change',e=>{const i=e.target.closest('[data-di]');if(i&&i.value)apply(i.dataset.di+':'+i.value)})}
+ p.addEventListener('change',e=>{const k2=e.target.closest('[data-ncpick]');if(k2){const l=k2.dataset.ncpick;k2.checked?nset.add(l):nset.delete(l);PG[key]=1;render();draw();return}const i=e.target.closest('[data-di]');if(i&&i.value)apply(i.dataset.di+':'+i.value)})}
 
 /* 2 Dec: participant tables use the order Saeed gave; whatever isn't listed follows (the stage-dependent ones). */
 const PAX_ORD={
  ceTrack:{ids:['x:assigned','stg','x:c_partner','sp','place','x:lbl','pay','visa','x:d_enrolled','x:d_reached','x:d_upd'],drop:['ready','doc','pstat','x:c_src','x:c_eng','x:d_screen','x:c_plc','x:c_stage'],lbl:{'x:assigned':'Assignee','x:c_partner':'Partner','sp':'Sponsor','place':'Placement Status','pay':'Invoice','visa':'Visa status','x:lbl':'Label','x:d_enrolled':'Enrolled date','x:d_reached':'Reached at','x:d_upd':'Last update'}},
  cePlace:{ids:['x:assigned','x:c_stage','place','gender','x:c_eng','visa','x:lbl','sp','host','x:c_partner','x:d_ps','x:d_pe'],drop:['doc','pay','pstat','x:c_pls','x:d_enrolled'],lbl:{'x:assigned':'Assignee','x:c_stage':'Stage','place':'Placement Status','gender':'Gender','x:c_eng':'English Level','visa':'Visa Status','x:lbl':'Labels','sp':'Sponsor','host':'Host Company','x:c_partner':'Partners','x:d_ps':'Participants Start Date','x:d_pe':'Participants End Date'}},
- ceDocs:{ids:['doc','x:c_stage','place','pay','visa','x:c_d_Passport','x:c_d_Photo','x:c_d_CV','x:c_d_Bank Statement','x:c_d_Medical Certificate','x:d_upd'],drop:['pstat'],lbl:{'doc':'Documents','x:c_stage':'Stages','place':'Placement Status','pay':'Payment Status','visa':'Visa Status','x:d_upd':'Last update'}}};
+ ceDocs:{ids:['asg','doc','x:c_stage','place','pay','visa','x:c_d_Passport','x:c_d_Photo','x:c_d_CV','x:c_d_Bank Statement','x:c_d_Medical Certificate','x:d_upd'],drop:['pstat'],lbl:{'doc':'Documents','x:c_stage':'Stages','place':'Placement Status','pay':'Payment Status','visa':'Visa Status','x:d_upd':'Last update'}}};
 function filterFields(key){return ncField(key,filterFields1(key))}
 /* 2 Dec (g): "Number of notes" sits right after "Note created date" in every filter panel that has a notes column; same state as the column filter */
 function ncField(key,out){const c=(COLS[key]||[]).find(x=>x.nc&&x.r===noteC)||(COLS[key]||[]).find(x=>x.nc);if(!c)return out;const F=S.colF[key]||(S.colF[key]={}),set=F['#'+c.k]||(F['#'+c.k]=new Set());
- const f={id:'ncnt',label:'Number of notes',type:'nc',cur:[...set][0]||'',set};const i=out.findIndex(x=>x.id==='ndate'||x.id==='x:ndate');out.splice(i<0?out.length:i+1,0,f);return out}
+ const f={id:'ncnt',label:'Number of notes',vals:ncOpts(key,c,set),set};const i=out.findIndex(x=>x.id==='ndate'||x.id==='x:ndate');out.splice(i<0?out.length:i+1,0,f);return out}
 function filterFields1(key){const out=filterFields0(key),O=PAX_ORD[key];if(!O)return out;
  if(key==='ceTrack'&&!out.some(f=>f.id==='stg')){out.push({id:'stg',label:'Stages',vals:EX_STG,set:S.cf.stg});const stg=S.cf.stg.size===1?[...S.cf.stg][0]:S.ceStg.ceTrack,SP=STEPS[stg]||[];out.forEach(f=>{const m=/^x:c_st(\d+)$/.exec(f.id);if(m&&SP[+m[1]])f.label=SP[+m[1]]})}
+ /* 6 Dec: Assignee filter on CE Documents (the table has no Assigned to column) */
+ if(key==='ceDocs'&&!out.some(f=>f.id==='asg')){const A=[...new Set(PAX.map(r=>r.assigned).filter(a=>a&&a!=='—'))].sort();out.unshift({id:'asg',label:'Assignee',vals:[...A,'Unassigned'],set:S.cf.asg})}
  if(!out.some(f=>f.id==='sp'))out.push({id:'sp',label:'Sponsor',vals:['CIEE','Intrax','InterExchange'],set:S.cf.sp},{id:'host',label:'Host Company',vals:PL_HOSTS.map(h=>h[0]),set:S.cf.host},{id:'gender',label:'Gender',vals:['Male','Female'],set:S.cf.gender});
  const by=new Map(out.map(f=>[f.id,f])),first=O.ids.map(i=>by.get(i)).filter(Boolean),rest=out.filter(f=>!O.ids.includes(f.id)&&!O.drop.includes(f.id)&&!['sp','host','gender'].includes(f.id));
  return [...first,...rest].map(f=>O.lbl[f.id]?{...f,label:O.lbl[f.id]}:f)}
@@ -1566,8 +1566,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ncseg]');i
   b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();if(s.disabled)return;const O=[...s.options].filter(o=>!(o.value===''&&/^select/i.test(o.text))),L=O.map(o=>o.text);openMenu(b,L,(l,i)=>{s.selectedIndex=O[i].index;up(s);s.dispatchEvent(new Event('input',{bubbles:true}));s.dispatchEvent(new Event('change',{bubbles:true}));b.focus()},{fit:1,cur:s.options[s.selectedIndex]?.text})});s.addEventListener('change',()=>up(s))};
  let busy=false;const scan=()=>{if(busy)return;busy=true;try{document.querySelectorAll('select:not(.ds-hidden)').forEach(wrap);document.querySelectorAll('select.ds-hidden').forEach(up)}finally{busy=false}};
  const go=()=>{scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled']})};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()})();
-const ncMatch=(t,n)=>{const [op,v]=t.split(':'),x=+v;return op==='eq'?n===x:op==='ge'?n>=x:n<=x};
-const ncLabel=t=>{const [op,v]=t.split(':');return `${NC_OPS.find(o=>o[0]===op)?.[1]||''} ${v} note${+v===1?'':'s'}`};
+/* 6 Dec: Number of notes = multi-select of the counts that exist (No notes, 1 note, 2 notes…) — replaces Exactly / At least / At most (note g) */
+const ncLab=n=>n?n+' note'+(n===1?'':'s'):'No notes';
+const ncMatch=(set,n)=>set.has(ncLab(n));
+const ncOpts=(key,c,set)=>{const src=(LIST[key]?LIST[key]():S.T[key]||(key==='leads'?S.leads:[]))||[];const ns=new Set(src.map(r=>c.nc(r)));[...(set||[])].forEach(l=>ns.add(l==='No notes'?0:parseInt(l)));return [...ns].filter(n=>Number.isFinite(n)).sort((a,b)=>a-b).map(ncLab)};
+const ncLabel=t=>t;
 function tableHtml(key,cols,rows,rowCls){gval.k=key;cols=cols.map(noteColSpec);{const rn=S.colRen?.[key];if(rn)cols=cols.map(c=>rn[c.k]?{...c,label:rn[c.k],_l0:c.label}:c)}
   {const X=S.cxCols?.[key];if(X&&X.length){const ai=cols.findIndex(c=>c.k==='act'),cc=X.map(cxCol);cols=ai<0?[...cols,...cc]:[...cols.slice(0,ai),...cc,...cols.slice(ai)]}}
   COLS[key]=cols;cols.forEach(c=>{if(c.dv||c.nof||c.k==='act'||c.k==='n'||c.k==='upd')return;const kk=key+'|'+c.k;if(DVC[kk]===undefined){const sm=rows.slice(0,80).map(r=>{try{return cellText(c,r)}catch(e){return ''}}).filter(t=>t&&t!=='—');DVC[kk]=!!sm.length&&!/^\d+$/.test(sm[0])&&sm.filter(t=>/[A-Za-z]{3}|-/.test(t)&&fuParse(t)).length>=sm.length*.8}if(DVC[kk])c.dv=r=>fuParse(cellText(c,r))});{const H=S.colHide[key],O=S.colOrd[key],PN=S.colPin[key];if(O)cols=[...cols].sort((a,b)=>{const ia=O.indexOf(a.k),ib=O.indexOf(b.k);return (ia<0?999:ia)-(ib<0?999:ib)});if(H)cols=cols.filter(c=>!H.has(c.k)||c.k==='act'||c===COLS[key][0]);
@@ -1750,7 +1753,9 @@ function fcView(k,v){const d=FC_DEF[k];
   case 'country':return `<span>${FC_FLAG[v]||'🏳️'}</span><span>${esc(v)}</span>`;
   case 'long':return `<span class="truncate">${esc(v)}</span>`;
   default:return `<span class="truncate">${esc(String(v))}</span>`}}
-function fc(r,k){const d=FC_DEF[k],v=fcGet(r,k),view=fcView(k,v),menu=['single','multi','country','dd','date'].includes(d.t);
+/* 6 Dec: Screening Interviews shows the time beside the date (12-hour) */
+const t12=t=>{if(!t)return '';const [h,m]=t.split(':').map(Number);return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'AM':'PM')};
+function fc(r,k){const d=FC_DEF[k],v=fcGet(r,k),view0=fcView(k,v),view=k==='screen'&&view0&&typeof siSeed==='function'?(siSeed(r),r.si?.time?`${view0}<span class="text-grey-500 font-normal whitespace-nowrap">&nbsp;·&nbsp;${t12(r.si.time)}</span>`:view0):view0,menu=['single','multi','country','dd','date'].includes(d.t);
  const tip=d.t==='long'&&v?` title="${esc(v)}"`:'';
  if(d.lock)return `<div class="fc fc-lock" data-fc="${k}" data-id="${r.id}" tabindex="0" data-act="fcLocked" title="${esc(d.lock)}">${view||'<span class="fc-empty">—</span>'}<span class="fc-aff">${FC_LOCK}</span></div>`;
  if((d.t==='phone'||d.copy)&&view){const p=d.t==='phone'?phParse(v):null,num=p?(p[0]?p[0]+' ':'')+p[1]:String(v);return `<div class="fc fc-phone fc-copy" data-act="fcCopy" data-fc="${k}" data-id="${r.id}" data-num="${esc(num)}" tabindex="0" role="button" aria-label="Copy ${esc(d.label)} ${esc(num)}" title="Click to copy"><span class="fc-v">${view}</span><span class="fc-cp" aria-hidden="true">${COPY_ICO}</span><button type="button" class="fc-pen" data-act="fcEdit" aria-label="Edit ${esc(d.label)}" title="Edit">${FC_PEN}</button></div>`}
@@ -2867,7 +2872,7 @@ function pgFollow(){
   {k:'created',label:'Created Date',w:160,fv:createdOf,dv:createdOf,r:r=>txtC(fcFmtDate(createdOf(r)))},
   {k:'upd',label:'Last Update',sort:1,w:170,dv:updIso,r:r=>typeof r.upd==='number'?updC(r):txtC(r.upd)},
   {k:'fdate',label:'Follow-up Date',w:160,fv:r=>r.fdate,dv:r=>r.fdate,r:r=>txtC(fcFmtDate(r.fdate))},
-  {k:'screen',label:'Screening Interviews',w:190,dv:r=>fcGet(r,'screen')||'',r:r=>fcell(r,'screen')},{k:'channel',label:'Channel',sort:1,w:130,r:r=>txtC(r.channel)},
+  /* 6 Dec: Screening Interviews removed from Follow-ups only */{k:'channel',label:'Channel',sort:1,w:130,r:r=>txtC(r.channel)},
   ...(res?[{k:'resolvedBy',label:'Resolved By',sort:1,w:180,r:r=>r.resolvedBy&&r.resolvedBy!=='—'?`<span class="flex items-center gap-2">${avatar(r.resolvedBy,20)}<span class="cell">${esc(r.resolvedBy)}</span></span>`:dashC},{k:'resolvedAt',label:'Resolved At',sort:1,w:150,fv:r=>r.resolvedAt,dv:r=>r.resolvedAt,r:r=>txtC(fcFmtDate(r.resolvedAt))}]:[]),
   {k:'act',label:'Actions',w:150,r:r=>`<div class="flex items-center gap-2"><button data-act="fuResolve" data-id="${r.id}" class="p-1 rounded ${r.resolved?'hover:bg-primary-100':'hover:bg-green-100'}" data-tip="${r.resolved?'Reopen':'Mark resolved'}" aria-label="${r.resolved?'Reopen':'Mark resolved'}">${r.resolved?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#584777" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6M3.5 4v4h4"/></svg>':ic('tickCircle',20,'#0E9F6E')}</button><button data-act="openLead" data-id="${r.id}" class="p-1 rounded hover:bg-primary-100" aria-label="View">${ic('eye',20,'#584777')}</button><button data-act="rowDel" data-id="${r.id}" class="p-1 rounded hover:bg-red-100" aria-label="Delete">${ic('trash',20,'#E02424')}</button></div>`}];
  /* B (30 Nov): Unresolved / Resolved as two chips (same chip style as Notes / Tasks in the profile) */
@@ -3081,7 +3086,7 @@ function seedPax(){
    appts:i%3?1+i%4:0,paid:[2878,1200,0][(i+j)%3],total:2878,resume:i%5!==0,flight:si>=4?'02 Jun 2027 · CAI → JFK':''})});
  return out}
 const PAX=seedPax();PAX.forEach((r,i)=>{r.xdocs=[];if(i%3===0)r.xdocs.push({id:'XP'+i,name:'Contract',kind:'prov',s:'Visible',at:daysAgo(6),by:'Saad Mohamed',file:'Contract_'+r.name.split(' ')[0]+'.pdf'});if(i%4===1)r.xdocs.push({id:'XI'+i,name:'Host company notes',kind:'prov',s:'Internal',at:daysAgo(4),by:'Saeed Gamal',file:'Host_notes.pdf'});if(i%5===2)r.xdocs.push({id:'XR'+i,name:'Birth certificate',kind:'req',s:'Not uploaded',rem:daysAgo(2),by:'Saeed Gamal'})});S.T.ceTrack=PAX;S.T.cePlace=PAX;S.T.ceDocs=PAX;['ceDocs'].forEach(k=>{S.sel[k]=new Set();S.q[k]='';S.sort[k]={k:null,d:1};S.filt[k]='All'});
-S.cf={chips:new Set(),visa:new Set(),pstat:new Set(),pay:new Set(),place:new Set(),doc:new Set(),ready:new Set(),sp:new Set(),host:new Set(),gender:new Set(),stg:new Set()};
+S.cf={asg:new Set(),chips:new Set(),visa:new Set(),pstat:new Set(),pay:new Set(),place:new Set(),doc:new Set(),ready:new Set(),sp:new Set(),host:new Set(),gender:new Set(),stg:new Set()};
 S.ceStg=S.ceStg||{ceTrack:'Profile',cePlace:'Profile',ceDocs:'Profile'};
 const PV_CARDS=['Main Info','Application','Stages','Documents','Resume','Placements','Appointments','Payments','Visa Info','Flights info','Notes & Tasks','Activity Logs'];
 const PV_SETS={pax:PV_CARDS,app:PV_CARDS,lead:['Main Info','Application','Programs Interested','Majors Interested','University','Screening interview','Notes & Tasks','Activity Logs'],sch:['Application','School','Notes','Logs']};
@@ -3090,7 +3095,7 @@ S.pv=(()=>{let c=null;try{c=JSON.parse(localStorage.getItem('ticlick.preview.car
 const savePv=()=>{try{const o={};Object.entries(S.pv.cfg).forEach(([k,v])=>o[k]={order:v.order,hidden:[...v.hidden]});localStorage.setItem('ticlick.preview.cards4',JSON.stringify(o))}catch(e){}};
 
 /* ---- filtering shared by the three tables */
-function paxFilter(r){const f=S.cf;if(f.ready?.size&&!ready(r))return false;
+function paxFilter(r){const f=S.cf;if(f.asg?.size&&!f.asg.has(r.assigned&&r.assigned!=='—'?r.assigned:'Unassigned'))return false;if(f.ready?.size&&!ready(r))return false;
  if(f.chips.has('Passport missing')&&r.docs.Passport.s==='Approved')return false;
  if(f.chips.has('Unpaid')&&r.invoice==='Paid')return false;
  if(f.chips.has('No placement')&&r.pl)return false;
@@ -3098,7 +3103,7 @@ function paxFilter(r){const f=S.cf;if(f.ready?.size&&!ready(r))return false;
  if(f.place.size&&!f.place.has(plState(r)))return false;
  if(f.doc.size&&![...f.doc].some(v=>v==='Any Rejected'?DOCS_P.some(d=>r.docs[d].s==='Rejected'):v==='Any Pending'?DOCS_P.some(d=>r.docs[d].s==='Pending'):v==='Any not uploaded'?DOCS_P.some(d=>r.docs[d].s==='Not uploaded'):v==='All Approved'?DOCS_P.every(d=>r.docs[d].s==='Approved'):r.docs[v.replace(' missing','')]?.s!=='Approved'))return false;
  return true}
-const cfCount=()=>{const f=S.cf;return (f.ready?.size||0)+f.chips.size+f.visa.size+f.pstat.size+f.pay.size+f.place.size+f.doc.size+f.sp.size+f.host.size+f.gender.size+(f.stg?.size||0)};
+const cfCount=()=>{const f=S.cf;return (f.asg?.size||0)+(f.ready?.size||0)+f.chips.size+f.visa.size+f.pstat.size+f.pay.size+f.place.size+f.doc.size+f.sp.size+f.host.size+f.gender.size+(f.stg?.size||0)};
 const paxRows=(key)=>{const pre=r=>r.program===S.ce.prog&&(key!=='ceTrack'||(S.cf.stg?.size?S.cf.stg.has(r.stage):r.stage===S.ceStg[key]))&&paxFilter(r); /* 2 Dec (aa): the Stages filter shows the chosen stages across tabs */ /* stage tabs only on the Tracker */return applyRows(key,S.T[key].filter(pre),['name','code','email','phone'],null)};
 
 /* ---- cells */
@@ -3114,7 +3119,15 @@ const updC=r=>`<div class="leading-tight min-w-0"><span class="cell ${r.upd>=30?
 /* 2 Dec: Placement column (Tracker) — one state per participant. Sample data: the 3 selected placements come from the host list below. GAP: real placements come from the placement flow. */
 /* ===== 2 Dec, batch 3 — table cells: Placement (w, ae), Invoice (y), Actual start & end date (z) ===== */
 /* Placements on offer — the "View Placements" list (company + city from Host Companies). Sample data. */
-const PL_LIST=[{id:'PLC1',pos:'Food & Beverage Associate',host:'Cedar Point',city:'Sandusky'},{id:'PLC2',pos:'Lifeguard',host:'Six Flags',city:'Jackson'},{id:'PLC3',pos:'Housekeeping',host:'Hyatt Resort',city:'Orlando'},{id:'PLC4',pos:'Camp Counselor',host:'Camp Pinewood',city:'Lake Placid'}];
+/* 6 Dec: each placement carries its details for the placement card (state / country / wage / rent / dates = sample data) */
+const PL_LIST=[{id:'PLC1',pos:'Food & Beverage Associate',host:'Cedar Point',city:'Sandusky',state:'Ohio',country:'USA',wage:'$15.50 / hour',rent:'$120 / week',start:'01 Jun 2027',end:'30 Sep 2027'},{id:'PLC2',pos:'Lifeguard',host:'Six Flags',city:'Jackson',state:'New Jersey',country:'USA',wage:'$16 / hour',rent:'$110 / week',start:'05 Jun 2027',end:'25 Sep 2027'},{id:'PLC3',pos:'Housekeeping',host:'Hyatt Resort',city:'Orlando',state:'Florida',country:'USA',wage:'$14 / hour',rent:'$135 / week',start:'01 Jun 2027',end:'15 Sep 2027'},{id:'PLC4',pos:'Camp Counselor',host:'Camp Pinewood',city:'Lake Placid',state:'New York',country:'USA',wage:'$2,600 / season',rent:'Included',start:'15 Jun 2027',end:'20 Aug 2027'}];
+const plFull=x=>({...(PL_LIST.find(p=>p.id===x.id)||{}),...x});
+/* the placement card — one component: hover card on Approved / Host company, rows in the Waiting approval popover */
+const plFacts=x=>{x=plFull(x);return [['Location',[x.city,x.state,x.country].filter(Boolean).join(', ')],['Wage',x.wage],['Rent',x.rent],['Dates',x.start&&x.end?x.start+' – '+x.end:'']].filter(r=>r[1])};
+const plCardHtml=x=>{x=plFull(x);return `<div class="text-sm font-semibold text-grey-1000">${esc(x.pos)}</div><div class="text-xs text-grey-600 mb-2">${esc(x.host)}</div><div class="flex flex-col gap-1">${plFacts(x).map(([k,v])=>`<div class="flex items-start justify-between gap-3 text-xs"><span class="text-grey-600 shrink-0">${k}</span><span class="text-grey-1000 font-medium text-right">${esc(v)}</span></div>`).join('')}</div>`};
+let PLH=null;document.addEventListener('mouseover',e=>{const t=e.target.closest?.('[data-plcard]');if(!t){if(PLH&&!e.target.closest?.('.pl-hover')){PLH.remove();PLH=null}return}if(PLH&&PLH._t===t)return;PLH?.remove();const r=findRow(t.dataset.plcard).row;const x=r&&plView(r).items?.find(i=>i.st==='Approved');if(!x)return;
+ PLH=document.createElement('div');PLH.className='pl-hover pop2 p-3';PLH.style.width='280px';PLH.setAttribute('role','tooltip');PLH._t=t;PLH.innerHTML=plCardHtml(x);document.body.appendChild(PLH);const b=t.getBoundingClientRect();PLH.style.left=Math.max(8,Math.min(b.left,innerWidth-288))+'px';const top=b.bottom+6;PLH.style.top=(top+PLH.offsetHeight>innerHeight-8?b.top-PLH.offsetHeight-6:top)+'px'});
+document.addEventListener('focusin',e=>{const t=e.target.closest?.('[data-plcard]');if(t)t.dispatchEvent(new MouseEvent('mouseover',{bubbles:true}));else if(PLH){PLH.remove();PLH=null}});
 const PL_HOSTS=PL_LIST.map(p=>[p.host,p.city]);
 const PL_CLS2={'Unassigned':'bg-grey-100 text-grey-700','Selecting':'bg-blue-100 text-blue-700','Waiting approval':'bg-yellow-100 text-yellow-800','Approved':'bg-green-100 text-green-700','Rejected':'bg-red-100 text-red-600'};
 const PL_DOT={Pending:'bg-yellow-500',Approved:'bg-green-500',Rejected:'bg-red-600'};
@@ -3129,25 +3142,27 @@ const plState=r=>plView(r).state;
 /* 2 Dec r2 (8): one compact cell for every state — status pill on top, one short line under it (same rhythm as Last update).
    Waiting approval: the line shows each choice as a dot + the count per status; the pill opens the review popover (approve / reject per placement). */
 function plCell(r){const v=plView(r),st=v.state,CHV=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
- const pillB=(t,act,tip,pop)=>`<button type="button" class="pill !h-7 gap-1 ${PL_CLS2[st]} pl-pill" data-act="${act}" data-id="${r.id}" aria-haspopup="${pop}" aria-expanded="false" data-tip="${esc(tip)}">${esc(t)}${CHV}</button>`;
+ const pillB=(t,act,tip,pop)=>`<button type="button" class="pill !h-7 gap-1 ${PL_CLS2[st]} pl-pill" ${act?`data-act="${act}" data-id="${r.id}" aria-haspopup="${pop}" aria-expanded="false"`:'aria-disabled="true"'} data-tip="${esc(tip)}">${esc(t)}${CHV}</button>`;
  const pillS=(t,tip)=>`<span class="pill !h-7 ${PL_CLS2[st]}" data-tip="${esc(tip)}" tabindex="0">${esc(t)}</span>`;
  const wrap=(top,sub)=>`<div class="pl-cell">${top}${sub?`<span class="sub2 pl-sub">${sub}</span>`:''}</div>`;
- if(st==='Unassigned')return wrap(pillB('Unassigned','plAssign1','Assign placements so the participant can choose','dialog'));
+ /* 6 Dec: Unassigned and Rejected keep the chevron but do nothing for now */
+ if(st==='Unassigned')return wrap(pillB('Unassigned','','No placements assigned yet',''));
  if(st==='Selecting')return wrap(pillS('Selecting','The participant is choosing their 3 preferred placements'));
  /* 2 Dec r3: approved = the placement itself in green, no tag */
- if(st==='Approved'){const x=v.items[0];return `<span class="inline-flex items-center gap-1.5 min-w-0 max-w-full text-sm font-medium text-green-700" data-tip="${esc('Approved · '+x.pos+' · '+x.host+', '+x.city)}" tabindex="0">${ic('pin',14,'currentColor')}<span class="truncate">${esc(x.city)} · ${esc(x.host)}</span></span>`}
- if(st==='Rejected')return wrap(pillB('Rejected','plReopen','All 3 placements were rejected','menu'));
+ /* 6 Dec: Approved = a green tag; hovering it shows the placement card */
+ if(st==='Approved')return wrap(`<span class="pill !h-7 ${PL_CLS2[st]} cursor-default" data-plcard="${r.id}" tabindex="0" aria-label="Approved placement — show details">Approved</span>`);
+ if(st==='Rejected')return wrap(pillB('Rejected','','All 3 placements were rejected',''));
  return wrap(pillB('Waiting approval','plOpen',`${v.items.length} placements chosen — review and approve one`,'dialog'))}
 /* review popover — the 3 chosen placements, each with its status; Approve / Reject on the pending ones */
 function plPop(anchor,r){closePop();anchor.setAttribute('aria-expanded','true');
- const p=document.createElement('div');p.className='pop2 p-0 overflow-hidden';p.style.width='380px';p.setAttribute('role','dialog');p.setAttribute('aria-label',`${r.name}'s chosen placements`);
+ const p=document.createElement('div');p.className='pop2 p-0 overflow-hidden';p.style.width='440px';p.setAttribute('role','dialog');p.setAttribute('aria-label',`${r.name}'s chosen placements`);
  const ST={Pending:'bg-yellow-100 text-yellow-800',Approved:'bg-green-100 text-green-700',Rejected:'bg-red-100 text-red-600'};
  const draw=()=>{const v=plView(r);
   p.innerHTML=`<div class="flex items-start justify-between gap-2 px-4 pt-4 pb-3 border-b border-primary-100"><div class="min-w-0"><div class="text-sm font-semibold text-grey-1000 truncate">${esc(r.name)}'s chosen placements</div><div class="text-xs text-grey-600 mt-0.5">Approve one placement, or reject the ones that don’t fit.</div></div><button class="iconbtn !w-7 !h-7 !rounded-lg shrink-0" data-plx aria-label="Close">${ic('x',14)}</button></div>
-  <div class="flex flex-col">${v.items.map((x,j)=>`<div class="pl-row ${x.st==='Rejected'?'is-rej':''}"><span class="pl-n">${j+1}</span><div class="min-w-0 flex-1"><div class="text-sm font-medium text-grey-1000 truncate">${esc(x.pos)}</div><div class="text-xs text-grey-600 truncate">${esc(x.host)} · ${esc(x.city)}</div></div>${x.st==='Pending'&&v.state==='Waiting approval'?`<div class="flex items-center gap-1.5 shrink-0"><button class="h-8 px-3 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 text-xs font-medium" data-plr="${j}" aria-label="Reject ${esc(x.host)}">Reject</button><button class="h-8 px-3 rounded-lg bg-green-100 text-green-700 hover:bg-green-200 text-xs font-medium" data-pla="${j}" aria-label="Approve ${esc(x.host)}">Approve</button></div>`:`<span class="pill !h-6 shrink-0 ${ST[x.st]}">${esc(x.st)}</span>`}</div>`).join('')}</div>`;
+  <div class="flex flex-col">${v.items.map((x,j)=>`<div class="pl-row ${x.st==='Rejected'?'is-rej':''}"><span class="pl-n">${j+1}</span><div class="min-w-0 flex-1"><div class="text-sm font-medium text-grey-1000 truncate" data-tip="${esc(x.pos)}">${esc(x.pos)}</div><div class="text-xs text-grey-600 truncate">${esc(x.host)} · ${esc([plFull(x).city,plFull(x).state].filter(Boolean).join(', '))}</div><div class="text-xs text-grey-600 mt-0.5 flex flex-wrap gap-x-2">${[plFull(x).wage,plFull(x).rent&&'Rent '+plFull(x).rent,plFull(x).start&&plFull(x).start+' – '+plFull(x).end].filter(Boolean).map(t=>`<span>${esc(t)}</span>`).join('<span aria-hidden="true">·</span>')}</div></div>${x.st==='Pending'&&v.state==='Waiting approval'?`<div class="flex items-center gap-1.5 shrink-0"><button class="h-8 px-3 rounded-lg bg-red-100 text-red-600 hover:bg-red-200 text-xs font-medium" data-plr="${j}" aria-label="Reject ${esc(x.host)}">Reject</button><button class="h-8 px-3 rounded-lg bg-green-100 text-green-700 hover:bg-green-200 text-xs font-medium" data-pla="${j}" aria-label="Approve ${esc(x.host)}">Approve</button></div>`:`<span class="pill !h-6 shrink-0 ${ST[x.st]}">${esc(x.st)}</span>`}</div>`).join('')}</div>`;
   (p.querySelector('[data-pla]')||p.querySelector('[data-plx]'))?.focus()};
  const close=()=>{p.remove();closePop();anchor.isConnected&&anchor.focus()};
- draw();document.body.appendChild(p);const b=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(b.left,innerWidth-388))+'px';const top=b.bottom+6;p.style.top=(top+p.offsetHeight>innerHeight-8?Math.max(8,b.top-p.offsetHeight-6):top)+'px';
+ draw();document.body.appendChild(p);const b=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(b.left,innerWidth-448))+'px';const top=b.bottom+6;p.style.top=(top+p.offsetHeight>innerHeight-8?Math.max(8,b.top-p.offsetHeight-6):top)+'px';
  p.addEventListener('click',e=>{e.stopPropagation();const t=e.target;
   if(t.closest('[data-plx]'))return close();
   const a=t.closest('[data-pla]'),rj=t.closest('[data-plr]');
@@ -3183,7 +3198,8 @@ function invCell(r){const {tot,paid}=invAmt(r),st=r.invoice;
  const add=`<button type="button" class="inv-add" data-act="payAdd" data-id="${r.id}" aria-haspopup="dialog" aria-label="Add a payment for ${esc(r.name)}" data-tip="Add payment">${ic('plus',14)}</button>`;
  /* 6 Dec: no invoice yet → "+" opens the Create Invoice drawer; an invoice with a balance → "+" opens the Add payment drawer */
  if(!st)return `<button type="button" class="inv-add" data-act="invNew" data-id="${r.id}" aria-haspopup="dialog" aria-label="Create an invoice for ${esc(r.name)}" data-tip="Create invoice">${ic('plus',14)}</button>`;
- const [cls,txt,tip]=st==='Paid'||paid>=tot?['text-green-700',`Paid ${$$m(tot)}`,'Fully paid']:paid>0?['text-secondary-1100',`Paid ${$$m(paid)} of ${$$m(tot)}`,`Partially paid · ${$$m(tot-paid)} remaining`]:['text-red-600',`Unpaid ${$$m(tot)}`,`Unpaid · ${$$m(tot)} due`];
+ /* 6 Dec: numbers only — the colour carries the state, the word is in the tooltip */
+ const [cls,txt,tip]=st==='Paid'||paid>=tot?['text-green-700',$$m(tot),`Paid · ${$$m(tot)}`]:paid>0?['text-secondary-1100',`${$$m(paid)} / ${$$m(tot)}`,`Partially paid · ${$$m(paid)} of ${$$m(tot)} · ${$$m(tot-paid)} remaining`]:['text-red-600',$$m(tot),`Unpaid · ${$$m(tot)} due`];
  return `<span class="inline-flex items-center gap-2 min-w-0"><span class="text-sm font-medium truncate ${cls}" data-tip="${esc(tip)}" tabindex="0">${esc(txt)}</span>${paid<tot?add:''}</span>`}
 function payDlg(r){const {tot,paid}=invAmt(r),left=tot-paid;let err='',amt=String(left||''),pon=uaAdd(0),pm='Bank transfer',note='';
  const draw=()=>{modal({drawer:1,title:'Add payment',wide:1,focus:0,body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} · paid ${$$m(paid)} of ${$$m(tot)} · <b>${$$m(left)} remaining</b>`)}
@@ -3236,11 +3252,25 @@ const DT_CLS={Waiting:'bg-yellow-100 text-yellow-800',Approved:'bg-green-100 tex
 const DT_LAB={Waiting:'Waiting for your approval',Approved:'Approved',Rejected:'Rejected'};
 function dateCell(r,k){const d=dateSt(r),v=r[k];if(!v||v==='—')return dash;const lab=DT_LAB[d.s]+(d.s==='Rejected'&&d.why?' · '+d.why:'');
  return `<button type="button" class="pill !h-7 ${DT_CLS[d.s]} hover:ring-2 ${d.s==='Waiting'?'hover:ring-yellow-300':d.s==='Approved'?'hover:ring-green-200':'hover:ring-red-200'}" data-act="dateAct" data-id="${r.id}" data-dk="${k}" data-tip="${esc(lab)}" aria-haspopup="dialog" aria-expanded="false" aria-label="${k==='start'?'Start':'End'} date ${esc(v)}: ${esc(lab)}">${esc(v)}</button>`}
-function datePop(anchor,r){closePop();anchor.setAttribute('aria-expanded','true');const d=dateSt(r),his=r.gender==='Female'?'her':r.gender==='Male'?'his':'their';let mode='view',why='',err=0;
+const dtIso=v=>{const d=new Date(v);return isNaN(d)?'':uaIso(new Date(d.getTime()-d.getTimezoneOffset()*6e4))};
+const dtFmt=iso=>{const d=new Date(iso+'T00:00');return String(d.getDate()).padStart(2,'0')+' '+d.toLocaleString('en',{month:'short'})+' '+d.getFullYear()};
+const hasDates=r=>!!(r.start&&r.start!=='—'&&r.end&&r.end!=='—');
+/* sample: some participants have not entered their dates yet (6 Dec) */
+const pdSeed=r=>{if(r._pd0)return;r._pd0=1;if(idN(r)%9===4){r.start='—';r.end='—';r.dst={s:'None'}}};
+function pdCell(r){pdSeed(r);if(!hasDates(r))return `<button type="button" class="text-sm font-medium text-primary-1000 hover:underline inline-flex items-center gap-1" data-act="dateAct" data-id="${r.id}" data-dk="start" aria-haspopup="dialog" aria-expanded="false">${ic('plus',14,'#5B31AA')}Add dates</button>`;
+ const d=dateSt(r),lab=DT_LAB[d.s]+(d.s==='Rejected'&&d.why?' · '+d.why:'')+(d.by==='admin'?' · set by admin':'');
+ return `<button type="button" class="pill !h-7 ${DT_CLS[d.s]} hover:ring-2 ${d.s==='Waiting'?'hover:ring-yellow-300':d.s==='Approved'?'hover:ring-green-200':'hover:ring-red-200'} whitespace-nowrap" data-act="dateAct" data-id="${r.id}" data-dk="start" data-tip="${esc(lab)}" aria-haspopup="dialog" aria-expanded="false" aria-label="Program dates ${esc(r.start)} to ${esc(r.end)}: ${esc(lab)}">${esc(r.start)} – ${esc(r.end)}</button>`}
+function datePop(anchor,r){closePop();anchor.setAttribute('aria-expanded','true');const d=dateSt(r),his=r.gender==='Female'?'her':r.gender==='Male'?'his':'their';let mode=hasDates(r)?'view':'edit',why='',err=0,eS=hasDates(r)?dtIso(r.start):'',eE=hasDates(r)?dtIso(r.end):'',eErr='';
  const p=document.createElement('div');p.className='pop2 p-4';p.style.width='340px';p.setAttribute('role','dialog');p.setAttribute('aria-label',`${r.name}'s actual start and end date`);
  const draw=()=>{const s=dateSt(r).s;
-  p.innerHTML=`<div class="flex items-start justify-between gap-2"><div class="text-sm font-semibold text-grey-1000">${esc(r.name)}'s Actual Start &amp; End Date</div><button class="iconbtn !w-7 !h-7 !rounded-lg shrink-0" data-dpx aria-label="Close">${ic('x',14)}</button></div>
-   <p class="text-sm text-grey-700 mt-2">${esc(r.name)} set ${his} program's actual start and end date to be from <b class="text-grey-1000">${esc(r.start)}</b> to <b class="text-grey-1000">${esc(r.end)}</b>.</p>
+  const head=`<div class="flex items-start justify-between gap-2"><div class="text-sm font-semibold text-grey-1000">${esc(r.name)}'s Program Start &amp; End Date</div><button class="iconbtn !w-7 !h-7 !rounded-lg shrink-0" data-dpx aria-label="Close">${ic('x',14)}</button></div>`;
+  /* 6 Dec: the admin can enter the dates (participant hasn't) or change the ones the participant entered */
+  if(mode==='edit'){p.innerHTML=head+`<p class="text-xs text-grey-600 mt-1">${hasDates(r)?'Change the dates '+esc(r.name)+' entered.':esc(r.name)+' hasn’t entered the dates yet.'} Dates you set are approved.</p>
+   <div class="grid grid-cols-2 gap-2 mt-3"><label class="flex flex-col gap-1 text-xs font-medium text-grey-900">Start date<input type="date" class="h-10 rounded-lg border ${eErr?'border-red-600':'border-primary-200'} px-2.5 text-sm font-normal" data-dps value="${eS}"></label><label class="flex flex-col gap-1 text-xs font-medium text-grey-900">End date<input type="date" class="h-10 rounded-lg border ${eErr?'border-red-600':'border-primary-200'} px-2.5 text-sm font-normal" data-dpe value="${eE}"></label></div>
+   ${eErr?`<div class="text-xs text-red-600 mt-1.5" role="alert">${eErr}</div>`:''}
+   <div class="flex justify-end gap-2 mt-3">${hasDates(r)?'<button class="h-9 px-4 rounded-lg border border-primary-200 text-sm font-medium text-grey-900 hover:bg-primary-50" data-dpback>Back</button>':''}<button class="h-9 px-4 rounded-lg bg-primary-1000 hover:bg-primary-900 text-white text-sm font-medium" data-dpsave>Save dates</button></div>`;p.querySelector('[data-dps]')?.focus();return}
+  p.innerHTML=head+`
+   <p class="text-sm text-grey-700 mt-2">${dateSt(r).by==='admin'?'Set by the admin':esc(r.name)+' set '+his+' program'+"'"+'s start and end date'} from <b class="text-grey-1000">${esc(r.start)}</b> to <b class="text-grey-1000">${esc(r.end)}</b>. <button class="text-primary-1000 font-medium hover:underline" data-dpedit>Edit dates</button></p>
    ${s!=='Waiting'?`<div class="mt-3 inline-flex items-center gap-1.5 pill !h-7 ${DT_CLS[s]}">${s==='Approved'?ic('tickCircle',14,'#0E9F6E'):ic('x',14)}${s}</div>${s==='Rejected'&&dateSt(r).why?`<div class="mt-2 text-xs text-grey-700"><span class="text-grey-500">Reason:</span> ${esc(dateSt(r).why)}</div>`:''}`
    :mode==='reject'?`<label class="flex flex-col gap-1.5 mt-3 text-sm font-medium text-grey-900">Reason for rejection <span class="sr-only">(required)</span><textarea class="w-full rounded-xl border ${err?'border-red-600':'border-primary-200'} px-3 py-2 text-sm font-normal focus:border-primary-1000 focus:ring-0" rows="3" data-dpwhy placeholder="Why can’t these dates work?" aria-required="true" ${err?'aria-invalid="true"':''}>${esc(why)}</textarea></label>${err?'<div class="text-xs text-red-600 mt-1" role="alert">Write a reason to reject the dates.</div>':''}
     <div class="flex justify-end gap-2 mt-3"><button class="h-9 px-4 rounded-lg border border-primary-200 text-sm font-medium text-grey-900 hover:bg-primary-50" data-dpback>Back</button><button class="h-9 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium" data-dprj>Reject dates</button></div>`
@@ -3250,9 +3280,13 @@ function datePop(anchor,r){closePop();anchor.setAttribute('aria-expanded','true'
  draw();document.body.appendChild(p);const b=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(b.left,innerWidth-348))+'px';const top=b.bottom+6;p.style.top=(top+p.offsetHeight>innerHeight-8?Math.max(8,b.top-p.offsetHeight-6):top)+'px';
  p.addEventListener('click',e=>{e.stopPropagation();const t=e.target;
   if(t.closest('[data-dpx]')){p.remove();closePop();anchor.focus();return}
+  if(t.closest('[data-dpedit]')){mode='edit';eErr='';return draw()}
+  if(t.closest('[data-dpsave]')){eS=p.querySelector('[data-dps]').value;eE=p.querySelector('[data-dpe]').value;eErr=!eS||!eE?'Pick both dates.':eE<eS?'The end date is before the start date.':'';if(eErr)return draw();
+   const prev={start:r.start,end:r.end,dst:{...r.dst},upd:r.upd,updWhat:r.updWhat},had=hasDates(r);r.start=dtFmt(eS);r.end=dtFmt(eE);r.dst={s:'Approved',by:'admin'};r.upd=0;r.updWhat=had?'Dates changed by admin':'Dates set by admin';p.remove();closePop();render();if(S.pv?.open)pvRender();
+   return undoToast(`${had?'Dates changed':'Dates added'} · ${r.name}`,()=>{Object.assign(r,prev);render();if(S.pv?.open)pvRender()})}
   if(t.closest('[data-dpa]'))return done({s:'Approved'},'Dates approved');
   if(t.closest('[data-dpr]')){mode='reject';return draw()}
-  if(t.closest('[data-dpback]')){mode='view';err=0;return draw()}
+  if(t.closest('[data-dpback]')){mode='view';err=0;eErr='';return draw()}
   if(t.closest('[data-dprj]')){why=p.querySelector('[data-dpwhy]').value.trim();if(!why){err=1;return draw()}return done({s:'Rejected',why},'Dates rejected')}});
  p.addEventListener('input',e=>{if(e.target.matches('[data-dpwhy]'))why=e.target.value});
  p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();p.remove();closePop();anchor.focus()}})}
@@ -3300,14 +3334,14 @@ function paxPage(key,title,cols,extra){
 
 function pgCeTrack(){const k='ceTrack',st=S.ceStg[k];
  const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('assigned','Assigned to',asgC,190),lc('partner','Partner',prtC,190),
-  lc('stage','Stage',r=>stageCell(r,k),220),lc('reached','Reached at',r=>tx(r.reached),140),{k:'n',label:tA('Notes'),w:120,r:noteC},lc('sponsor','Sponsor',r=>tx(r.sponsor),130),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),lc('nnum','N Number',r=>tx(r.nnum||('N00'+(4412000+idN(r)*37))),150),
-  {k:'l',label:tA('Labels'),w:170,r:lblC},{k:'invoice',label:tA('Invoice'),sort:1,w:240,fv:r=>r.invoice,r:invCell},{k:'start',label:tA('Start date'),sort:1,w:200,dv:r=>r.start,r:r=>dateCell(r,'start')},{k:'end',label:tA('End date'),sort:1,w:200,dv:r=>r.end,r:r=>dateCell(r,'end')},{k:'plc',label:tA('Placement'),w:260,fv:plState,r:plCell},lc('visa','Visa status',r=>visaC(r.visa),150),lc('upd','Last update',updC,200),
+  lc('stage','Stage',r=>stageCell(r,k),220),lc('reached','Reached at',r=>tx(r.reached),140),{k:'n',label:tA('Notes'),w:120,r:noteC},lc('sponsor','Sponsor',r=>tx(r.sponsor),130),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),/* 6 Dec: N Number column removed */
+  {k:'l',label:tA('Labels'),w:170,r:lblC},{k:'invoice',label:tA('Invoice'),sort:1,w:240,fv:r=>r.invoice,r:invCell},/* 6 Dec: Start + End merged into one column the admin controls */{k:'pdates',label:tA('Program Start & End Date'),sort:1,w:280,fv:r=>dateSt(r).s,dv:r=>r.start&&r.start!=='—'?dtIso(r.start):'',r:pdCell},{k:'plc',label:tA('Placement'),w:260,fv:plState,r:plCell},lc('visa','Visa status',r=>visaC(r.visa),150),lc('upd','Last update',updC,200),
   ...STEPS[st].map(stepCol),{k:'act',label:tA('Actions'),w:110,r:r=>actPax(r.id)}];
  return paxPage(k,'Tracker',cols,`<button class="btn btn-p h-10 px-4" data-act="addPart">${ic('plus',18)}Add</button>`)}
 function pgCePlace(){const k='cePlace',P=(f)=>r=>r.pl&&r.pl[f]?tx(r.pl[f]):dash;
  const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('gender','Gender',r=>fc(r,'gender'),110),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),lc('eng','English Level',r=>fc(r,'eng'),150),
   lc('assigned','Assigned to',asgC,190),{k:'l',label:tA('Labels'),w:170,r:lblC},lc('visa','Visa status',r=>visaC(r.visa),150),lc('partner','Partner',prtC,190),lc('stage','Stage',r=>stageCell(r,k),220),{k:'n',label:tA('Notes'),w:120,r:noteC},lc('sponsor','Sponsor',r=>tx(r.sponsor),130),
-  {k:'pls',label:tA('Status'),w:260,fv:plState,r:plCell},lc('host','Host company',P('host'),170),lc('pst','State',P('state'),120),lc('city','City',P('city'),120),lc('country','Country',P('country'),150),
+  {k:'pls',label:tA('Status'),w:260,fv:plState,r:plCell},lc('host','Host company',r=>{const x=plView(r).state==='Approved'&&plView(r).items[0];return x?`<span class="cell cursor-default" data-plcard="${r.id}" tabindex="0">${esc(x.host)}</span>`:dash},170) /* 6 Dec: the approved placement + hover card */,lc('pst','State',P('state'),120),lc('city','City',P('city'),120),lc('country','Country',P('country'),150),
   lc('ps','Start date',P('start'),130),lc('pe','End date',P('end'),130),lc('wage','Wage',P('wage'),110),lc('rent','Rent',P('rent'),130),lc('slots','Assigned placements',r=>r.pl?r.pl.slots:dash,180),{k:'act',label:tA('Actions'),w:110,r:r=>actPax(r.id)}];
  return paxPage(k,'Placements',cols,'')}
 const DOC_CLS={'Approved':'text-green-500','Pending':'bg-yellow-100 text-yellow-800','Rejected':'bg-red-100 text-red-600','Not uploaded':'text-grey-500','Not sent':'text-grey-500','Sent':'bg-blue-100 text-blue-700','Opened':'bg-primary-100 text-primary-1000','Downloaded':'bg-teal-100 text-teal-700'};
@@ -3473,7 +3507,7 @@ function pvSec(name,r,kind){
   case 'Placements':{const ap=n%4,it=n%3,as=r.pl?1:0;cnt(ap+it+as);
    const tail=mini([['Assigned',as],['Applied',ap],['Interested',it]]);
    if(!r.pl)return (ap||it?'':'')+empty('Not placed yet','Assign placement')+(ap||it?tail:'');
-   return row('Position',esc(r.pl.pos||['Lifeguard','Food Service','Housekeeping'][n%3]))+row('Company',esc(r.pl.host))+row('Location',esc(r.pl.city+', '+r.pl.state))+row('Status',plCell(r))+row('Start date',dateCell(r,'start'))+row('End date',dateCell(r,'end'))+tail}
+   return row('Position',esc(r.pl.pos||['Lifeguard','Food Service','Housekeeping'][n%3]))+row('Company',esc(r.pl.host))+row('Location',esc(r.pl.city+', '+r.pl.state))+row('Status',plCell(r))+row('Program dates',pdCell(r))+tail}
   case 'Appointments':{const tot=pax?(r.appts||0):(n%3?1+n%4:0);cnt(tot);if(!tot)return empty('No appointments yet','Add appointment');
    const up=n%2?1:0,past=tot-up,ty=['Visa Appointment','Job Interview','Orientation'][n%3],mode=n%2?'Google Meet':'Egypt, Cairo',d=n%28+1;
    const next=up?`<div class="flex items-center gap-3 py-1"><div class="w-11 h-12 rounded-lg bg-primary-50 flex flex-col items-center justify-center shrink-0"><span class="text-base font-semibold text-grey-1000 leading-none">${d}</span><span class="text-[11px] text-grey-600">Dec</span></div><div class="min-w-0 flex-1"><div class="text-sm font-semibold text-grey-1000 truncate">${ty}</div><div class="text-xs text-grey-600 truncate">11:30 AM · ${mode}</div></div>${pill(n%5?'Upcoming':'Rescheduled','bg-blue-100 text-blue-700')}</div>`:`<div class="py-1 text-sm text-grey-500">No upcoming appointment</div>`;
@@ -3756,7 +3790,7 @@ function pvHtml(){const r=pvRec();if(!r)return '';const L=pvList(),i=L.findIndex
   <div class="flex-1 overflow-y-auto p-4" data-pvbody>
    ${S.pv.setup?`<div class="rounded-xl bg-primary-50 border border-primary-200 p-3 mb-3 text-sm text-grey-800 flex items-start gap-2">${ic('info',18,'#5B31AA')}<span>Drag the cards to reorder them, and use the eye to show or hide them. Saved for you.</span></div>`:''}
    <div class="card !rounded-xl p-4"><div class="flex items-start gap-3">${avatar(r.name,48)}<div class="flex-1 min-w-0"><div class="cp-row"><span class="flex items-center gap-2 min-w-0"><span class="text-base font-semibold text-grey-1000 truncate">${esc(r.name)}</span>${k==='pax'?pstatPill(r):''}</span>${cpBtn([r.name,phN,r.email].filter(x=>x&&x!=='—').join('\n'),'Name, phone and email')}</div>${r.code?`<div class="-mt-0.5"><span class="text-xs text-grey-600">${esc(r.code)}</span></div>`:''}<div class="pv-tags mt-1.5 text-sm min-w-0">${sub}</div>${us?`<button type="button" class="mt-1 text-xs font-medium ${us.c} truncate max-w-full hover:underline text-left" data-act="pvGo" data-t="School applications">${esc(us.t)}</button>`:''}</div></div>
-    <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-primary-100"><div class="col-span-2 min-w-0"><div class="text-xs text-grey-600">Email</div><div class="cp-row"><span class="text-sm font-medium text-grey-1000 truncate min-w-0">${cpTxt(r.email,'Email')}</span></div></div>${info('Phone',cpTxt(phN,'Phone number'))}${info('Assigned to',r.assigned?`<span class="inline-flex items-center gap-1.5 max-w-full align-bottom">${avatar(r.assigned,20)}<span class="truncate">${esc(r.assigned)}</span></span>`:'')}${k==='lead'?info('Source',esc(k==='lead'?leadSrc(r):(r.refer||r.channel||''))):k==='sch'?info('Major',esc(r.major)):info('Partner',r.partner?esc(r.partner):'')}</div>
+    <div class="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-primary-100"><div class="col-span-2 min-w-0"><div class="text-xs text-grey-600">Email</div><div class="cp-row"><span class="text-sm font-medium text-grey-1000 truncate min-w-0">${cpTxt(r.email,'Email')}</span></div></div>${info('Phone',cpTxt(phN,'Phone number'))}${info('Assigned to',`<span class="pv-asg">${fc(r,'assigned')}</span>`) /* 6 Dec: Assigned to changes from the side profile (same dropdown as the table) */}${k==='lead'?info('Source',esc(k==='lead'?leadSrc(r):(r.refer||r.channel||''))):k==='sch'?info('Major',esc(r.major)):info('Partner',r.partner?esc(r.partner):'')}</div>
     <div class="pv-acts mt-4"><button class="btn btn-p h-10 !text-sm" data-act="chatOpen" data-id="${r.id}" aria-pressed="${S.chat?.id===r.id}">${CH_ICO.msg}Send message</button><button class="btn btn-w h-10 !text-sm" data-act="pvFull">${PV_X}Open full profile</button>${k==='lead'?`<button class="btn btn-w h-10 !text-sm col-span-2" data-act="enroll" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false">${vx('teacher',18,'#5B31AA')}Enroll${r.progs?.length?` <span class="text-grey-500 font-normal">· in ${r.progs.length} program${r.progs.length>1?'s':''}</span>`:''}</button>`:''}</div></div>
    <div class="flex flex-col gap-3 mt-3">${pvOrd().map(c=>pvCard(c,r)).join('')}</div>
    ${!S.pv.setup&&pvOrd().every(c=>S.pv.hidden.has(c))?`<div class="card !rounded-xl mt-3">${emptyT('All cards are hidden','Use the settings icon to show the cards you need.')}</div>`:''}</div></aside>`}
