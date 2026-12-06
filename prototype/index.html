@@ -502,7 +502,7 @@ tailwind.config = {
   [data-pin]{background:inherit}.tbl td[data-pin]{background:#fff}.tbl tr:hover td[data-pin]{background:#F7F5FB}.tbl td.pin-last,.tbl th.pin-last{box-shadow:8px 0 10px -8px rgba(46,25,85,.18)}
   .col-drawer{animation:pvIn 200ms cubic-bezier(.2,.8,.3,1)}
 .modal.mdrawer{width:440px;max-width:100%;height:100%;max-height:none;border-radius:0;padding:0;margin:0;display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(46,25,85,.18);overflow:hidden}
-.msub{width:440px;max-width:calc(100vw - 440px);height:100%;background:#fff;display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(46,25,85,.18);border-right:1px solid #E5DEF2}
+.msub{width:440px;max-width:calc(100vw - 440px);align-self:center;height:auto;max-height:calc(100vh - 120px);background:#fff;display:flex;flex-direction:column;border-radius:16px 0 0 16px;overflow:hidden;box-shadow:-8px 0 32px rgba(46,25,85,.18);border:1px solid #E5DEF2;border-right:0;animation:pvIn 200ms cubic-bezier(.2,.8,.3,1)}.msub>.flex-1{min-height:0} /* 6 Dec: the sub-drawer is a shorter card than the main drawer */
 .inv-tbl{border:1px solid #E5DEF2;border-radius:12px;overflow:hidden}.inv-tbl .ih{display:grid;grid-template-columns:1fr 84px 104px 36px;background:#F7F5FB;font-size:13px;font-weight:500;color:#2E1955}.inv-tbl .ih>span{padding:10px 12px;border-right:1px solid #E5DEF2}.inv-tbl .ih>span:last-child{border-right:0}.inv-tbl .ir{display:grid;grid-template-columns:1fr 84px 104px 36px;border-top:1px solid #E5DEF2;align-items:center}.inv-tbl .ir input{height:40px;border:0;background:transparent;padding:0 12px;font-size:14px;width:100%;min-width:0}.inv-tbl .ir input:focus{outline:2px solid #5B31AA;outline-offset:-2px}.inv-tbl .ir input[aria-invalid=true]{background:#FDF2F2}
 .inv-sum{border:1px solid #E5DEF2;border-radius:12px;overflow:hidden}.inv-sum>div{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px}
 .col-row:hover{background:#F7F5FB}.col-row.dragging,[data-card].dragging,.kb-card2.dragging{opacity:.45}
@@ -1244,7 +1244,10 @@ const GGET={assigned:[r=>r.assigned||'','Unassigned'],status:[r=>lv(r,'status'),
 const GORD={nfu:['Overdue','Today','This week','Later','None'],rank:['Hot','Warm','Cold','No rank'],status:LEAD_ST,eng:['Beginner','Lower intermediate','Intermediate','Upper intermediate','Advanced','No English level']};
 const gvals=(r,f)=>{if(!f.startsWith('g:'))return [gval(r,f)];const [get,none]=GGET[f.slice(2)];const v=get(r),a=(Array.isArray(v)?v:[v]).filter(x=>x&&x!=='—');return a.length?a:[none||'None']};
 const gval=(r,f)=>{let v=f==='cc'?SA_DATA.c[r.cc]||r.cc:r[f];if(v==null||typeof v==='object'){const c=(COLS[gval.k]||[]).find(x=>x.k===f);if(c){try{v=cellText(c,r)}catch(e){v=''}}}return v&&v!=='—'&&v!=='–'?String(v):f==='assigned'?'Unassigned':'No '+(GRP_LBL[f]||f).toLowerCase()};
-const grpList=k=>{const base=GRP[k]||[];if(FSPEC_MANUAL.has(k))return base;const sp=ensureSpec(k)||[];const extra=sp.filter(x=>x.id.startsWith('c_')).map(x=>x.id.slice(2)).filter(f=>!base.includes(f));extra.forEach(f=>{if(!GRP_LBL[f]){const c=(COLS[k]||[]).find(y=>y.k===f);if(c)GRP_LBL[f]=String(c.label).replace(/<[^>]+>/g,'').trim()}});return [...base,...extra]};
+/* 6 Dec: Group by options removed by Saeed (CE Documents: Participant status · CE Placements: Placement status); Nationality goes with its removed column (Leads, CE Applications) */
+const GRP_HIDE={ceDocs:['pstat'],cePlace:['pls'],ceApps:['nat'],leads:['g:nat']};
+const grpList=k=>grpList0(k).filter(f=>!(GRP_HIDE[k]||[]).includes(f));
+const grpList0=k=>{const base=GRP[k]||[];if(FSPEC_MANUAL.has(k))return base;const sp=ensureSpec(k)||[];const extra=sp.filter(x=>x.id.startsWith('c_')).map(x=>x.id.slice(2)).filter(f=>!base.includes(f));extra.forEach(f=>{if(!GRP_LBL[f]){const c=(COLS[k]||[]).find(y=>y.k===f);if(c)GRP_LBL[f]=String(c.label).replace(/<[^>]+>/g,'').trim()}});return [...base,...extra]};
 function rankTag(v){if(!v||v==='—')return '<span class="cell text-grey-400">—</span>';const m={Hot:['bg-red-100 text-red-600 border-red-100','🔥'],Warm:['bg-secondary-100 text-secondary-1100 border-secondary-200','😊'],Cold:['bg-blue-100 text-blue-700 border-blue-100','❄️']}[v]||['bg-grey-50 text-grey-700 border-grey-100',''];return `<span class="rank-tag inline-flex items-center gap-1 h-6 px-2 rounded-md border text-xs font-medium whitespace-nowrap ${m[0]}">${esc(v)}${m[1]?`<span aria-hidden="true">${m[1]}</span>`:''}</span>`}
 const LSRC=['Facebook Ads','Instagram','Website','WhatsApp','Referral','Walk-in'];
 const idN=r=>+String(r.id).replace(/\D/g,'')||0;
@@ -1275,7 +1278,7 @@ function bulkBar(key){const n=S.sel[key]?.size;if(!S.tnew||!n)return '';
   <button class="bb" data-act="toast" data-msg="Reminder sent to ${n} (prototype)">${ic('bell',16)}Send reminder</button><button class="bb" data-act="bulkExport" data-k="${key}">${ic('export',16)}Export</button>
   ${key==='leads'?(()=>{const sel=S.leads.filter(r=>S.sel.leads.has(r.id)),all=sel.length&&sel.every(r=>r.archived);return `<button class="bb" data-act="bulkArch" data-k="leads" data-un="${all?1:''}"><span class="inline-flex">${ARCH_ICO}</span>${all?'Unarchive':'Archive'}</button>`})():''}
   <button class="bb !text-red-600 hover:!bg-red-100" data-act="bbDelete" data-k="${key}">${ic('trash',16,'#E02424')}Delete</button>${key==='ceTrack'||key==='cePlace'?`<button class="bb" data-act="paxMore" data-k="${key}" aria-haspopup="menu" aria-expanded="false" aria-label="More" data-tip="More">${kebab(16)}</button>`:`<button class="bb" data-act="toast" data-msg="More actions — not part of this flow" aria-label="More">${kebab(16)}</button>`}</div>`}
-S.colW={};const COLS={};const DEF_HIDE={leads:['wa'],saApps:['partner'],ceApps:['nat']}; /* 2 Dec (b): Nationality not in Saeed's CE Applications order — hidden, still in Table settings */S.colHide={leads:new Set(DEF_HIDE.leads),saApps:new Set(DEF_HIDE.saApps),ceApps:new Set(DEF_HIDE.ceApps)};S.colOrd={};S.colPin={leads:new Set(),saApps:new Set(['status'])}; /* 6 Dec: Leads follow Saeed's column order — no default pins (replaces B2) */ /* B2 (29 Nov): Status, Ranks and Assigned to sit next to Lead by default */S.colF={};
+S.colW={};const COLS={};const DEF_HIDE={leads:['wa'],saApps:['partner'],ceApps:[]}; /* 6 Dec: CE Applications = live All Participants columns */S.colHide={leads:new Set(DEF_HIDE.leads),saApps:new Set(DEF_HIDE.saApps),ceApps:new Set(DEF_HIDE.ceApps)};S.colOrd={};S.colPin={leads:new Set(),saApps:new Set(['status'])}; /* 6 Dec: Leads follow Saeed's column order — no default pins (replaces B2) */ /* B2 (29 Nov): Status, Ranks and Assigned to sit next to Lead by default */S.colF={};
 const ROW_AFTER={};
 const cellText=(c,r)=>{if(c.fv)return String(c.fv(r)??'');const v=r[c.k];if(v!=null&&typeof v!=='object')return String(v);{const t=String(c.r(r)||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim().replace(/^—?\s*\+ Add$/,'').replace(/^Add$/,'');return t}};
 const colFCount=k=>Object.values(S.colF[k]||{}).filter(x=>x&&x.size).length+xfCount(k)+(nfOn(k)?1:0)+(k==='leads'&&S.leadShow!=='Active only'?1:0);
@@ -2620,7 +2623,22 @@ function pgCeApps(){
  const pre=r=>ceProg(r);
  const rows=tRows('ceApps',pre);LIST.ceApps=()=>tRows('ceApps',pre);const all=S.T.ceApps.filter(ceProg);
  const APP_ST={Pending:'bg-yellow-100 text-yellow-800',Approved:'bg-green-100 text-green-700',Rejected:'bg-red-100 text-red-600'};
- const cols=[{k:'name',label:'Participant',sort:1,w:200,r:nmC},{k:'email',label:'Email',sort:1,w:230,r:r=>fc(r,'email')},{k:'phone',label:'Phone Number',sort:1,w:220,r:r=>fc(r,'phone')},{k:'assigned',label:'Assigned to',sort:1,w:190,r:asgC},{k:'partner',label:'Partner',sort:1,w:190,r:prtC},{k:'page',label:'Age',sort:1,w:110,fv:r=>fcGet((fcSeed(r),r),'age'),r:r=>fcL(r,'age')},{k:'stage',label:'Stage',sort:1,w:140,r:r=>stgC(r.stage)},{k:'status',label:'Applications Status',sort:1,w:180,r:r=>`<span class="pill !h-7 ${APP_ST[r.status]}">${r.status}</span>`},{k:'appage',label:'Applications Age',sort:1,w:170,dv:null,fv:r=>appAgeD(r),r:r=>{const d=appAgeD(r);return txtC(d===0?'Today':d===1?'1 day':d+' days')}},{k:'n',label:'Notes',w:120,r:noteC},{k:'l',label:'Labels',w:170,r:lblC},{k:'enrolled',label:'Enrolled Date',sort:1,w:150,r:r=>txtC(r.enrolled)},{k:'nat',label:'Nationality',sort:1,w:180,r:r=>fc(r,'nat')},{k:'act',label:'Actions',w:110,r:r=>actDV(r.id,'openPart')}];
+ /* 6 Dec (Saeed): same columns as the live system's All Participants table, in its order. Replaces the 2 Dec (b) order. */
+ const dob=r=>{fcSeed(r);return fcGet(r,'age')||''};
+ const cols=[{k:'name',label:'Participant',sort:1,w:200,r:nmC},{k:'email',label:'Email',sort:1,w:230,r:r=>fc(r,'email')},{k:'phone',label:'Phone Number',sort:1,w:220,r:r=>fc(r,'phone')},
+  {k:'penr',label:'Programs Enrolled',w:220,fv:r=>(r.progs?.length?r.progs:[r.program]).join(', '),r:r=>fitList(r.progs?.length?r.progs:[r.program])},
+  {k:'enrolled',label:'Enrolled Date',sort:1,w:150,r:r=>txtC(r.enrolled)},
+  {k:'stage',label:'Stage',sort:1,w:140,r:r=>stgC(r.stage)},
+  {k:'dob',label:'Date of Birth',sort:1,w:150,fv:dob,dv:dob,r:r=>dob(r)?txtC(fcFmtDate(dob(r))):dashC},
+  {k:'gender',label:'Gender',sort:1,w:120,r:r=>fcL(r,'gender')},
+  {k:'eng',label:'Level of English',sort:1,w:170,r:r=>fcL(r,'eng')},
+  {k:'ref',label:'Refer',w:190,fv:refOf,r:r=>refOf(r)?`<span class="cell">${esc(refOf(r))}</span>`:dashC},
+  {k:'l',label:'Labels',w:170,r:lblC},
+  {k:'status',label:'Application',sort:1,w:170,r:r=>`<button type="button" class="pill !h-7 ${APP_ST[r.status]} gap-1 hover:ring-2 hover:ring-primary-200" data-act="ceAppSt" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Application status ${esc(r.status)} — change">${esc(r.status)}${ic('chevD',12)}</button>`},
+  {k:'invoice',label:'Invoice',sort:1,w:240,fv:r=>r.invoice||'',r:invCell},
+  {k:'pay',label:'Payments',sort:1,w:140,fv:r=>invAmt(r).paid,r:r=>{const p=invAmt(r).paid;return r.invoice&&p>0?`<span class="tnum text-sm text-grey-900">${$$m(p)}</span>`:dashC}},
+  {k:'wa',label:'WhatsApp Number',w:220,r:r=>fcL(r,'wa')},
+  {k:'act',label:'Actions',w:110,r:r=>actDV(r.id,'openPart')}];
  return `<div class="p-6 pb-8 tbl-page">${crumbHead('Cultural Exchange','Applications',EXP,S.ce.prog,'ceProg','ceApps')}
   ${S.collapsed.ceApps?'':statCards([['Pending',all.filter(r=>r.status==='Pending').length,'APPLICATIONS'],['Approved',all.filter(r=>r.status==='Approved').length,'APPLICATIONS'],['Rejected',all.filter(r=>r.status==='Rejected').length,'APPLICATIONS']])}
   <div class="card mt-6 overflow-hidden">${tbar('ceApps',{saved:1,filter:false,reminder:1,export:1,add:'Add',addAct:'addPart'})}${table('ceApps',cols,rows,'clickable')}</div></div>`}
@@ -4823,6 +4841,7 @@ const H={
  pvMajAdd:(t)=>{const r=S.leads.find(x=>x.id===t.dataset.id),L=leadMajs(r),M=(S.T.majors||[]).filter(m=>!L.includes(m.id));openMenu(t,M.map(m=>({label:m.name+' — '+m.school})),(v,i)=>{const m=M[i];if(!m)return;L.push(m.id);pvRefresh();toast(`${m.name} added`,{undo:()=>{L.splice(L.indexOf(m.id),1);pvRefresh()}})})},
  pvMajDel:(t)=>{const r=S.leads.find(x=>x.id===t.dataset.id),L=leadMajs(r),i=L.indexOf(t.dataset.m),m=majOf(t.dataset.m);L.splice(i,1);pvRefresh();toast(`${m?.name||'Major'} removed`,{undo:()=>{L.splice(i,0,t.dataset.m);pvRefresh()}})},
  dateAct:(t,e)=>{e?.stopPropagation?.();const r=docRec(t.dataset.id)||findRow(t.dataset.id).row;if(!r)return;if(t.getAttribute('aria-expanded')==='true'){closePop();return}datePop(t,r)},
+ ceAppSt:(t,e)=>{e?.stopPropagation?.();const r=findRow(t.dataset.id).row;if(!r)return;const prev=r.status;openMenu(t,['Pending','Approved','Rejected'].map(v=>({label:v})),v=>{if(v===prev)return;r.status=v;render();toast('Application status updated',{undo:()=>{r.status=prev;render()}})},{cur:prev,field:'application status'})},
  invNew:(t,e)=>{e?.stopPropagation?.();const r=docRec(t.dataset.id)||findRow(t.dataset.id).row;if(r)invDlg(r)},
  payAdd:(t,e)=>{e?.stopPropagation?.();const r=docRec(t.dataset.id)||findRow(t.dataset.id).row;if(r)payDlg(r)},
  plAssign1:(t,e)=>{e?.stopPropagation?.();plAssignDlg([t.dataset.id])},
