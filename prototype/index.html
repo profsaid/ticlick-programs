@@ -1353,6 +1353,8 @@ function autoSpec(key){const cols=(COLS[key]||[]).filter((c,j)=>j>0&&!c.nof&&!SK
   const vals=[...m.keys()];
   const sp={id:'c_'+c.k,label:c.k.startsWith('d_')?L:plural(L),get:r=>{const t=txt(r);return !t||t==='—'||t==='–'?'':t.includes(', ')?t.split(/, (?=[A-Z])/):t},vals:()=>vals,none:none?1:0};
   (/status|stage/i.test(c.k+L)?st:oth).push(sp)});
+ /* 6 Dec: every table whose rows are assigned to someone gets the Assignee filter, even without an Assigned to column */
+ if(!asg.length&&src.some(r=>r&&typeof r.assigned==='string'))asg.push({...FS_COMMON.assigned});
  const out=[...asg,...st,...oth];if(hasLbl)out.push(FS_COMMON.lbl);out.push(...dates);
  if(hasNotes)out.push({id:'ndate',label:'Note created date',date:1,get:r=>pxNotes(r).map(n=>n.on)},FS_COMMON.nby);
  return out}
@@ -1402,7 +1404,8 @@ const PAX_ORD={
  ceTrack:{ids:['x:assigned','stg','x:c_partner','sp','place','x:lbl','pay','visa','x:d_enrolled','x:d_reached','x:d_upd'],drop:['ready','doc','pstat','x:c_src','x:c_eng','x:d_screen','x:c_plc','x:c_stage'],lbl:{'x:assigned':'Assignee','x:c_partner':'Partner','sp':'Sponsor','place':'Placement Status','pay':'Invoice','visa':'Visa status','x:lbl':'Label','x:d_enrolled':'Enrolled date','x:d_reached':'Reached at','x:d_upd':'Last update'}},
  cePlace:{ids:['x:assigned','x:c_stage','place','gender','x:c_eng','visa','x:lbl','sp','host','x:c_partner','x:d_ps','x:d_pe'],drop:['doc','pay','pstat','x:c_pls','x:d_enrolled'],lbl:{'x:assigned':'Assignee','x:c_stage':'Stage','place':'Placement Status','gender':'Gender','x:c_eng':'English Level','visa':'Visa Status','x:lbl':'Labels','sp':'Sponsor','host':'Host Company','x:c_partner':'Partners','x:d_ps':'Participants Start Date','x:d_pe':'Participants End Date'}},
  ceDocs:{ids:['x:assigned','doc','x:c_stage','place','pay','visa','x:c_d_Passport','x:c_d_Photo','x:c_d_CV','x:c_d_Bank Statement','x:c_d_Medical Certificate','x:d_upd'],drop:['pstat'],lbl:{'x:assigned':'Assignee','doc':'Documents','x:c_stage':'Stages','place':'Placement Status','pay':'Payment Status','visa':'Visa Status','x:d_upd':'Last update'}}};
-function filterFields(key){return ncField(key,filterFields1(key))}
+/* 6 Dec: Assignee is the first filter in every table that has one */
+function filterFields(key){const out=ncField(key,filterFields1(key)),i=out.findIndex(f=>['x:assigned','x:to','asg'].includes(f.id));if(i>=0){const f={...out[i],label:'Assignee'};out.splice(i,1);out.unshift(f)}return out}
 /* 2 Dec (g): "Number of notes" sits right after "Note created date" in every filter panel that has a notes column; same state as the column filter */
 function ncField(key,out){const c=(COLS[key]||[]).find(x=>x.nc&&x.r===noteC)||(COLS[key]||[]).find(x=>x.nc);if(!c)return out;const F=S.colF[key]||(S.colF[key]={}),set=F['#'+c.k]||(F['#'+c.k]=new Set());
  const f={id:'ncnt',label:'Number of notes',vals:ncOpts(key,c,set),set};const i=out.findIndex(x=>x.id==='ndate'||x.id==='x:ndate');out.splice(i<0?out.length:i+1,0,f);return out}
