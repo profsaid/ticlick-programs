@@ -1,0 +1,23 @@
+module.exports=async T=>{const {ev,W,log,shot}=T;
+await ev(()=>{location.hash='#leads'});await W(1000);
+const id=await ev(()=>{return S.leads.find(r=>!r.archived&&r.paxId&&PAX.filter(x=>x.pax0===r.paxId).length>0).id});
+log('PAX multi now:',await ev(()=>{const m={};PAX.forEach(r=>{(m[r.pax0||r.id]=m[r.pax0||r.id]||new Set()).add(r.program)});return Object.values(m).filter(s=>s.size>1).length}));
+await ev(id=>H.pvOpen({dataset:{id},matches:()=>false}),id);await W(700);
+log('lead tabs:',await ev(()=>[...document.querySelectorAll('#pv-layer .pv-ptab')].map(b=>b.innerText+(b.classList.contains('on')?'*':'')).join(' | ')));await shot('q9_lead');
+await ev(()=>document.querySelectorAll('#pv-layer .pv-ptab')[1].click());await W(500);
+log('after prog tab:',await ev(()=>[...document.querySelectorAll('#pv-layer .pv-ptab')].map(b=>b.innerText+(b.classList.contains('on')?'*':'')).join(' | ')),'cards:',await ev(()=>[...document.querySelectorAll('#pv-layer [data-card]')].map(c=>c.dataset.card).join(',')),'sub:',await ev(()=>document.querySelector('#pv-layer .pv-tags')?.innerText.replace(/\s+/g,' ')));await shot('q9_prog');
+await ev(()=>document.querySelectorAll('#pv-layer .pv-ptab')[2]?.click());await W(500);
+log('prog2:',await ev(()=>document.querySelector('#pv-layer .pv-tags')?.innerText.replace(/\s+/g,' ')));
+await ev(()=>document.querySelectorAll('#pv-layer .pv-ptab')[0].click());await W(500);
+log('back lead:',await ev(()=>[...document.querySelectorAll('#pv-layer [data-card]')].map(c=>c.dataset.card).slice(0,3).join(',')));
+await ev(()=>document.querySelector('#pv-layer [data-act=pvNav][data-d="1"]').click());await W(500);
+log('nav next ok, tabs:',await ev(()=>document.querySelectorAll('#pv-layer .pv-ptab').length));
+await ev(()=>H.pvClose());
+// tracker participant in group
+await ev(()=>{location.hash='#tracker'});await W(1000);
+const pid=await ev(()=>{const m={};PAX.forEach(r=>{(m[r.pax0||r.id]=m[r.pax0||r.id]||[]).push(r)});return Object.values(m).find(a=>a.length>1)[0].id});
+await ev(id=>H.pvOpen({dataset:{id},matches:()=>false}),pid);await W(700);
+log('pax tabs:',await ev(()=>[...document.querySelectorAll('#pv-layer .pv-ptab')].map(b=>b.innerText+(b.classList.contains('on')?'*':'')).join(' | ')));
+await ev(()=>document.querySelectorAll('#pv-layer .pv-ptab')[0].click());await W(500);
+log('pax switched:',await ev(()=>[...document.querySelectorAll('#pv-layer .pv-ptab')].map(b=>b.innerText+(b.classList.contains('on')?'*':'')).join(' | ')),await ev(()=>document.querySelector('#pv-layer .pv-tags')?.innerText.replace(/\s+/g,' ')));await shot('q9_pax');
+log('tracker count:',await ev(()=>document.querySelector('#page')?.innerText.match(/of ([\d,]+)/)?.[1]));};
