@@ -1401,15 +1401,14 @@ function colDatePop(anchor,key,c){const F=S.colF[key]||(S.colF[key]={}),set=F['@
 const PAX_ORD={
  ceTrack:{ids:['x:assigned','stg','x:c_partner','sp','place','x:lbl','pay','visa','x:d_enrolled','x:d_reached','x:d_upd'],drop:['ready','doc','pstat','x:c_src','x:c_eng','x:d_screen','x:c_plc','x:c_stage'],lbl:{'x:assigned':'Assignee','x:c_partner':'Partner','sp':'Sponsor','place':'Placement Status','pay':'Invoice','visa':'Visa status','x:lbl':'Label','x:d_enrolled':'Enrolled date','x:d_reached':'Reached at','x:d_upd':'Last update'}},
  cePlace:{ids:['x:assigned','x:c_stage','place','gender','x:c_eng','visa','x:lbl','sp','host','x:c_partner','x:d_ps','x:d_pe'],drop:['doc','pay','pstat','x:c_pls','x:d_enrolled'],lbl:{'x:assigned':'Assignee','x:c_stage':'Stage','place':'Placement Status','gender':'Gender','x:c_eng':'English Level','visa':'Visa Status','x:lbl':'Labels','sp':'Sponsor','host':'Host Company','x:c_partner':'Partners','x:d_ps':'Participants Start Date','x:d_pe':'Participants End Date'}},
- ceDocs:{ids:['asg','doc','x:c_stage','place','pay','visa','x:c_d_Passport','x:c_d_Photo','x:c_d_CV','x:c_d_Bank Statement','x:c_d_Medical Certificate','x:d_upd'],drop:['pstat'],lbl:{'doc':'Documents','x:c_stage':'Stages','place':'Placement Status','pay':'Payment Status','visa':'Visa Status','x:d_upd':'Last update'}}};
+ ceDocs:{ids:['x:assigned','doc','x:c_stage','place','pay','visa','x:c_d_Passport','x:c_d_Photo','x:c_d_CV','x:c_d_Bank Statement','x:c_d_Medical Certificate','x:d_upd'],drop:['pstat'],lbl:{'x:assigned':'Assignee','doc':'Documents','x:c_stage':'Stages','place':'Placement Status','pay':'Payment Status','visa':'Visa Status','x:d_upd':'Last update'}}};
 function filterFields(key){return ncField(key,filterFields1(key))}
 /* 2 Dec (g): "Number of notes" sits right after "Note created date" in every filter panel that has a notes column; same state as the column filter */
 function ncField(key,out){const c=(COLS[key]||[]).find(x=>x.nc&&x.r===noteC)||(COLS[key]||[]).find(x=>x.nc);if(!c)return out;const F=S.colF[key]||(S.colF[key]={}),set=F['#'+c.k]||(F['#'+c.k]=new Set());
  const f={id:'ncnt',label:'Number of notes',vals:ncOpts(key,c,set),set};const i=out.findIndex(x=>x.id==='ndate'||x.id==='x:ndate');out.splice(i<0?out.length:i+1,0,f);return out}
 function filterFields1(key){const out=filterFields0(key),O=PAX_ORD[key];if(!O)return out;
  if(key==='ceTrack'&&!out.some(f=>f.id==='stg')){out.push({id:'stg',label:'Stages',vals:EX_STG,set:S.cf.stg});const stg=S.cf.stg.size===1?[...S.cf.stg][0]:S.ceStg.ceTrack,SP=STEPS[stg]||[];out.forEach(f=>{const m=/^x:c_st(\d+)$/.exec(f.id);if(m&&SP[+m[1]])f.label=SP[+m[1]]})}
- /* 6 Dec: Assignee filter on CE Documents (the table has no Assigned to column) */
- if(key==='ceDocs'&&!out.some(f=>f.id==='asg')){const A=[...new Set(PAX.map(r=>r.assigned).filter(a=>a&&a!=='—'))].sort();out.unshift({id:'asg',label:'Assignee',vals:[...A,'Unassigned'],set:S.cf.asg})}
+ /* 6 Dec: CE Documents Assignee = the Assigned to column filter, listed first */
  if(!out.some(f=>f.id==='sp'))out.push({id:'sp',label:'Sponsor',vals:['CIEE','Intrax','InterExchange'],set:S.cf.sp},{id:'host',label:'Host Company',vals:PL_HOSTS.map(h=>h[0]),set:S.cf.host},{id:'gender',label:'Gender',vals:['Male','Female'],set:S.cf.gender});
  const by=new Map(out.map(f=>[f.id,f])),first=O.ids.map(i=>by.get(i)).filter(Boolean),rest=out.filter(f=>!O.ids.includes(f.id)&&!O.drop.includes(f.id)&&!['sp','host','gender'].includes(f.id));
  return [...first,...rest].map(f=>O.lbl[f.id]?{...f,label:O.lbl[f.id]}:f)}
@@ -3399,7 +3398,7 @@ function docInfo(anchor,r,d,admin){closePop();anchor.setAttribute('aria-expanded
  p.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();anchor.focus()}});p.querySelector('[data-di],[data-priv]')?.focus()}
 function pgCeDocs(){const k='ceDocs';
  const hd=d=>tA(d);
- const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('stage','Stage',r=>stageCell(r,k),190),
+ const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('assigned','Assigned to',asgC,190) /* 6 Dec */,lc('stage','Stage',r=>stageCell(r,k),190),
   ...DOCS_P.map(d=>({k:'d_'+d,label:hd(d,0),w:150,fv:r=>docSt(r,d,0),r:r=>docCell(r,d,0)})),...DOCS_A.map(d=>({k:'a_'+d,label:hd(d,1),w:150,fv:r=>docSt(r,d,1),r:r=>docCell(r,d,1)})),lc('upd','Last update',updC,200),{k:'act',label:tA('Actions'),w:140,r:r=>actPax(r.id)}];
  const legend=``;
  return paxPage(k,'Documents',cols,legend)}
