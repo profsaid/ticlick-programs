@@ -2512,10 +2512,13 @@ const MAJ=[['MSc Mechanical Engineering','Master'],['BSc Computer Science','Bach
 const xmail=n=>n.toLowerCase().replace(/[^a-z]+/g,'.')+'@mail.com',xphone=i=>'+20 10'+String(44331656+i*7919).slice(0,8);
 const xsch=i=>SA_DATA.schools[i%SA_DATA.schools.length];
 const TF={ceApps:{f:'assigned',o:['Assigned','Unassigned']},ceTrack:{f:'stage'},saApps:{f:'assigned',o:['Assigned','Unassigned']},saSch:{f:'status',o:SCH_ST},saTrack:{f:'stage'},schools:{f:'cc'},majors:{f:'cc'},progEx:{f:'status',o:['Active','Draft','Closed']},progSa:{f:'status',o:['Active','Draft','Closed']},follow:{f:'fstat',o:['Overdue','Upcoming']}};
+/* 6 Dec (T-011): CE application statuses = the live system's 8, in its order. In progress purple and Approve green from the live screenshot; the rest from the status palette */
+const APP_STS=['In progress','Under Review','Return','Submit to partner','Pending approval','Approve','Withdraw','Archive'];
+const APP_ST={'In progress':'bg-primary-100 text-primary-1000','Under Review':'bg-blue-100 text-blue-700','Return':'bg-secondary-100 text-secondary-1100','Submit to partner':'bg-teal-100 text-teal-700','Pending approval':'bg-yellow-100 text-yellow-800','Approve':'bg-green-100 text-green-700','Withdraw':'bg-red-100 text-red-600','Archive':'bg-grey-100 text-grey-700'};
 function seedT(){
  const T={};
  const app=(pre,progs,stg,N)=>PPL.slice(0,N).map((n,i)=>{const L=progs.length,j=Math.floor(i/L);return{id:pre+i,name:n,code:'#APP-'+(2610125-i*3),email:xmail(n),phone:xphone(i),assigned:ASG[i%7],partner:PRT[i%8],age:['—','7 months','2 months','1 year'][i%4],enrolled:(1+i%28)+' Nov 2026',pending:j%3===2,program:progs[i%progs.length],nat:['Egypt','Jordan','Morocco','Tunisia','Qatar'][i%5],stage:stg[(()=>{const w=[34,22,16,12,9,7],h=(i*37+j*11)%100;let c=0;for(let q=0;q<stg.length;q++){c+=w[q]||0;if(h<c)return q}return stg.length-1})()] /* funnel: fewer in later stages */,source:['Website','Facebook','Booths','Manually Added'][i%4],sponsor:i%3?'—':'CIEE',eng:['Beginner','Intermediate','Advanced','—'][i%4],invoice:i%3?'Partially Paid':'Open',start:'01 Jun 2027',end:'30 Sep 2027',gender:i%2?'Female':'Male',pl:['Approved','Pending','Others'][j%3],host:i%3===2?'—':['Six Flags','Hilton Resort','Yellowstone Park'][i%3],city:['Orlando','Miami','Denver'][i%3],country:'United States',wage:'$15/hour',rent:'$400/month',schools:1+i%3,ccs:[...new Set([xsch(i)[2],xsch(i+5)[2],xsch(i+9)[2]].slice(0,1+i%3))]}});
- T.ceApps=app('CA',EXP,EX_STG,3000);T.ceApps.forEach((r,i)=>{r.status=r.pending?'Pending':i%9===4?'Rejected':'Approved'});T.cePlace=app('CP',EXP,EX_STG,3000);T.ceTrack=app('CT',EXP,EX_STG,3000);
+ T.ceApps=app('CA',EXP,EX_STG,3000);/* 6 Dec: the live system's 8 application statuses (sample spread) */T.ceApps.forEach((r,i)=>{r.status=i%11===0&&r.pending?'Pending approval':APP_STS[(i*3+Math.floor(i/8))%8]});T.cePlace=app('CP',EXP,EX_STG,3000);T.ceTrack=app('CT',EXP,EX_STG,3000);
  T.saApps=app('SA',SAP,SA_STG,2400);T.saDocs=T.saApps;T.saApps.forEach((r,i)=>{r.status=r.pending?'Pending':i%9===4?'Rejected':'Approved'});T.saTrack=app('ST',SAP,SA_STG,2400);
  const SAP_CC={'Engineering in Germany':'DE','Business in the UK':'UK','Medicine in Hungary':'HU','Design in Italy':'IT','Computer Science in the Netherlands':'NL','Fashion in France':'FR','Law in Ireland':'IE','Architecture in Spain':'ES'};
  T.saSch=PPL.slice(0,1200).flatMap((n,i)=>[0,1,2].slice(0,1+((i*7)>>3)%3).map(k=>{const L=SCH_ALL.filter(x=>x[2]===SAP_CC[SAP[i%SAP.length]]),s=L[(i*2+k*7)%L.length],m=MAJ[(i+k)%MAJ.length];return{id:'SS'+i+k,name:n,code:'#UA-'+(5120+i*2+k),school:s[1],cc:s[2],city:s[3],major:m[0],level:m[1],intake:['Sep 2027','Feb 2027','Oct 2027'][(i+k)%3],status:SCH_ST[(i+k)%5],assigned:ASG[(i+k)%5],submitted:(1+(20+i)%28)+' '+['Nov','Oct','Sep'][Math.floor(i/28)%3]+' 2026',program:SAP[i%SAP.length]}}));
@@ -2629,7 +2632,6 @@ const appAgeD=r=>r.appAge??(r.appAge=idN(r)%45);
 function pgCeApps(){
  const pre=r=>ceProg(r);
  const rows=tRows('ceApps',pre);LIST.ceApps=()=>tRows('ceApps',pre);const all=S.T.ceApps.filter(ceProg);
- const APP_ST={Pending:'bg-yellow-100 text-yellow-800',Approved:'bg-green-100 text-green-700',Rejected:'bg-red-100 text-red-600'};
  /* 6 Dec (Saeed): same columns as the live system's All Participants table, in its order. Replaces the 2 Dec (b) order. */
  const dob=r=>{fcSeed(r);return fcGet(r,'age')||''};
  const cols=[{k:'name',label:'Participant',sort:1,w:200,r:nmC},{k:'email',label:'Email',sort:1,w:230,r:r=>fc(r,'email')},{k:'phone',label:'Phone Number',sort:1,w:220,r:r=>fc(r,'phone')},
@@ -2641,13 +2643,13 @@ function pgCeApps(){
   {k:'eng',label:'Level of English',sort:1,w:170,r:r=>fcL(r,'eng')},
   {k:'ref',label:'Refer',w:190,fv:refOf,r:r=>refOf(r)?`<span class="cell">${esc(refOf(r))}</span>`:dashC},
   {k:'l',label:'Labels',w:170,r:lblC},
-  {k:'status',label:'Application',sort:1,w:170,r:r=>`<button type="button" class="pill !h-7 ${APP_ST[r.status]} gap-1 hover:ring-2 hover:ring-primary-200" data-act="ceAppSt" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Application status ${esc(r.status)} — change">${esc(r.status)}${ic('chevD',12)}</button>`},
+  {k:'status',label:'Application',sort:1,w:170,fspec:{get:r=>r.status,vals:()=>APP_STS},r:r=>`<button type="button" class="pill !h-7 ${APP_ST[r.status]} gap-1 hover:ring-2 hover:ring-primary-200" data-act="ceAppSt" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Application status ${esc(r.status)} — change">${esc(r.status)}${ic('chevD',12)}</button>`},
   {k:'invoice',label:'Invoice',sort:1,w:240,fv:r=>r.invoice||'',r:invCell},
   {k:'pay',label:'Payments',sort:1,w:140,fv:r=>invAmt(r).paid,r:r=>{const p=invAmt(r).paid;return r.invoice&&p>0?`<span class="tnum text-sm text-grey-900">${$$m(p)}</span>`:dashC}},
   {k:'wa',label:'WhatsApp Number',w:220,r:r=>fcL(r,'wa')},
   {k:'act',label:'Actions',w:110,r:r=>actDV(r.id,'openPart')}];
  return `<div class="p-6 pb-8 tbl-page">${crumbHead('Cultural Exchange','Applications',EXP,S.ce.prog,'ceProg','ceApps')}
-  ${S.collapsed.ceApps?'':statCards([['Pending',all.filter(r=>r.status==='Pending').length,'APPLICATIONS'],['Approved',all.filter(r=>r.status==='Approved').length,'APPLICATIONS'],['Rejected',all.filter(r=>r.status==='Rejected').length,'APPLICATIONS']])}
+  ${S.collapsed.ceApps?'':statCards([['In progress','In progress'],['Under Review','Under review'],['Pending approval','Pending approval'],['Approve','Approved']].map(([v,l])=>[l,all.filter(r=>r.status===v).length,'APPLICATIONS']))}
   <div class="card mt-6 overflow-hidden">${tbar('ceApps',{saved:1,filter:false,reminder:1,export:1,add:'Add',addAct:'addPart'})}${table('ceApps',cols,rows,'clickable')}</div></div>`}
 function pgCePlace(){
  const pre=r=>ceProg(r)&&r.pl===S.ce.plTab;
@@ -4877,7 +4879,7 @@ const H={
  pvMajAdd:(t)=>{const r=S.leads.find(x=>x.id===t.dataset.id),L=leadMajs(r),M=(S.T.majors||[]).filter(m=>!L.includes(m.id));openMenu(t,M.map(m=>({label:m.name+' — '+m.school})),(v,i)=>{const m=M[i];if(!m)return;L.push(m.id);pvRefresh();toast(`${m.name} added`,{undo:()=>{L.splice(L.indexOf(m.id),1);pvRefresh()}})})},
  pvMajDel:(t)=>{const r=S.leads.find(x=>x.id===t.dataset.id),L=leadMajs(r),i=L.indexOf(t.dataset.m),m=majOf(t.dataset.m);L.splice(i,1);pvRefresh();toast(`${m?.name||'Major'} removed`,{undo:()=>{L.splice(i,0,t.dataset.m);pvRefresh()}})},
  dateAct:(t,e)=>{e?.stopPropagation?.();const r=docRec(t.dataset.id)||findRow(t.dataset.id).row;if(!r)return;if(t.getAttribute('aria-expanded')==='true'){closePop();return}datePop(t,r)},
- ceAppSt:(t,e)=>{e?.stopPropagation?.();const r=findRow(t.dataset.id).row;if(!r)return;const prev=r.status;openMenu(t,['Pending','Approved','Rejected'].map(v=>({label:v})),v=>{if(v===prev)return;r.status=v;render();toast('Application status updated',{undo:()=>{r.status=prev;render()}})},{cur:prev,field:'application status'})},
+ ceAppSt:(t,e)=>{e?.stopPropagation?.();const r=findRow(t.dataset.id).row;if(!r)return;const prev=r.status;openMenu(t,APP_STS.map(v=>({label:v})),v=>{if(v===prev)return;r.status=v;render();toast('Application status updated',{undo:()=>{r.status=prev;render()}})},{cur:prev,field:'application status'})},
  invNew:(t,e)=>{e?.stopPropagation?.();const r=docRec(t.dataset.id)||findRow(t.dataset.id).row;if(r)invDlg(r)},
  payAdd:(t,e)=>{e?.stopPropagation?.();const r=docRec(t.dataset.id)||findRow(t.dataset.id).row;if(r)payDlg(r)},
  plAssign1:(t,e)=>{e?.stopPropagation?.();plAssignDlg([t.dataset.id])},
