@@ -1,0 +1,10 @@
+module.exports=async T=>{const {ev,W,log,shot}=T;await ev(()=>{location.hash='#leads'});await W(1000);
+const tags=()=>ev(()=>[...document.querySelectorAll('#pv-layer .pv-ptag')].map(b=>b.innerText.trim()+(b.classList.contains('on')?'*':'')).join(' | ')||'(none)');
+const hdr=()=>ev(()=>document.querySelector('#pv-layer h2,#pv-layer .pv-name')?.innerText+' · kind='+S.pv.kind+' alt='+S.pv.alt);
+const id=S=>0;
+await ev(()=>H.pvOpen({dataset:{id:S.leads[0].id},matches:()=>false}));await W(600);log('Omar:',await tags(),await hdr());await shot('q18');
+await ev(()=>[...document.querySelectorAll('#pv-layer .pv-ptag')][1].click());await W(400);log('2nd:',await tags(),await hdr());
+await ev(()=>H.pvNav({dataset:{d:1}}));await W(400);log('next:',await tags(),await hdr());
+const lone=await ev(()=>{const l=S.leads.find(x=>!(x.progs||[]).length);H.pvOpen({dataset:{id:l.id},matches:()=>false});return l.name});await W(500);log('lead only',lone,await tags(),await hdr());
+await ev(()=>{location.hash='#ce/tracker'});await W(900);await ev(()=>{const l=S.leads[0];H.pvOpen({dataset:{id:l.pax[l.progs[1]]},matches:()=>false})});await W(500);log('from CE:',await tags(),await hdr());
+log('errs',await ev(()=>window.__errs||[]));};
