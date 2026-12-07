@@ -1,0 +1,14 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1512,height:982}});p.setDefaultTimeout(5000);
+const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.route(/^https?:\/\//,r=>r.abort());
+await p.goto('file:///home/claude/ex/v2/build.html');await p.waitForTimeout(1300);
+const W=ms=>p.waitForTimeout(ms),shot=n=>p.screenshot({path:'/home/claude/exs/'+n+'.png'}),ev=(f,a)=>p.evaluate(f,a);
+const step=async(n,f)=>{try{await f();console.log('ok',n)}catch(e){console.log('FAIL',n,e.message.split('\n')[0])}};
+await ev(()=>{location.hash='#tracker'});await W(1000);
+await step('open pv + full',async()=>{await p.click('tbody tr:nth-child(3) .nm-td');await W(800);await p.click('#pv-layer button[data-act=pvFull] >> nth=0');await W(1200);await shot('y1_profile')});
+await step('tag menu',async()=>{await p.click('main [data-act=pstMenu], #app [data-act=pstMenu] >> nth=0');await W(300);await shot('y2_tagmenu');await p.click('.pst-pop [data-pk=back]');await W(300);await shot('y3_back');await p.click('#layer [data-act=modalBtn][data-i="1"]');await W(600);await shot('y4_after_back')});
+await step('kebab',async()=>{await p.click('[data-act=profKebab]');await W(300);await shot('y5_kebab');await p.click('.pst-pop [data-px="0"]');await W(300)});
+await step('nfu',async()=>{await p.click('[data-act=nfuSet]');await W(300);await shot('y6_nfu');await p.fill('#layer [data-nfu]','2026-12-20');await p.click('#layer [data-act=modalBtn] >> nth=-1');await W(500);await shot('y7_nfu_set')});
+await step('tabs',async()=>{const t=await ev(()=>[...document.querySelectorAll('[data-act=ptab2]')].map(x=>x.dataset.t).join(' | '));console.log('  tabs:',t);for(const n of ['Main Info','Notes & Tasks','Flights info']){await ev(n=>[...document.querySelectorAll('[data-act=ptab2]')].find(x=>x.dataset.t===n).click(),n);await W(500);await shot('y8_'+n.replace(/\W/g,''))}});
+console.log('errors',errs);await b.close()})();
