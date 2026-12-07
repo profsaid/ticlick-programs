@@ -8,20 +8,11 @@ Frozen on 7 Dec 2026 by Saeed: "دا الفيرجن الـ stable والمطلو
 | Version | **v1.0.0** — stable |
 | Claude artifact (live prototype) version | `1796581492-970b` (approved + deployed 6 Dec 20:31) |
 | Domain | https://ticlick-programs0.saeed.design/ |
-| `main` (deployed `public/index.html`) | commit `68fa731` → tag **`v1.0.0`** (to create — see below) |
-| Source branch `proto-2026-12-02` | commit `89b3036` → tag **`v1.0.0-source`** (to create — see below) |
+| `main` (deployed `public/index.html`) | commit `68fa731` → tag **`v1.0.0`** + GitHub Release "v1.0.0 Stable" (7 Dec) |
+| Source branch `proto-2026-12-02` | commit `89b3036` (no tag — the commit id is the reference) |
 | `index.html` sha256 (both) | `7e4b01803bbc5981179309470d6938566adac2ffa2ea3e800061d493b70a2141` |
 
-Create the tags (once, from a clone of the repo — Claude's session could not push tags):
-```
-git fetch origin
-git tag -a v1.0.0 68fa731 -m "Ticlick prototype v1.0.0 — stable (artifact 1796581492-970b)"
-git tag -a v1.0.0-source 89b3036 -m "Source of v1.0.0"
-git push origin v1.0.0 v1.0.0-source
-```
-Or on GitHub: Releases → Draft a new release → tag `v1.0.0`, target = commit `68fa731`.
-
-Get it back at any time: `git checkout v1.0.0 -- public/index.html` (or `v1.0.0-source -- prototype/index.html`). Until the tags exist, use the commit ids..
+Get it back at any time: `git checkout v1.0.0 -- public/index.html` (source: `git checkout 89b3036 -- prototype/index.html`)..
 
 ## Frozen components
 Two components are locked at v1.0.0. They are used everywhere in the prototype, so a change to them changes every page.
