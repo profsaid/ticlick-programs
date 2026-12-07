@@ -11,11 +11,11 @@ The values below (artifact, commits, sha256) are the updated v1.0.0; the first v
 | Item | Value |
 |---|---|
 | Version | **v1.0.0** — stable |
-| Claude artifact (live prototype) version | `1796581492-970b` (approved + deployed 6 Dec 20:31) |
+| Claude artifact (live prototype) version | `1796675573-dc5b` (updated 7 Dec 22:23; first v1.0.0 = `1796581492-970b`) |
 | Domain | https://ticlick-programs0.saeed.design/ |
-| `main` (deployed `public/index.html`) | commit `68fa731` → tag **`v1.0.0`** + GitHub Release "v1.0.0 Stable" (7 Dec) |
-| Source branch `proto-2026-12-02` | commit `89b3036` (no tag — the commit id is the reference) |
-| `index.html` sha256 (both) | `7e4b01803bbc5981179309470d6938566adac2ffa2ea3e800061d493b70a2141` |
+| `main` (deployed `public/index.html`) | commit `bf55c74` (first v1.0.0: `68fa731`) → tag **`v1.0.0`** — to be moved to `bf55c74` by Saeed (the session could not force-push tags) + GitHub Release "v1.0.0 Stable" (7 Dec) |
+| Source branch `proto-2026-12-02` | commit `2a3724d` (first v1.0.0: `89b3036`; no tag — the commit id is the reference) |
+| `index.html` sha256 (both) | `596fcd8438e471f697082fb9749c2a8fb2daed123c622882139b25963816949c` (first v1.0.0: `7e4b0180…`) |
 
 Get it back at any time: `git checkout v1.0.0 -- public/index.html` (source: `git checkout 89b3036 -- prototype/index.html`)..
 
