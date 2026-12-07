@@ -2,6 +2,11 @@
 
 Frozen on 7 Dec 2026 by Saeed: "دا الفيرجن الـ stable والمطلوب".
 
+## Update of 7 Dec 2026, 22:23 (Saeed: "خليهم في نفس الفيرجن" — option 1)
+v1.0.0 was updated in place; the version number stays v1.0.0. The table was unfrozen for this change only and is locked again.
+Changes: date + time look (`dtView`), Arrival Flight / Return Flight columns in every Cultural Exchange table (cell, hover card, drawer), Follow-ups: Follow-up Date before Program, CE Tracker and CE Placements Group by lists, CE Applications back to the 2 Dec columns + new All Participants page (title switcher only), Application ring arc fixed.
+The values below (artifact, commits, sha256) are the updated v1.0.0; the first v1.0.0 stays reachable at `main` 68fa731 / source 89b3036.
+
 ## What v1.0.0 is
 | Item | Value |
 |---|---|
