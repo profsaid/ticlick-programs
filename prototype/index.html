@@ -829,8 +829,7 @@ svg[data-ic="tc-stages"]>*,svg[data-ic="tc-pipeline"]>*,svg[data-ic="tc-ranking"
       </div>
       <div class="flex items-center gap-3 shrink-0 whitespace-nowrap">
         <button data-act="askTia" data-msg="Ask Tia — not part of this flow" class="h-12 flex items-center gap-2 px-3 rounded-2xl border border-primary-200 text-base text-grey-800 hover:bg-primary-50"><span data-icon="tia" class="w-[30px] h-6"></span><span>Ask Tia</span></button>
-        <button data-act="toast" data-msg="Tasks — not part of this flow" class="w-12 h-12 flex items-center justify-center rounded-2xl border border-primary-200 hover:bg-primary-50" aria-label="Tasks" data-icon="navTask"></button>
-        <button data-act="notif" aria-haspopup="dialog" aria-expanded="false" class="w-12 h-12 flex items-center justify-center rounded-2xl border border-primary-200 hover:bg-primary-50" aria-label="Notifications" data-icon="navBell"></button>
+        <button data-act="notif" aria-haspopup="dialog" aria-expanded="false" class="bell-cy w-12 h-12 flex items-center justify-center rounded-2xl border border-primary-200 hover:bg-primary-50" aria-label="Notifications" data-icon="navBell"></button>
         <button data-act="toast" data-msg="Inbox — not part of this flow" class="w-12 h-12 flex items-center justify-center rounded-2xl border border-primary-200 hover:bg-primary-50" aria-label="Inbox" title="Inbox"><!-- Figma 24039:277174 · default inbox icon --><svg width="24" height="24" viewBox="12 12 24 24" fill="none" stroke="#584777" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke-width="1.5" stroke-miterlimit="10" d="M29.98 22.79V26.79C29.98 27.05 29.97 27.3 29.94 27.54C29.71 30.24 28.12 31.58 25.19 31.58H24.79C24.54 31.58 24.3 31.7 24.15 31.9L22.95 33.5C22.42 34.21 21.56 34.21 21.03 33.5L19.83 31.9C19.7 31.73 19.41 31.58 19.19 31.58H18.79C15.6 31.58 14 30.79 14 26.79V22.79C14 19.86 15.35 18.27 18.04 18.04C18.28 18.01 18.53 18 18.79 18H25.19C28.38 18 29.98 19.6 29.98 22.79Z"/><path stroke-width="1.5" stroke-miterlimit="10" d="M33.9791 18.79V22.79C33.9791 25.73 32.6291 27.31 29.9391 27.54C29.9691 27.3 29.9791 27.05 29.9791 26.79V22.79C29.9791 19.6 28.3791 18 25.1891 18H18.7891C18.5291 18 18.2791 18.01 18.0391 18.04C18.2691 15.35 19.8591 14 22.7891 14H29.1891C32.3791 14 33.9791 15.6 33.9791 18.79Z"/><path stroke-width="2" d="M25.4955 25.25H25.5045M21.9955 25.25H22.0045M18.4955 25.25H18.5045"/></svg></button>
       </div>
     </header>
@@ -3385,9 +3384,9 @@ function paxPage(key,title,cols,extra){
     ${svBtn(key)}${key==='ceTrack'?`<span class="inline-flex p-1 rounded-xl bg-primary-50 border border-primary-100 shrink-0" role="group" aria-label="Layout"><button class="h-8 px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 ${S.kb?'text-grey-700':'bg-white text-primary-1000 shadow-sm'}" data-act="kbSet" data-v="0" aria-pressed="${!S.kb}">${vx('row-vertical',16)}Table</button><button class="h-8 px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 ${S.kb?'bg-white text-primary-1000 shadow-sm':'text-grey-700'}" data-act="kbSet" data-v="1" aria-pressed="${!!S.kb}">${vx('tc-pipeline',16)}Kanban</button></span>`:''}${S.tnew&&grpList(key).length?`<button class="h-10 px-3 shrink-0 rounded-xl border ${S.grp[key]?'border-primary-300 bg-primary-100 text-primary-1000':'border-primary-200 bg-white text-grey-900 hover:bg-primary-50'} inline-flex items-center gap-2 text-sm font-medium" data-act="grpMenu" data-k="${key}" aria-haspopup="menu" aria-expanded="false">${ic('layers',18,'#5B31AA')}${S.grp[key]?'Grouped by '+GRP_LBL[S.grp[key]]:'Group by'}</button>`:''}<div class="ml-auto flex items-center gap-3 shrink-0">${extra||''}<button class="iconbtn" data-act="colSet" data-k="${key}" aria-label="Table settings" title="Table settings">${vx('row-horizontal',22)}</button></div></div>`;
  const tabs=EX_STG.map(s=>[s,inProg.filter(r=>r.stage===s).length]);
  return `<div class="p-6 pb-8 tbl-page">${crumbHead(tA('Cultural Exchange'),tA(title),EXP,S.ce.prog,'ceProg',key)}
-  ${key==='ceTrack'&&S.kb?`<div class="card mt-6 overflow-hidden flex flex-col kb-card">${pstBar(key)}${bar}${kbBoard(key)}</div></div>`:`<div class="card mt-6 overflow-hidden">${key==='ceTrack'?pstBar(key):''}${key==='ceTrack'&&pstCur()==='Active'?`<div class="tabrow" role="tablist">${tabs.map(([t,c])=>`<button role="tab" aria-selected="${!S.cf.stg?.size&&S.ceStg[key]===t}" class="${!S.cf.stg?.size&&S.ceStg[key]===t?'on':''}" data-act="paxTab" data-k="${key}" data-v="${t}">${tA(t)}${tabN(c)}</button>`).join('')}</div>`:''}
+  ${key==='ceTrack'&&S.kb?`<div class="card mt-6 overflow-hidden flex flex-col kb-card">${bar}${kbBoard(key)}</div></div>`:`<div class="card mt-6 overflow-hidden">${key==='ceTrack'?`<div class="tabrow" role="tablist">${tabs.map(([t,c])=>{const on=pstCur()==='Active'&&!S.cf.stg?.size&&S.ceStg[key]===t;return `<button role="tab" aria-selected="${on}" class="${on?'on':''}" data-act="paxTab" data-k="${key}" data-v="${t}">${tA(t)}${tabN(c)}</button>`}).join('')}${pstTabs(key)}</div>`:''}
   ${bar}
-  ${table(key,cols,rows,'clickable')}</div></div>`}`}
+  ${table(key,cols,rows,'clickable')}</div>${key==='ceTrack'?pstArchLink(key):''}</div>`}`}
 
 function pgCeTrack(){const k='ceTrack',st=S.ceStg[k];
  const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('assigned','Assigned to',asgC,190),lc('partner','Partner',prtC,190),
@@ -3874,7 +3873,7 @@ function pvHtml(){const r=pvRec();if(!r)return '';const L=(()=>{if(!S.pv.base)re
  const sub=k==='lead'?`<span class="pv-fc">${fcL(r,'status')}</span><span class="text-grey-400">•</span><span class="pv-fc">${fcL(r,'rank')}</span>`
   :k==='sch'?`<span class="text-secondary-1100 font-medium truncate">${esc(r.school)}</span>`
   :k==='app'&&String(S.pv.key||'').startsWith('sa')?(()=>{const L=uaOf(r);return L.length?`<span class="flex flex-wrap gap-1.5 min-w-0">${L.map(u=>`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000 max-w-full" data-tip="${esc(u.school)}"><span class="truncate max-w-[200px]">${esc(u.major)}</span></span>`).join('')}</span>`:'<span class="text-grey-600">No school programs yet</span>'})()
-  :`<span class="text-secondary-1100 font-medium truncate">${esc(r.program)}</span><span class="text-grey-400">•</span>${EX_STG.includes(r.stage)&&r.steps?`<span class="pv-fc">${fcL(r,'stage')}</span>`:`<span class="pill !h-6 bg-primary-100 text-primary-1000 shrink-0">${esc(r.stage)}</span>`}`;
+  :`${pvTabs()?'':`<span class="text-secondary-1100 font-medium truncate">${esc(r.program)}</span><span class="text-grey-400">•</span>`}<span class="text-grey-600">Current stage</span><span class="font-medium text-grey-1000">${esc(r.stage||'—')}</span>`; /* 8 Dec 14:02: stage is read-only here — changed from the Stages section */
  const what=k==='lead'?'lead':k==='sch'?'application':'participant';
  const phN=k==='lead'?(()=>{try{return leadData(r).phone}catch(e){return r.phone}})():r.phone;
  const saStu=k==='app'&&String(S.pv.key||'').startsWith('sa'),us=saStu?uaSum(r):null;
@@ -5148,8 +5147,8 @@ const NTF_IC={
 const NTF_SEED=[
  ['👋','Welcome to Ticlick!','Your journeys start here. Complete your profile to unlock everything.','Now','t',0],
  ['user','Complete your profile','A few more details are needed before you can continue.','12:30 AM','t',1],
- ['prog','New program available','A new opportunity has just been added. Take a look before applications close.','12:30 AM','y',0],
- ['timer','Application deadline approaching','Don’t miss your chance. Submit your application before the deadline.','12:30 AM','y',0],
+ ['prog','New program available','A new opportunity has just been added. Take a look before applications close.','12:30 AM','y',1],
+ ['timer','Application deadline approaching','Don’t miss your chance. Submit your application before the deadline.','12:30 AM','y',1],
  ['doc','Your application is ready','Start filling out your application whenever you’re ready.','12:30 AM','y',0],
  ['ask','Action required for your application','Some sections need to be updated before we can continue.','12:30 AM','y',0],
  ['🎉','Application approved','Congratulations! You can now move to the next step.','12:30 AM','y',0],
@@ -5171,7 +5170,7 @@ const NTF_SEED=[
  ['gift','Invite your friends','Help someone start their journey and earn rewards together.','12:30 AM','y',0],
  ['avatar','Invite your friends','Help someone start their journey and earn rewards together.','12:30 AM','y',0]
 ];
-const NTF={tab:'all',loaded:false,items:NTF_SEED.map((r,i)=>({id:i,ic:r[0],t:r[1],s:r[2],tm:r[3],day:r[4],un:!!r[5]}))};
+const NTF={tab:'ntf',loaded:false,items:NTF_SEED.map((r,i)=>({id:i,ic:r[0],t:r[1],s:r[2],tm:r[3],day:r[4],un:!!r[5]}))};
 const NTF_EMPTY='<div class="ntf-e"><div class="ntf-ei" aria-hidden="true">'
  +'<span style="left:50px;top:50px"><svg width="80" height="80" viewBox="0 0 80 80" fill="none"><path opacity="0.4" d="M67.9994 54.433C67.066 56.933 65.0994 58.833 62.5327 59.6997C58.9327 60.8997 55.2327 61.7997 51.4994 62.433C51.1327 62.4997 50.766 62.5663 50.3994 62.5997C49.7994 62.6997 49.1994 62.7663 48.5994 62.833C47.866 62.933 47.0994 62.9997 46.3327 63.0663C44.2327 63.233 42.166 63.333 40.066 63.333C37.9327 63.333 35.7994 63.233 33.6994 63.033C32.7994 62.9663 31.9327 62.8663 31.066 62.733C30.566 62.6663 30.066 62.5997 29.5994 62.533C29.2327 62.4663 28.866 62.433 28.4994 62.3663C24.7994 61.7663 21.1327 60.8663 17.566 59.6663C14.8994 58.7663 12.866 56.8663 11.966 54.433C11.066 52.033 11.3994 49.233 12.8327 46.833L16.5994 40.5663C17.3994 39.1997 18.1327 36.5663 18.1327 34.9663V28.7663C18.1327 16.6663 27.966 6.83301 40.066 6.83301C52.1327 6.83301 61.966 16.6663 61.966 28.7663V34.9663C61.966 36.5663 62.6994 39.1997 63.5327 40.5663L67.2994 46.833C68.666 49.1663 68.9327 51.8997 67.9994 54.433Z" fill="#827599"/><path d="M40.0001 35.8668C38.6001 35.8668 37.4668 34.7335 37.4668 33.3335V23.0001C37.4668 21.6001 38.6001 20.4668 40.0001 20.4668C41.4001 20.4668 42.5335 21.6001 42.5335 23.0001V33.3335C42.5001 34.7335 41.3668 35.8668 40.0001 35.8668Z" fill="#827599"/><path d="M49.4329 66.7003C48.0329 70.567 44.3329 73.3337 39.9996 73.3337C37.3663 73.3337 34.7663 72.267 32.9329 70.367C31.8663 69.367 31.0663 68.0337 30.5996 66.667C31.0329 66.7337 31.4663 66.767 31.9329 66.8337C32.6996 66.9337 33.4996 67.0337 34.2996 67.1003C36.1996 67.267 38.1329 67.367 40.0663 67.367C41.9663 67.367 43.8663 67.267 45.7329 67.1003C46.4329 67.0337 47.1329 67.0003 47.7996 66.9003C48.3329 66.8337 48.8663 66.767 49.4329 66.7003Z" fill="#827599"/></svg></span>'
  +'<span style="left:12px;top:1px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10.26 3.47301L11.2 5.35301C11.3266 5.61301 11.6666 5.85967 11.9533 5.91301L13.6533 6.19301C14.74 6.37301 14.9933 7.15967 14.2133 7.94634L12.8866 9.27301C12.6666 9.49301 12.54 9.92634 12.6133 10.2397L12.9933 11.8797C13.2933 13.173 12.6 13.6797 11.46 12.9997L9.86663 12.053C9.57996 11.8797 9.09997 11.8797 8.8133 12.053L7.21996 12.9997C6.07996 13.673 5.38663 13.173 5.68663 11.8797L6.06664 10.2397C6.13997 9.93301 6.0133 9.49968 5.7933 9.27301L4.46664 7.94634C3.68664 7.16634 3.93997 6.37968 5.02664 6.19301L6.72663 5.91301C7.0133 5.86634 7.3533 5.61301 7.47997 5.35301L8.41997 3.47301C8.91997 2.45301 9.74664 2.45301 10.26 3.47301Z" fill="#E5E5E5"/><path opacity="0.4" d="M5.33398 3.83301H1.33398C1.06065 3.83301 0.833984 3.60634 0.833984 3.33301C0.833984 3.05967 1.06065 2.83301 1.33398 2.83301H5.33398C5.60732 2.83301 5.83398 3.05967 5.83398 3.33301C5.83398 3.60634 5.60732 3.83301 5.33398 3.83301Z" fill="#E5E5E5"/><path opacity="0.4" d="M3.33398 13.167H1.33398C1.06065 13.167 0.833984 12.9403 0.833984 12.667C0.833984 12.3937 1.06065 12.167 1.33398 12.167H3.33398C3.60732 12.167 3.83398 12.3937 3.83398 12.667C3.83398 12.9403 3.60732 13.167 3.33398 13.167Z" fill="#E5E5E5"/><path opacity="0.4" d="M2.00065 8.5H1.33398C1.06065 8.5 0.833984 8.27333 0.833984 8C0.833984 7.72667 1.06065 7.5 1.33398 7.5H2.00065C2.27398 7.5 2.50065 7.72667 2.50065 8C2.50065 8.27333 2.27398 8.5 2.00065 8.5Z" fill="#E5E5E5"/></svg></span>'
@@ -5197,15 +5196,15 @@ const ntfCard=i=>{const tag=i.un?'button type="button" data-ntf="read" data-id="
  return `<${tag} class="ntf-c${i.un?' un':''}">${ntfIcon(i)}<span class="ntf-b"><span class="ntf-t"${i.t.length>38?` data-tip="${esc(i.t)}"`:''}>${esc(i.t)}</span><span class="ntf-s">${esc(i.s)}</span><span class="ntf-d">${esc(i.tm)}</span></span>${i.un?'<span class="ntf-u" role="img" aria-label="Unread"><i></i></span>':''}</${i.un?'button':'div'}>`};
 const ntfBody=()=>{
  if(!NTF.loaded)return NTF_SK;
- const list=NTF.tab==='unread'?NTF.items.filter(i=>i.un):NTF.items;
+ if(NTF.tab==='tasks')return bellTasksHtml();if(NTF.tab==='wd')return bellWdHtml();
+ const list=NTF.items;
  if(!list.length)return NTF_EMPTY;
  return [['t','Today'],['y','Yesterday']].map(([d,l])=>{const g=list.filter(i=>i.day===d);return g.length?`<div class="ntf-g">${l}</div>`+g.map(ntfCard).join(''):''}).join('');
 };
 const ntfHtml=()=>{
  const un=NTF.loaded&&NTF.items.some(i=>i.un);
- return `<div class="ntf-h"><h2>Notifications</h2><button type="button" class="ntf-x" data-ntf="close" aria-label="Close notifications">${NTF_X}</button></div>
- <div class="ntf-r"><div class="ntf-tabs" role="tablist">${[['all','All'],['unread','Unread']].map(([v,l])=>`<button type="button" role="tab" class="ntf-tab${NTF.tab===v?' on':''}" data-ntf="tab" data-v="${v}" aria-selected="${NTF.tab===v}">${l}</button>`).join('')}</div>
- <button type="button" class="ntf-m" data-ntf="all" ${un?'':'disabled'}>${NTF_TICK}<span>Mark all as read</span></button></div>
+ return `<div class="ntf-h"><h2>Notifications</h2>${NTF.tab==='ntf'?`<button type="button" class="ntf-m ml-auto mr-1" data-ntf="all" ${un?'':'disabled'} aria-label="Mark all as read" title="Mark all as read">${NTF_TICK}</button>`:''}<button type="button" class="ntf-x" data-ntf="close" aria-label="Close notifications">${NTF_X}</button></div>
+ <div class="ntf-r"><div class="ntf-tabs" role="tablist">${BELL_TABS().map(x=>`<button type="button" role="tab" class="ntf-tab bt-${x.k}${NTF.tab===x.k?' on':''}" data-tico="0" data-ntf="tab" data-v="${x.k}" aria-selected="${NTF.tab===x.k}">${x.l}${x.n?`<span class="bt-n">${x.n}</span>`:''}</button>`).join('')}</div></div>
  <div class="ntf-l" data-ntfl role="tabpanel">${ntfBody()}</div>`;
 };
 function ntfDraw(p,keep){
@@ -5215,6 +5214,7 @@ function ntfDraw(p,keep){
 }
 function ntfOpen(anchor){
  if($('.ntf')){closePop();return}
+ NTF.tab=BELL.cur||NTF.tab;if(!BELL_TABS().some(x=>x.k===NTF.tab))NTF.tab='ntf';
  closePop();anchor.setAttribute('aria-expanded','true');
  const p=document.createElement('div');p.className='pop2 ntf';p.setAttribute('role','dialog');p.setAttribute('aria-label','Notifications');p.tabIndex=-1;
  p.innerHTML=ntfHtml();document.body.appendChild(p);
@@ -5227,6 +5227,8 @@ function ntfOpen(anchor){
   const b=e.target.closest('[data-ntf]');if(!b)return;
   const a=b.dataset.ntf;
   if(a==='close'){closePop();anchor.focus()}
+  else if(a==='task'){closePop();location.hash='#tasks'}
+  else if(a==='wdOpen'||a==='wdAcc'||a==='wdRej'){const r=PAX.find(x=>x.id===b.dataset.id);closePop();if(!r)return;if(a==='wdOpen'){location.hash='#profile/'+r.id;return}pstDo(a==='wdAcc'?'wAccept':'wReject',r);setTimeout(bellPaint,0)}
   else if(a==='tab'){NTF.tab=b.dataset.v;ntfDraw(p);p.querySelector(`[data-ntf=tab][data-v=${NTF.tab}]`)?.focus()}
   else if(a==='read'){const i=NTF.items[+b.dataset.id];if(i){i.un=false;ntfDraw(p,true);p.focus()}}
   else if(a==='all'&&!b.disabled){
@@ -5578,7 +5580,7 @@ sfxObs.observe(document.body,{childList:true,subtree:true});decorateTabs();tagIc
 initShell();onHash();
 /* Bell focus state: bold icon while open or keyboard-focused (Figma 24101:555033) */
 (()=>{const b=document.querySelector('button[data-act="notif"]');if(!b)return;let on=null;
- const sync=()=>{const v=b.getAttribute('aria-expanded')==='true'||b.matches(':focus-visible');if(v===on)return;on=v;b.innerHTML=v?BELL_ON:SHELL_ICONS.navBell};
+ const sync=()=>{const v=b.getAttribute('aria-expanded')==='true'||b.matches(':focus-visible');if(v===on)return;on=v;bellPaint(v)};
  new MutationObserver(()=>setTimeout(sync,0)).observe(b,{attributes:true,attributeFilter:['aria-expanded']});
  b.addEventListener('focus',()=>setTimeout(sync,0));b.addEventListener('blur',()=>setTimeout(sync,0));})();
 
@@ -5614,7 +5616,7 @@ function paxExitSeed(L){const BY=['Saeed Gamal','Ahmad Al-Mashaikh','Saad Mohame
   else if(old==='Canceled')r.pstat='Exited',r.exit=i%7===0?{reason:'other',other:'Moved to another agency',at:daysAgo(6+i%9),by:BY[(i+2)%3]}:{reason:'canceled',sub:EXIT_R[0].subs[i%3],at:daysAgo(5+i%15),by:BY[(i+1)%3]};
   else if(r.visa==='Refused'&&i%3===0)r.pstat='Exited',r.exit={reason:'visa',at:daysAgo(2+i%9),by:BY[i%3]};
   else if(r.stage==='Travel'&&i%3===0)r.pstat='Completed',r.done={at:daysAgo(4+i%30),by:BY[i%3]};
-  else if(i%31===8)r.wreq={at:daysAgo(1+i%4),why:WHY[i%3]};
+  else if(i%421===8)r.wreq={at:daysAgo(1+i%4),why:WHY[i%3]};
   if(r.pstat!=='Active'&&Math.floor(i/EXP.length)%4===1)r.arch=true})}
 
 /* ---- the tag */
@@ -5742,6 +5744,67 @@ document.head.insertAdjacentHTML('beforeend',`<style id="exit-css">
 .ptabs-f .pta{position:sticky;z-index:2;flex:none;display:flex;visibility:hidden;align-items:center;justify-content:center;width:44px;padding:0;margin:0;border:0;color:#584777}
 .ptabs-f .pta:hover{color:#5B31AA}.ptabs-f .pta-l{left:-24px;margin-left:-24px;background:linear-gradient(90deg,#fff 55%,rgba(255,255,255,0))}.ptabs-f .pta-r{right:-24px;margin-right:-24px;margin-left:auto;background:linear-gradient(270deg,#fff 55%,rgba(255,255,255,0))}
 .ptabs-f.can-l .pta-l,.ptabs-f.can-r .pta-r{visibility:visible}
+</style>`);
+
+/* ===================================================================================
+   8 Dec 2026 · Saeed 13:59–14:00
+   - Tracker: the status bar is gone. Completed (soft green) and Exited (soft red) sit after the stage tabs;
+     a stage tab = Active. "Show archived" is a small link under the table (Completed / Exited only).
+   - Bell: tabs Notifications (purple) · Tasks (orange) · Withdrawals (red), replacing All / Unread.
+     The bell icon cycles every 3 s between the three (bell / tasks / exit icon) with a badge in each colour;
+     a part with nothing waiting is skipped. Reduced motion: no cycling, the bell with the total.
+     Opening the panel opens the tab that was showing. Withdrawals = requests from every program.
+   - The separate Tasks icon in the header is removed.
+   =================================================================================== */
+function bellTasks(){if(!S.T.tasks){try{pgTasks()}catch(e){}}return (S.T.tasks||[]).filter(t=>t.status!=='Closed')}
+function bellWd(){return PAX.filter(r=>pstOf(r)==='Active'&&r.wreq)}
+function BELL_TABS(){return [{k:'ntf',l:'Notifications',n:NTF.items.filter(i=>i.un).length},{k:'tasks',l:'Tasks',n:bellTasks().length},{k:'wd',l:'Withdrawals',n:bellWd().length}]}
+const BELL={i:0,cur:'ntf'};
+const BELL_C={ntf:'#5B31AA',tasks:'#FD8100',wd:'#E02424'};
+function bellIcon(k,on){if(k==='tasks')return SHELL_ICONS.navTask;if(k==='wd')return vx('logout',24,'#584777');return on?BELL_ON:SHELL_ICONS.navBell}
+function bellPaint(on){const b=document.querySelector('button[data-act="notif"]');if(!b)return;
+ if(on==null)on=b.getAttribute('aria-expanded')==='true'||b.matches(':focus-visible');
+ const T=BELL_TABS(),act=T.filter(x=>x.n>0),rm=RM();
+ const x=rm||!act.length?{k:'ntf',n:T.reduce((a,y)=>a+y.n,0)}:act[BELL.i%act.length];
+ BELL.cur=rm?'ntf':x.k;
+ b.innerHTML=`<span class="bell-ic">${bellIcon(x.k,on)}</span>${x.n?`<span class="bell-b" style="background:${BELL_C[x.k]}" aria-hidden="true">${x.n>99?'99+':x.n}</span>`:''}`;
+ b.setAttribute('aria-label',`Notifications — ${T[0].n} unread, ${T[1].n} open tasks, ${T[2].n} withdrawal requests`)}
+function bellTick(){const b=document.querySelector('button[data-act="notif"]');if(!b||RM())return;
+ if(b.getAttribute('aria-expanded')==='true'||b.matches(':hover')||b.matches(':focus-visible')){bellPaint();return}
+ const ic=b.querySelector('.bell-ic');if(ic)ic.classList.add('out');
+ setTimeout(()=>{BELL.i++;bellPaint(false);const n=b.querySelector('.bell-ic');if(n){n.classList.add('out');requestAnimationFrame(()=>requestAnimationFrame(()=>n.classList.remove('out')))}},170)}
+setInterval(bellTick,3000);setTimeout(()=>bellPaint(false),0);
+function bellTasksHtml(){const L=bellTasks();if(!L.length)return '<div class="bt-none">No open tasks</div>';
+ return '<div class="ntf-g">Open tasks</div>'+L.map(t=>`<button type="button" class="ntf-c" data-ntf="task"><span class="ntf-i" style="background:#FFF2E5">${SHELL_ICONS.navTask.replace(/#584777/g,'#FD8100')}</span><span class="ntf-b"><span class="ntf-t">${esc(t.name)}</span><span class="ntf-s">${esc(t.code)} · Due ${esc(t.due)} · ${esc(t.pri)} priority</span><span class="ntf-d${t.status==='Overdue'?' !text-red-600':''}">${esc(t.status)}</span></span></button>`).join('')}
+function bellWdHtml(){const L=bellWd();if(!L.length)return '<div class="bt-none">No withdrawal requests</div>';
+ return '<div class="ntf-g">From the Student Portal</div>'+L.map(r=>`<div class="ntf-c bw-c"><span class="ntf-i" style="background:#FDF2F2">${vx('logout',22,'#E02424')}</span><span class="ntf-b"><button type="button" class="ntf-t text-left hover:underline" data-ntf="wdOpen" data-id="${r.id}">${esc(r.name)}</button><span class="ntf-s">${esc(r.program)} · “${esc(r.wreq.why)}”</span><span class="ntf-d">${esc(r.wreq.at)}</span><span class="flex gap-2 mt-2"><button type="button" class="btn btn-p h-8 px-3 !text-xs" data-ntf="wdAcc" data-id="${r.id}">Accept</button><button type="button" class="btn btn-w h-8 px-3 !text-xs" data-ntf="wdRej" data-id="${r.id}">Reject</button></span></span></div>`).join('')}
+
+/* ---- Tracker: Completed / Exited tabs after the stage tabs */
+function pstTabs(key){const P=S.T[key].filter(r=>r.program===S.ce.prog&&paxFilter(r)),cur=pstCur(),n=s=>P.filter(r=>pstOf(r)===s&&!r.arch).length;
+ return `<span class="pst-div" aria-hidden="true"></span>${['Completed','Exited'].map(s=>`<button type="button" role="tab" aria-selected="${cur===s}" data-tico="0" class="pst-chip ${s==='Completed'?'is-g':'is-r'}${cur===s?' on':''}" data-act="pstView" data-v="${s}">${s}${tabN(n(s))}</button>`).join('')}`}
+function pstArchLink(key){const cur=pstCur();if(cur==='Active')return '';const on=pstS().arch,na=S.T[key].filter(r=>r.program===S.ce.prog&&paxFilter(r)&&pstOf(r)===cur&&r.arch).length;if(!na&&!on)return '';
+ return `<div class="mt-3 flex justify-end"><button type="button" class="pst-alink" data-act="pstArch" aria-pressed="${on}">${vx(on?'archive-out':'archive-box',16)}${on?'Hide archived':'Show archived'}<span class="tnum text-grey-500">${na}</span></button></div>`}
+{const _pt=H.paxTab;H.paxTab=(t,e)=>{pstS().view='Active';return _pt(t,e)}}
+
+document.head.insertAdjacentHTML('beforeend',`<style id="exit-css2">
+.bell-cy{position:relative}.bell-ic{display:inline-flex;transition:opacity .16s ease,transform .16s ease}.bell-ic.out{opacity:0;transform:translateY(-3px) scale(.88)}
+.bell-b{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:9999px;border:2px solid #fff;color:#fff;font-size:11px;line-height:16px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;transition:background .16s}
+.ntf-tabs{gap:4px!important;min-width:0}.ntf-tab{display:inline-flex;align-items:center;gap:5px;padding:0 9px!important;font-size:13px!important}
+.bt-n{min-width:18px;height:18px;padding:0 5px;line-height:18px!important;border-radius:9999px;font-size:12px;line-height:20px;text-align:center}
+.bt-ntf .bt-n{background:#EFEAF6;color:#5B31AA}.ntf-tab.bt-ntf.on{background:#EFEAF6;border-color:#DED6EE;color:#5B31AA}.bt-ntf.on .bt-n{background:#5B31AA;color:#fff}
+.bt-tasks .bt-n{background:#FFF2E5;color:#AA5600}.ntf-tab.bt-tasks.on{background:#FFF2E5;border-color:#FED9B2;color:#AA5600}.bt-tasks.on .bt-n{background:#FD8100;color:#fff}
+.bt-wd .bt-n{background:#FDF2F2;color:#C81E1E}.ntf-tab.bt-wd.on{background:#FDF2F2;border-color:#FBD5D5;color:#C81E1E}.bt-wd.on .bt-n{background:#E02424;color:#fff}
+.ntf-m{width:40px;justify-content:center;padding:0!important}
+.bt-none{padding:48px 16px;text-align:center;font-size:14px;color:#827599}
+.bw-c .btn{width:auto}
+.tabrow .pst-div{width:1px;height:24px;background:#DED6EE;align-self:center;flex:none}
+.tabrow button.pst-chip{height:36px;align-self:center;padding:0 12px;border-radius:9999px;font-size:14px;border:1px solid transparent;transition:background .15s,border-color .15s}
+.tabrow .pst-chip:after{display:none!important}.tabrow .pst-chip .tab-n{color:inherit;opacity:.8}
+.tabrow button.pst-chip.is-g{background:#F3FAF7;color:#046C4E!important}.tabrow button.pst-chip.is-g:hover{background:#DEF7EC;color:#03543F!important}.tabrow button.pst-chip.is-g.on{background:#DEF7EC;border-color:#84E1BC;color:#03543F!important}
+.tabrow button.pst-chip.is-r{background:#FDF2F2;color:#C81E1E!important}.tabrow button.pst-chip.is-r:hover{background:#FDE8E8;color:#9B1C1C!important}.tabrow button.pst-chip.is-r.on{background:#FDE8E8;border-color:#F8B4B4;color:#9B1C1C!important}
+.pv-drawer .pv-tags .pv-fc .fc-aff{opacity:0;transition:opacity .12s}.pv-drawer .pv-tags .pv-fc:hover .fc-aff,.pv-drawer .pv-tags .pv-fc .fc:focus-visible .fc-aff,.pv-drawer .pv-tags .pv-fc .fc[aria-expanded=true] .fc-aff{opacity:1}
+.pv-drawer .pst-tag>svg{opacity:0;transition:opacity .12s}.pv-drawer .pst-tag:hover>svg,.pv-drawer .pst-tag:focus-visible>svg,.pv-drawer .pst-tag[aria-expanded=true]>svg{opacity:.8}
+.pst-alink{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;border-radius:8px;font-size:13px;color:#584777}.pst-alink:hover{background:#F7F5FB;color:#5B31AA}
 </style>`);
 
 showLoader(1200);

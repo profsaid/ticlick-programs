@@ -1,0 +1,14 @@
+const { chromium } = require('/opt/npm-tools/node_modules/playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1512,height:982}});p.setDefaultTimeout(5000);
+const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.route(/^https?:\/\//,r=>r.abort());
+await p.goto('file:///home/claude/ex/v2/build.html');await p.waitForTimeout(1300);
+const W=ms=>p.waitForTimeout(ms),shot=(n,o)=>p.screenshot({path:'/home/claude/exs/'+n+'.png',...o});
+const step=async(n,f)=>{try{await f();console.log('ok',n)}catch(e){console.log('FAIL',n,e.message.split('\n')[0])}};
+await p.evaluate(()=>{location.hash='#tracker'});await W(1000);
+await step('bell cycle',async()=>{const c={x:1100,y:0,width:412,height:90};await shot('b0',{clip:c});await W(3300);await shot('b1',{clip:c});await W(3300);await shot('b2',{clip:c})});
+await step('tracker tabs',async()=>{await shot('b3');await p.click('[data-act=pstView][data-v=Exited]');await W(500);await shot('b4');await p.click('[data-act=pstArch]');await W(400);await p.click('[data-act=paxTab] >> nth=1');await W(400);await shot('b5')});
+await step('bell open',async()=>{await p.click('button[data-act=notif]');await W(800);await shot('b6');for(const v of ['ntf','tasks','wd']){await p.click(`.ntf [data-ntf=tab][data-v=${v}]`);await W(300);await shot('b7_'+v)}});
+await step('wd accept',async()=>{await p.click('.ntf [data-ntf=wdAcc] >> nth=0');await W(400);await shot('b8')});
+await p.keyboard.press('Escape');await W(300);
+await step('pv',async()=>{await p.evaluate(()=>{location.hash='#tracker'});await W(700);await p.click('tbody tr:nth-child(1) .nm-td');await W(800);await shot('b9',{clip:{x:1030,y:0,width:482,height:420}});await p.hover('#pv-layer .pv-tags .pv-fc >> nth=0').catch(()=>{});await W(300);await shot('b10',{clip:{x:1030,y:0,width:482,height:420}})});
+console.log('errors',errs);await b.close()})();

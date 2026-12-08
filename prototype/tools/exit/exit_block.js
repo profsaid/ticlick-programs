@@ -28,7 +28,7 @@ function paxExitSeed(L){const BY=['Saeed Gamal','Ahmad Al-Mashaikh','Saad Mohame
   else if(old==='Canceled')r.pstat='Exited',r.exit=i%7===0?{reason:'other',other:'Moved to another agency',at:daysAgo(6+i%9),by:BY[(i+2)%3]}:{reason:'canceled',sub:EXIT_R[0].subs[i%3],at:daysAgo(5+i%15),by:BY[(i+1)%3]};
   else if(r.visa==='Refused'&&i%3===0)r.pstat='Exited',r.exit={reason:'visa',at:daysAgo(2+i%9),by:BY[i%3]};
   else if(r.stage==='Travel'&&i%3===0)r.pstat='Completed',r.done={at:daysAgo(4+i%30),by:BY[i%3]};
-  else if(i%31===8)r.wreq={at:daysAgo(1+i%4),why:WHY[i%3]};
+  else if(i%421===8)r.wreq={at:daysAgo(1+i%4),why:WHY[i%3]};
   if(r.pstat!=='Active'&&Math.floor(i/EXP.length)%4===1)r.arch=true})}
 
 /* ---- the tag */
