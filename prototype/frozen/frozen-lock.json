@@ -1,10 +1,10 @@
 {
- "version": "v1.1.0",
- "source_sha256": "a29c6dea3e442cce303b25287bc01c1e6472411663f1c8d3cb6af3df39e25212",
+ "version": "v1.2.0",
+ "source_sha256": "e762978ee2ee21d08a65ab87af6f7eb3c6c0df5407b0dc56c21429bff6bc4f7b",
  "components": {
   "table": {
    "js": {
-    "toolbar": "6aa14533442d02be93e0a5cc1c391a80f0007143a5fa8bf266a28c38a2414c90",
+    "toolbar": "a79d00f317b2ee86ac0e850c11bb426f4b6f87dd68e7771ce14ac50bf83f64c1",
     "colIco": "ac760e4c90f80fbbd960ca59f7339e539bd5fd6d8056b23f17db0c700760fbd8",
     "calcVal": "ddc4b6691d2f842edaa1fe4f24c5836f6db6155dd35d4bc33c76f08c4fabcd01",
     "bulkBar": "2986a3abf98e1290eca33812941da4e5acc71249103c7a3a1d8b17ca5cec8147",

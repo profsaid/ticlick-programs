@@ -1,4 +1,13 @@
-# Ticlick prototype — stable version v1.1.0 (frozen)
+# Ticlick prototype — stable version v1.2.0 (frozen)
+
+## v1.2.0 — 8 Dec 2026, 21:37 (Saeed: "نفذ" → "اعتماد Tia")
+Ask Tia docked assistant (one module at the end of `prototype/index.html`): real Tia 3D model, full-height column with drag-resize, context chips, confirm cards + Undo, Knowledge Base, "Hey Tia" voice + screen-edge glow, composer (Tia light, rotating hints, dictation + waveform, "/" commands, sounds).
+Table unfrozen for it by Saeed (20:20 "فك واشتغل"): the table toolbar never wraps — it compacts in steps (`tbxFit`, `.tbx` CSS). Re-locked at v1.2.0.
+- Not deployed to `main` (needs "اعتمد وارفع"). v1.1.0 stays reachable at source 4cb1a0c / `main` 60177e4.
+
+---
+
+# Previous: v1.1.0
 
 ## v1.1.0 — 8 Dec 2026, 15:22 (Saeed: "اعتمد وارفع ع الدومين")
 Exit feature (participant status per program): Active / Completed / Exited with exit reasons, status tag + chevron, CE Tracker tabs Completed / Exited / Archived after the stage tabs, row 3-dots by status, Move back to active, withdrawal requests in the bell (Notifications / Tasks / Withdrawals tabs, cycling icon), animated dialogs + sound, side profile header (stage read-only, chevrons on hover), profile tabs = live list, Next Follow Up, Application statuses Withdraw + Archive removed.
