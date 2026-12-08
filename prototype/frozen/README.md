@@ -1,4 +1,16 @@
-# Ticlick prototype — stable version v1.0.0 (frozen)
+# Ticlick prototype — stable version v1.1.0 (frozen)
+
+## v1.1.0 — 8 Dec 2026, 15:22 (Saeed: "اعتمد وارفع ع الدومين")
+Exit feature (participant status per program): Active / Completed / Exited with exit reasons, status tag + chevron, CE Tracker tabs Completed / Exited / Archived after the stage tabs, row 3-dots by status, Move back to active, withdrawal requests in the bell (Notifications / Tasks / Withdrawals tabs, cycling icon), animated dialogs + sound, side profile header (stage read-only, chevrons on hover), profile tabs = live list, Next Follow Up, Application statuses Withdraw + Archive removed.
+Table (`filterFields0`) and Side Profile (`pvHtml`) were unfrozen for this feature by Saeed (7 Dec 22:30) and are locked again at v1.1.0 (`frozen-lock.json`, 319 blocks).
+- Artifact version: `1796735569-d830`
+- Source: branch `proto-2026-12-02` (commit in the deploy message on `main`)
+- Deployed `public/index.html` sha256: `93a4f3c6f2136e37822d5d33e20f3b6e09e8837a2fc6e8fe2a174398e669f36d`
+- v1.0.0 stays reachable at `main` bf55c74 / source 664f525.
+
+---
+
+# Previous: v1.0.0
 
 Frozen on 7 Dec 2026 by Saeed: "دا الفيرجن الـ stable والمطلوب".
 

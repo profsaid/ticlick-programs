@@ -104,6 +104,9 @@ def collect(text):
     return out
 
 
+VERSION = "v1.1.0"
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
@@ -112,7 +115,7 @@ def main():
     cur = collect(text)
     if "--write" in sys.argv:
         lock = {
-            "version": "v1.0.0",
+            "version": VERSION,
             "source_sha256": sha(text),
             "components": {c: {"js": v["js"], "css": sorted(v["css"].keys())} for c, v in cur.items()},
             "css_preview": {c: v["css"] for c, v in cur.items()},
