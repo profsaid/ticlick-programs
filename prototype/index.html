@@ -3421,9 +3421,9 @@ function paxPage(key,title,cols,extra){
 
 function pgCeTrack(){const k='ceTrack',st=S.ceStg[k];
  const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('assigned','Assigned to',asgC,190),lc('partner','Partner',prtC,190),
-  lc('stage','Stage',r=>stageCell(r,k),220),{k:'pst',label:tA('Participant status'),sort:1,w:240,fv:r=>pstOf(r)+(r.exit?' · '+exitR(r.exit.reason).label:''),r:r=>pstTag(r)} /* 7 Dec: Exit feature */,lc('reached','Reached at',r=>tx(r.reached),140),{k:'n',label:tA('Notes'),w:120,r:noteC},lc('sponsor','Sponsor',r=>tx(r.sponsor),130),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),/* 6 Dec: N Number column removed */
+  lc('stage','Stage',r=>stageCell(r,k),220),{k:'apps',label:tA('Applications Status'),sort:1,w:230,fv:r=>appStOf(r),r:appCell} /* 9 Dec 20:32: on every tab */,{k:'pst',label:tA('Participant status'),sort:1,w:240,fv:r=>pstOf(r)+(r.exit?' · '+exitR(r.exit.reason).label:''),r:r=>pstTag(r)} /* 7 Dec: Exit feature */,lc('reached','Reached at',r=>tx(r.reached),140),{k:'n',label:tA('Notes'),w:120,r:noteC},lc('sponsor','Sponsor',r=>tx(r.sponsor),130),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),/* 6 Dec: N Number column removed */
   {k:'l',label:tA('Labels'),w:170,r:lblC},{k:'invoice',label:tA('Invoice'),sort:1,w:240,fv:r=>r.invoice,r:invCell},/* 6 Dec: Start + End merged into one column the admin controls */{k:'pdates',label:tA('Program Start & End Date'),sort:1,w:280,fv:r=>dateSt(r).s,dv:r=>r.start&&r.start!=='—'?dtIso(r.start):'',r:pdCell},...flCols(),{k:'plc',label:tA('Placement'),w:260,fv:plState,r:plCell},lc('visa','Visa status',r=>visaC(r.visa),150),lc('upd','Last update',updC,200),
-  ...STEPS[st].map(stepCol),{k:'act',label:tA('Actions'),w:110,r:r=>actPax(r.id)}];
+  ...STEPS[st].map(stepCol).filter(c=>c.label!=='Application'),{k:'act',label:tA('Actions'),w:110,r:r=>actPax(r.id)}];
  return paxPage(k,'Tracker',cols,`<button class="btn btn-p h-10 px-4" data-act="addPart">${ic('plus',18)}Add</button>`)}
 function pgCePlace(){const k='cePlace',P=(f)=>r=>r.pl&&r.pl[f]?tx(r.pl[f]):dash;
  const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('gender','Gender',r=>fc(r,'gender'),110),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),lc('eng','English Level',r=>fc(r,'eng'),150),
@@ -5236,7 +5236,7 @@ const ntfHtml=()=>{
  const un=NTF.loaded&&NTF.items.some(i=>i.un);
  return `<div class="ntf-h"><h2>Notifications</h2>${NTF.tab==='ntf'?`<button type="button" class="ntf-m ml-auto mr-1" data-ntf="all" ${un?'':'disabled'} aria-label="Mark all as read" title="Mark all as read">${NTF_TICK}</button>`:''}<button type="button" class="ntf-x" data-ntf="close" aria-label="Close notifications">${NTF_X}</button></div>
  <div class="ntf-r"><div class="ntf-tabs" role="tablist">${BELL_TABS().map(x=>`<button type="button" role="tab" class="ntf-tab bt-${x.k}${NTF.tab===x.k?' on':''}" data-tico="0" data-ntf="tab" data-v="${x.k}" aria-selected="${NTF.tab===x.k}">${x.l}${x.n?`<span class="bt-n">${x.n}</span>`:''}</button>`).join('')}</div></div>
- <div class="ntf-l" data-ntfl role="tabpanel">${ntfBody()}</div>`;
+ <div class="ntf-l" data-ntfl role="tabpanel">${ntfBody()}</div>${NTF.tab==='wd'?wdFoot():''}`;
 };
 function ntfDraw(p,keep){
  const sc=keep?p.querySelector('[data-ntfl]')?.scrollTop||0:0;
@@ -5974,10 +5974,11 @@ function wdAllL(){return PAX.filter(r=>pstOf(r)==='Active'&&r.wreq)}
 /* sample data: the requests with no assignee go to the signed-in staff member (ME), so the bell list is not empty */
 wdAllL().forEach(r=>{if(!r.assigned)r.assigned=ME});
 function bellWd(){return wdAllL().filter(r=>r.assigned===ME)}
-function bellWdHtml(){const L=bellWd(),all=wdAllL().length;
- const foot=all?`<button type="button" class="ntf-all" data-ntf="wdAll">Show all withdrawals<span class="ntf-all-n">${all}</span></button>`:'';
- if(!L.length)return `<div class="bt-none">No withdrawal requests for students assigned to you</div>${foot}`;
- return '<div class="ntf-g">From the Student Portal · assigned to you</div>'+L.map(r=>`<div class="ntf-c bw-c"><span class="ntf-i" style="background:#FDF2F2">${vx('logout',22,'#E02424')}</span><span class="ntf-b"><button type="button" class="ntf-t text-left hover:underline" data-ntf="wdOpen" data-id="${r.id}">${esc(r.name)}</button><span class="ntf-s">${esc(r.program)} · “${esc(r.wreq.why)}”</span><span class="ntf-d">${esc(r.wreq.at)}</span><span class="flex gap-2 mt-2"><button type="button" class="btn btn-p h-8 px-3 !text-xs" data-ntf="wdAcc" data-id="${r.id}">Accept</button><button type="button" class="btn btn-w h-8 px-3 !text-xs" data-ntf="wdRej" data-id="${r.id}">Reject</button></span></span></div>`).join('')+foot}
+/* 9 Dec 20:19: "Show all withdrawals" sits at the bottom of the panel box (outside the scrolling list) */
+function wdFoot(){const all=wdAllL().length;return all?`<button type="button" class="ntf-all" data-ntf="wdAll">Show all withdrawals<span class="ntf-all-n">${all}</span></button>`:''}
+function bellWdHtml(){const L=bellWd();
+ if(!L.length)return '<div class="bt-none">No withdrawal requests for students assigned to you</div>';
+ return '<div class="ntf-g">From the Student Portal · assigned to you</div>'+L.map(r=>`<div class="ntf-c bw-c"><span class="ntf-i" style="background:#FDF2F2">${vx('logout',22,'#E02424')}</span><span class="ntf-b"><button type="button" class="ntf-t text-left hover:underline" data-ntf="wdOpen" data-id="${r.id}">${esc(r.name)}</button><span class="ntf-s">${esc(r.program)} · “${esc(r.wreq.why)}”</span><span class="ntf-d">${esc(r.wreq.at)}</span><span class="flex gap-2 mt-2"><button type="button" class="btn btn-p h-8 px-3 !text-xs" data-ntf="wdAcc" data-id="${r.id}">Accept</button><button type="button" class="btn btn-w h-8 px-3 !text-xs" data-ntf="wdRej" data-id="${r.id}">Reject</button></span></span></div>`).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ntf="wdAll"]');if(!b)return;e.stopPropagation();e.preventDefault();
  const r=bellWd()[0]||wdAllL()[0];closePop();if(r)S.ce.prog=r.program;
  Object.assign(pstS(),{view:'Exited',pend:true});S.kb=false;
@@ -5993,23 +5994,46 @@ function pstTabs(key){const P=pstProgL(key),cur=pstCur();
  const n=s=>s==='Archived'?P.filter(r=>r.arch&&pstOf(r)!=='Active').length:P.filter(r=>pstOf(r)===s&&!r.arch).length;
  const q=P.filter(r=>pstOf(r)==='Active'&&r.wreq).length;
  const T=[['Completed','is-g','tick-circle'],['Exited','is-r','logout'],['Archived','is-n','archive-box']];
- return `<span class="pst-div" aria-hidden="true"></span>${T.map(([s,c,i])=>`<button type="button" role="tab" aria-selected="${cur===s}" data-tico="0" class="pst-chip ${c}${cur===s?' on':''}" data-act="pstView" data-v="${s}">${vx(i,16,'currentColor')}<span>${s}</span>${tabN(n(s))}${s==='Exited'&&q?`<span class="pst-q" data-tip="${q} pending withdrawal request${q>1?'s':''}" aria-label="${q} pending">${q}</span>`:''}</button>`).join('')}`}
+ /* 9 Dec 20:23: same tabs as the stage tabs (underline), with an icon, in their own colour */
+ const tabs=T.map(([s,c,i])=>`<button type="button" role="tab" aria-selected="${cur===s}" data-tico="0" class="pst-tab ${c}${cur===s?' on':''}" data-act="pstView" data-v="${s}">${vx(i,18,'currentColor')}<span>${s}</span><span class="tab-n">${n(s)}</span>${s==='Exited'&&q?`<span class="pst-q" data-tip="${q} pending withdrawal request${q>1?'s':''}" aria-label="${q} pending">${q}</span>`:''}</button>`).join('');
+ /* Exited → sub-tabs beside it, like Follow-ups Unresolved | Resolved: Pending (orange) first, then Confirmed */
+ const on=!!pstS().pend,sub=cur!=='Exited'?'':`<span class="fu-chips pst-subs"><span class="w-px h-6 bg-primary-200 mr-1"></span>${[[1,'Pending',q,'is-o'],[0,'Confirmed',n('Exited'),'']].map(([v,l,c,x])=>`<span role="button" tabindex="0" aria-pressed="${!!v===on}" class="fu-chip ${x}${!!v===on?' on':''}" data-act="pstPend" data-v="${v}">${l}<span class="text-xs pst-sn">${c}</span></span>`).join('')}</span>`;
+ return `<span class="pst-div" aria-hidden="true"></span>${tabs}${sub}`}
 /* segmented control at the start of the toolbar — Exited tab only */
-function pstSeg(key){if(key!=='ceTrack'||pstCur()!=='Exited')return '';const P=pstProgL(key),on=!!pstS().pend;
+function pstSeg(key){return '';/* 9 Dec 20:23: replaced by the Pending | Confirmed sub-tabs */if(key!=='ceTrack'||pstCur()!=='Exited')return '';const P=pstProgL(key),on=!!pstS().pend;
  const ex=P.filter(r=>pstOf(r)==='Exited'&&!r.arch).length,q=P.filter(r=>pstOf(r)==='Active'&&r.wreq).length;
  const b=(v,l,n,a)=>`<button type="button" class="h-8 px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 ${a?'bg-white text-primary-1000 shadow-sm':'text-grey-700 hover:text-primary-1000'}" data-act="pstPend" data-v="${v}" aria-pressed="${a}">${l}<span class="pst-seg-n${v&&n?' is-q':''}">${n}</span></button>`;
  return `<span class="pst-seg inline-flex p-1 rounded-xl bg-primary-50 border border-primary-100 shrink-0" role="group" aria-label="Exited view">${b(0,'Exited',ex,!on)}${b(1,'Pending',q,on)}</span>`}
-{const _v=H.pstView;Object.assign(H,{pstView:t=>{pstS().pend=false;_v(t)},
+{const _v=H.pstView;Object.assign(H,{pstView:t=>{pstS().pend=t.dataset.v==='Exited';_v(t)},
  pstPend:t=>{pstS().pend=t.dataset.v==='1';if(S.sel?.ceTrack)S.sel.ceTrack.clear?.();render()}})}
 /* row 3-dots of a pending request: the status menu already shows the request card with Accept / Reject */
 document.head.insertAdjacentHTML('beforeend',`<style>
-.ntf-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:10px 12px;border-top:1px solid #EFEAF7;font-size:14px;font-weight:500;color:#5B31AA}
+.tabrow button.pst-tab{font-weight:500}.tabrow button.pst-tab .tab-n{color:inherit!important;opacity:.85}
+.tabrow button.pst-tab.is-g{color:#057A55!important}.tabrow button.pst-tab.is-r{color:#E02424!important}.tabrow button.pst-tab.is-n{color:#9C93AD!important}
+.tabrow button.pst-tab.is-g:hover{color:#046C4E!important}.tabrow button.pst-tab.is-r:hover{color:#C81E1E!important}.tabrow button.pst-tab.is-n:hover{color:#6D5E88!important}
+.tabrow button.pst-tab.on:after{background:currentColor!important}
+.tabrow button.pst-tab:focus-visible{outline:2px solid #5B31AA;outline-offset:2px}
+.fu-chip.is-o{color:#B43403;border-color:#FDBA8C}.fu-chip.is-o:hover{background:#FFF8F1}.fu-chip.is-o.on{background:#FEECDC;border-color:#FEECDC;color:#8A2C0D}
+.pst-subs .fu-chip .pst-sn{opacity:.8}
+.ntf-all{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;min-height:52px;padding:12px;border-top:1px solid #EFEAF7;background:#fff;font-size:14px;font-weight:500;color:#5B31AA}
 .ntf-all:hover{background:#F7F4FC;text-decoration:underline}.ntf-all:focus-visible{outline:2px solid #5B31AA;outline-offset:-2px}
 .ntf-all-n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#FDE8E8;color:#C81E1E;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
 .pst-q{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#E02424;color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;margin-left:2px}
 .pst-chip.on .pst-q{background:#fff;color:#C81E1E}
 .pst-seg-n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#EDE7F6;color:#584777;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
 .pst-seg-n.is-q{background:#FDE8E8;color:#C81E1E}
+</style>`);
+
+/* 9 Dec 20:29: a help line under each application status, as under Mark as complete / Mark as exit. Wording = Claude's [OUT OF SCOPE – suggestion], Saeed to confirm.
+   Drawn with ::after from data-h, so the menu search still matches the status name only. */
+const APP_HELP={'In progress':'The participant is still filling in the application.','Under Review':'The participant submitted it. Your team is checking it.','Return':'Sent back to the participant to fix or add answers.','Submit to partner':'Sent to the partner to review.','Pending approval':'Waiting for the partner’s decision.','Approve':'The application is approved.'};
+{const _a=H.appSt;H.appSt=(t,e)=>{_a(t,e);const p=[...document.querySelectorAll('.popover.ddm')].pop();if(!p)return;p.classList.add('app-st');
+ p.querySelectorAll('.ddm-l button').forEach(b=>{const h=APP_HELP[b.textContent.trim()];if(h)b.dataset.h=h});
+ const r=t.getBoundingClientRect();let left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8));p.style.left=left+'px';
+ let top=r.bottom+4;if(top+p.offsetHeight>innerHeight-8)top=Math.max(8,r.top-p.offsetHeight-4);p.style.top=top+'px'}}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ddm.app-st{width:300px}.ddm.app-st .ddm-l button{flex-wrap:wrap;height:auto;min-height:40px;padding-top:8px;padding-bottom:8px;row-gap:2px}
+.ddm.app-st .ddm-l button[data-h]::after{content:attr(data-h);flex-basis:100%;font-size:12px;line-height:16px;font-weight:400;color:#827599;white-space:normal}
 </style>`);
 
 showLoader(1200);
