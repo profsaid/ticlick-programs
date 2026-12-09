@@ -6036,6 +6036,93 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .ddm.app-st .ddm-l button[data-h]::after{content:attr(data-h);flex-basis:100%;font-size:12px;line-height:16px;font-weight:400;color:#827599;white-space:normal}
 </style>`);
 
+/* ===================================================================================
+   Exit — 9 Dec 20:39–20:46 (Saeed, "نفذ" 20:46)
+   a) Pending | Confirmed sit right after the Exited tab (before Archived)
+   b) withdrawal request gets more attention on the student's profile: a banner (full + side profile) and the tag reads "Withdrawal requested"
+   c) request card: logout icon aligned with the title, primary = red "Review and accept"
+   d) exit dialog: "Reason" (required) filled from the picked reason; Other has no field of its own — you type in Reason
+   =================================================================================== */
+function pstTabs(key){const P=pstProgL(key),cur=pstCur();
+ const n=s=>s==='Archived'?P.filter(r=>r.arch&&pstOf(r)!=='Active').length:P.filter(r=>pstOf(r)===s&&!r.arch).length;
+ const q=P.filter(r=>pstOf(r)==='Active'&&r.wreq).length;
+ const T=[['Completed','is-g','tick-circle'],['Exited','is-r','logout'],['Archived','is-n','archive-box']];
+ const on=!!pstS().pend,sub=`<span class="fu-chips pst-subs"><span class="w-px h-6 bg-primary-200 mr-1"></span>${[[1,'Pending',q,'is-o'],[0,'Confirmed',n('Exited'),'']].map(([v,l,c,x])=>`<span role="button" tabindex="0" aria-pressed="${!!v===on}" class="fu-chip ${x}${!!v===on?' on':''}" data-act="pstPend" data-v="${v}">${l}<span class="text-xs pst-sn">${c}</span></span>`).join('')}<span class="w-px h-6 bg-primary-200 ml-1"></span></span>`;
+ return `<span class="pst-div" aria-hidden="true"></span>${T.map(([s,c,i])=>`<button type="button" role="tab" aria-selected="${cur===s}" data-tico="0" class="pst-tab ${c}${cur===s?' on':''}" data-act="pstView" data-v="${s}">${vx(i,18,'currentColor')}<span>${s}</span><span class="tab-n">${n(s)}</span>${s==='Exited'&&q?`<span class="pst-q" data-tip="${q} pending withdrawal request${q>1?'s':''}" aria-label="${q} pending">${q}</span>`:''}</button>${s==='Exited'&&cur==='Exited'?sub:''}`).join('')}`}
+
+/* b) tag: an open request shows as "Withdrawal requested" (orange); the status is still Active until the request is accepted */
+function pstTag(r){if(!r)return '';const s=pstOf(r),rq=!!(r.wreq&&s==='Active'),c=rq?'is-o':{Active:'is-g',Completed:'is-b',Exited:'is-r'}[s];
+ return `<button type="button" class="pst-tag ${c}" data-act="pstMenu" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Participant status: ${esc(s)}${rq?', withdrawal requested':''}${s==='Exited'?', '+esc(exitTxt(r)):''}${r.arch?', archived':''}. Change status" title="Status in ${esc(r.program||'this program')}${rq?' · Active, withdrawal requested':''}${s==='Exited'?' · '+esc(exitTxt(r)):''}"><i aria-hidden="true"></i><span>${rq?'Withdrawal requested':s}</span>${s==='Exited'?`<span class="pst-r">· ${esc(exitR(r.exit.reason).label)}</span>`:''}${r.arch?`<span class="pst-ar" title="Archived">${vx('archive-box',13)}</span>`:''}${ic('chevD',14)}</button>`}
+/* b) banner */
+function wdBanner(r,side){if(!r||!r.wreq||pstOf(r)!=='Active')return '';
+ return `<div class="wd-ban${side?' is-side':''}" role="region" aria-label="Withdrawal request"><span class="wd-ban-i">${vx('logout',20,'#C81E1E')}</span><div class="min-w-0 flex-1"><div class="wd-ban-t">Withdrawal requested</div><div class="wd-ban-s">From the Student Portal · ${esc(r.wreq.at)}</div><p class="wd-ban-q">“${esc(r.wreq.why)}”</p></div><div class="wd-ban-a"><button type="button" class="btn btn-w h-9 px-3 !text-sm" data-act="wdBan" data-v="wReject" data-id="${r.id}">Reject</button><button type="button" class="btn btn-red h-9 px-3 !text-sm" data-act="wdBan" data-v="wAccept" data-id="${r.id}">Review and accept</button></div></div>`}
+Object.assign(H,{wdBan:t=>{const r=findRow(t.dataset.id).row;if(r)pstDo(t.dataset.v,r)}});
+function wdBanPage(){document.querySelectorAll('#page .wd-ban').forEach(x=>x.remove());if(rb()!=='profile')return;const r=S.ppId&&findRow(S.ppId).row;const h=wdBanner(r);if(!h)return;
+ const at=document.querySelector('#page .bg-white>.px-6.pb-4');if(at)at.insertAdjacentHTML('afterbegin',h)}
+function wdBanSide(){const d=document.querySelector('.pv-drawer');if(!d)return;d.querySelectorAll('.wd-ban').forEach(x=>x.remove());const r=S.pv?.open?pvRec():null;const h=wdBanner(r,1);if(!h)return;
+ const card=d.querySelector('.overflow-y-auto>.card');if(card)card.insertAdjacentHTML('afterend',h)}
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{wdBanPage()}catch(e){}return x}}
+{const _p=pvRender;pvRender=function(){const x=_p.apply(this,arguments);try{wdBanSide()}catch(e){}return x}}
+
+/* c) request card (status menu) and bell: logout icon, red "Review and accept" */
+function wdCardBtns(acc,rej,a,small){return `<button type="button" class="btn btn-red ${small?'h-8 px-3 !text-xs':'h-9 px-3 !text-sm'}" ${acc}>Review and accept</button><button type="button" class="btn btn-w ${small?'h-8 px-3 !text-xs':'h-9 px-3 !text-sm'}" ${rej}>Reject</button>`}
+{const _pp=pstPop;pstPop=function(anchor,r,o){_pp.apply(this,arguments);const c=document.querySelector('.popover.pst-pop .pst-req');if(!c)return;
+ const ic0=c.querySelector('svg[data-ic="message-q"]');if(ic0)ic0.outerHTML=`<span class="pst-req-i">${vx('logout',18,'#C81E1E')}</span>`;
+ const a=c.querySelector('[data-pk="wAccept"]');if(a){a.textContent='Review and accept';a.className='btn btn-red h-8 px-3 !text-xs'}}}
+function bellWdHtml(){const L=bellWd();
+ if(!L.length)return '<div class="bt-none">No withdrawal requests for students assigned to you</div>';
+ return '<div class="ntf-g">From the Student Portal · assigned to you</div>'+L.map(r=>`<div class="ntf-c bw-c"><span class="ntf-i" style="background:#FDF2F2">${vx('logout',22,'#E02424')}</span><span class="ntf-b"><button type="button" class="ntf-t text-left hover:underline" data-ntf="wdOpen" data-id="${r.id}">${esc(r.name)}</button><span class="ntf-s">${esc(r.program)} · “${esc(r.wreq.why)}”</span><span class="ntf-d">${esc(r.wreq.at)}</span><span class="flex gap-2 mt-2">${wdCardBtns(`data-ntf="wdAcc" data-id="${r.id}"`,`data-ntf="wdRej" data-id="${r.id}"`,0,1)}</span></span></div>`).join('')}
+
+/* d) exit dialog: Reason (required), filled from the picked reason */
+const exAutoTxt=d=>{const R=d.reason&&exitR(d.reason);if(!R||R.text)return '';return R.label+(d.sub?' · '+d.sub:'')};
+function pstExit(r,pre={}){const d=S.exD={id:r.id,reason:pre.reason||null,sub:pre.sub||null,other:'',note:'',auto:'',req:!!pre.req};
+ d.auto=exAutoTxt(d);d.note=d.auto+(pre.req&&r.wreq?`\nRequest from the Student Portal: “${r.wreq.why}”`:'');exModal();pstSnd('exitOpen')}
+function exRead(){const n=$('#layer [data-exn]');if(n&&S.exD)S.exD.note=n.value}
+function exAuto(){const d=S.exD,n=$('#layer [data-exn]');if(!d||!n)return;const R=d.reason&&exitR(d.reason),nw=exAutoTxt(d);let v=n.value;
+ if(R&&R.text){v=d.auto&&v.startsWith(d.auto)?v.slice(d.auto.length).replace(/^\n/,''):v;if(v.startsWith('Request from the Student Portal'))v='';}
+ else if(d.auto&&v.startsWith(d.auto))v=nw+v.slice(d.auto.length);else if(!v.trim())v=nw;else if(nw)v=nw+'\n'+v;
+ n.value=v;d.note=v;d.auto=nw}
+function exErr(msg,where){const L=$('#layer');L.querySelectorAll('.ex-err').forEach(p=>{p.classList.remove('show');p.textContent=''});L.querySelector('[data-exn]')?.classList.remove('err');if(!msg)return;
+ const d=S.exD,p=L.querySelector(where==='reason'?'.ex-err[data-for="note"]':`.ex-err[data-for="${d.reason||'none'}"]`);if(where==='reason')L.querySelector('[data-exn]')?.classList.add('err');
+ if(p){p.innerHTML=`${ic('info',14,'#E02424')}<span>${esc(msg)}</span>`;requestAnimationFrame(()=>p.classList.add('show'))}}
+function exModal(){const d=S.exD,r=findRow(d.id).row;if(!r)return;
+ const body=`${pstMI('r')}<p class="text-grey-700">${esc(r.name)} · ${esc(r.program)}. Only this program changes.</p>
+  <p class="ex-err ex-err-top" data-for="none" role="alert"></p>
+  <div class="flex flex-col gap-2 mt-4" role="radiogroup" aria-label="Exit reason" data-exg>${EXIT_R.map(R=>`<div class="ex-r" data-r="${R.id}"><button type="button" role="radio" aria-checked="false" class="ex-rb" data-act="exR" data-v="${R.id}"><span class="ex-dot" aria-hidden="true"></span><span class="min-w-0 text-left"><span class="block text-sm font-medium text-grey-1000">${R.label}</span><span class="block text-xs text-grey-600 mt-0.5">${R.text?'Write the reason in the Reason box below.':R.help}</span></span></button>
+   <div class="ex-x" inert><div class="ex-xi">${R.subs.length?`<div class="ex-subs" role="radiogroup" aria-label="${R.label}: what happened">${R.subs.map(s=>`<button type="button" role="radio" aria-checked="false" class="ex-sub" data-act="exS" data-v="${esc(s)}">${ic('tickCircle',14,'currentColor')}<span>${esc(s)}</span></button>`).join('')}</div>`:''}<p class="ex-err" data-for="${R.id}" role="alert"></p></div></div></div>`).join('')}</div>
+  <label class="block mt-4 text-sm font-medium text-grey-800">Reason <span class="text-red-600" aria-hidden="true">*</span><textarea data-exn rows="3" dir="auto" required aria-required="true" class="ex-in ex-ta mt-1.5" placeholder="Why is the participant leaving the program?">${esc(d.note)}</textarea></label>
+  <p class="ex-err" data-for="note" role="alert"></p>`;
+ modal({wide:1,title:d.req?'Accept withdrawal request':'Mark as exit',body,actions:[{label:'Cancel',fn:()=>{S.exD=null}},{label:'Mark as exit',cls:'btn-p !bg-red-600 hover:!bg-red-800',fn:()=>{exRead();const R=d.reason&&exitR(d.reason),txt=d.note.trim();const L=$('#layer');
+   if(!R){exErr('Pick a reason.');L.querySelector('.ex-rb')?.focus();throw 'keep'}
+   if(R.subs.length&&!d.sub){exErr('Pick what happened.');L.querySelector('.ex-r.on .ex-sub')?.focus();throw 'keep'}
+   if(!txt){exErr('Enter a reason.','reason');L.querySelector('[data-exn]')?.focus();throw 'keep'}
+   const e={reason:R.id,sub:R.subs.length?d.sub:null,other:R.text?txt.split('\n')[0].slice(0,120):'',note:txt,at:pstToday(),by:ADMIN_NAME};S.exD=null;
+   pstConfirmThen('r','exit',()=>pstSave(r,()=>{r.pstat='Exited';r.exit=e;r.wreq=null},'Marked as exit',{sub:`${r.name} · ${exitTxt({exit:e})}`,...PST_TOAST.exit}))}}]});
+ const L=$('#layer');exSync(false);if(d.reason)exSync(true);else L.querySelector('.ex-rb')?.focus({preventScroll:true});
+ L.querySelector('[data-exn]')?.addEventListener('input',()=>{if(S.exD&&$('#layer [data-exn]').value.trim())exErr('')});
+ const g=L.querySelector('[data-exg]');g.addEventListener('keydown',e=>{const b=e.target.closest('.ex-rb');if(!b||!['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key))return;e.preventDefault();const B=[...g.querySelectorAll('.ex-rb')],i=B.indexOf(b),n=B[(i+(e.key==='ArrowDown'||e.key==='ArrowRight'?1:-1)+B.length)%B.length];n.focus();n.click()});
+ L.querySelectorAll('.ex-subs').forEach(sg=>sg.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const B=[...sg.querySelectorAll('.ex-sub')],i=B.indexOf(e.target.closest('.ex-sub')),n=B[(i+(e.key==='ArrowRight'||e.key==='ArrowDown'?1:-1)+B.length)%B.length];n.focus();n.click()}))}
+function exSync(focus){const L=$('#layer'),d=S.exD;
+ L.querySelectorAll('.ex-r').forEach(c=>{const on=c.dataset.r===d.reason;c.classList.toggle('on',on);c.querySelector('.ex-rb').setAttribute('aria-checked',on);c.querySelector('.ex-rb').tabIndex=on||(!d.reason&&c===L.querySelector('.ex-r'))?0:-1;const x=c.querySelector('.ex-x');if(on)x.removeAttribute('inert');else x.setAttribute('inert','')});
+ L.querySelectorAll('.ex-sub').forEach(b=>{const on=b.dataset.v===d.sub&&b.closest('.ex-r').dataset.r===d.reason;b.classList.toggle('on',on);b.setAttribute('aria-checked',on)});
+ if(focus){const c=L.querySelector('.ex-r.on'),R=d.reason&&exitR(d.reason);const t=R&&R.text?L.querySelector('[data-exn]'):c&&(c.querySelector('.ex-sub.on')||c.querySelector('.ex-sub'));setTimeout(()=>(t||c?.querySelector('.ex-rb'))?.focus({preventScroll:true}),RM()?0:120)}}
+Object.assign(H,{
+ exR:(t)=>{exRead();const d=S.exD;if(!d)return;if(d.reason!==t.dataset.v){d.reason=t.dataset.v;d.sub=null}exAuto();exErr('');exSync(true)},
+ exS:(t)=>{const d=S.exD;if(!d)return;d.sub=t.dataset.v;exAuto();exErr('');exSync(false)}
+});
+document.head.insertAdjacentHTML('beforeend',`<style>
+.btn.btn-red{background:#E02424;color:#fff;border:1px solid #E02424}.btn.btn-red:hover{background:#C81E1E;border-color:#C81E1E}.btn.btn-red:focus-visible{outline:2px solid #E02424;outline-offset:2px}
+.pst-pop .pst-req .btn-red{color:#fff}
+.pst-req-i{flex:none;display:inline-flex;align-items:center;justify-content:center;width:18px;height:20px}
+.pst-tag.is-o{background:#FFF8F1;border-color:#FDBA8C;color:#B43403}.pst-tag.is-o i{background:#FF8A4C}
+.wd-ban{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px;padding:12px 16px;border-radius:12px;background:#FDF2F2;border:1px solid #F8B4B4}
+.wd-ban.is-side{margin:12px 0 0;flex-wrap:wrap}.wd-ban.is-side .wd-ban-a{width:100%;padding-left:48px}
+.wd-ban-i{flex:none;width:36px;height:36px;border-radius:9999px;background:#FDE8E8;display:inline-flex;align-items:center;justify-content:center}
+.wd-ban-t{font-size:14px;font-weight:600;color:#2E1955;line-height:20px}.wd-ban-s{font-size:12px;color:#827599;line-height:16px}.wd-ban-q{font-size:13px;color:#584777;margin-top:4px;line-height:18px}
+.wd-ban-a{display:flex;align-items:center;gap:8px;flex:none;align-self:center}
+.ex-in.ex-ta.err{border-color:#E02424;background:#FDF2F2}
+</style>`);
+
 showLoader(1200);
 </script>
 <!-- ===================== ASK TIA (docked AI assistant) — 8 Dec 2026, built on the live prototype =====================
