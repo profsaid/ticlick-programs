@@ -6250,7 +6250,7 @@ tr.tia-flash td{animation:tiaFlash 1.8s ease-out}
 #tia .tx-win{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid #CDEBDD;border-radius:16px;background:linear-gradient(180deg,#EEFAF4,#fff 70%);position:relative;overflow:hidden;animation:tiaUp .3s ease-out}
 #tia .tx-win-h{display:flex;align-items:center;gap:10px}
 #tia .tx-win-ok{width:30px;height:30px;border-radius:50%;background:#DEF7EC;color:#03543F;display:grid;place-items:center;flex:none;animation:viPop .5s cubic-bezier(.3,1.8,.5,1)}
-#tia .tx-win-ok .vi path{stroke-dasharray:30;stroke-dashoffset:30;animation:viDraw .5s .15s ease forwards}
+#tia .tx-win-ok .vi .p0{stroke-dasharray:70;stroke-dashoffset:70;animation:viDraw .6s ease forwards}#tia .tx-win-ok .vi .p1{stroke-dasharray:14;stroke-dashoffset:14;animation:viDraw .4s .45s ease forwards}
 #tia .tx-win-h b{display:block;font:600 14px/1.25 Poppins;color:#1E1233}
 #tia .tx-win-h .s{display:block;font:400 12px/1.35 Poppins;color:#6B5E85;margin-top:1px}
 #tia .tx-win-b{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid #EDE9F4;border-radius:12px}
@@ -6356,6 +6356,12 @@ const VP={
  arrow:['M5 12H19','M13 6L19 12L13 18']
 };
 VP.dislike=VP.like;
+VP.book=VP.kb;
+VP.task=['M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z','M7.75 12L10.58 14.83L16.25 9.17'];
+VP.cal=['M8 2V5','M16 2V5','M3.5 9.09H20.5','M21 8.5V17C21 20 19.5 22 16 22H8C4.5 22 3 20 3 17V8.5C3 5.5 4.5 3.5 8 3.5H16C19.5 3.5 21 5.5 21 8.5Z'];
+VP.receipt=['M3 6.5C3 3.5 4 2 7 2H17C20 2 21 3.5 21 6.5V21L18 19.5L15 21L12 19.5L9 21L6 19.5L3 21V6.5Z','M8 8H16','M8 12H13'];
+VP.building=['M2 22H22','M3 22V6C3 4 4 3 6 3H14C16 3 17 4 17 6V22','M17 10H18C20 10 21 11 21 13V22','M7 8H13','M7 12H13','M7 16H13'];
+VP.bell=['M12 6.44V9.77','M12.02 2C8.34 2 5.36 4.98 5.36 8.66V10.76C5.36 11.44 5.08 12.48 4.73 13.06L3.46 15.18C2.68 16.49 3.22 17.95 4.66 18.43C9.44 20.02 14.61 20.02 19.39 18.43C20.74 17.98 21.32 16.4 20.59 15.18L19.32 13.06C18.97 12.48 18.69 11.44 18.69 10.76V8.66C18.68 5 15.68 2 12.02 2Z','M15.33 18.82C15.33 20.65 13.83 22.15 12 22.15C11.09 22.15 10.25 21.77 9.65 21.17C9.05 20.57 8.67 19.73 8.67 18.82'];
 const vi=(n,s=20)=>`<svg class="vi" data-vi="${n}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g${n==='dislike'?' transform="rotate(180 12 12)" style="transform-origin:0 0"':''}>${(VP[n]||[]).map((p,i)=>`<path class="p${i}" d="${p}"/>`).join('')}</g></svg>`;
 Object.assign(IC,{menu:vi('menu'),back:vi('back'),plus:vi('plus'),close:vi('close'),kb:vi('kb'),mic:vi('mic'),von:vi('von'),voff:vi('voff'),stop:vi('stop',14),send:vi('send',16),x:vi('x',12),chev:vi('chev',12),tick:vi('tick',12),spark:vi('spark',14),warn:vi('warn',18),clip:vi('plus',18),clock:vi('clock',10)});
 const wrap=document.querySelector('body > .flex.h-screen');
@@ -6706,11 +6712,11 @@ CONF.gen=c=>{const kind=c.dataset.kind.slice(4),d=FL[kind],v=readV(c,d);if(!chec
 const CK={
  lead:{ttl:'Lead created',sub:'Congrats — a new lead is in your list.',ic:'user',person:1},
  participant:{ttl:'Participant created',sub:'Congrats — the invitation is on its way.',ic:'user',person:1},
- appointment:{ttl:'Appointment scheduled',sub:'All set — it is on the calendar.',ic:'clock'},
- task:{ttl:'Task created',sub:'All set — it is on the board.',ic:'book'},
- reminder:{ttl:'Reminder scheduled',sub:'All set — it will go out on time.',ic:'clock'},
- placement:{ttl:'Placement created',sub:'All set — it is open for applications.',ic:'book'},
- invoice:{ttl:'Invoice issued',sub:'All set — it is in Accounting.',ic:'book'}
+ appointment:{ttl:'Appointment scheduled',sub:'All set — it is on the calendar.',ic:'cal'},
+ task:{ttl:'Task created',sub:'All set — it is on the board.',ic:'task'},
+ reminder:{ttl:'Reminder scheduled',sub:'All set — it will go out on time.',ic:'bell'},
+ placement:{ttl:'Placement created',sub:'All set — it is open for applications.',ic:'building'},
+ invoice:{ttl:'Invoice issued',sub:'All set — it is in Accounting.',ic:'receipt'}
 };
 function doneCard(c,kind,o,undo){const m=c.closest('.tx-mt'),k=CK[kind];m.querySelector('.tx-tag.wait')?.remove();
   const ini=String(o.name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
@@ -6723,7 +6729,7 @@ function doneCard(c,kind,o,undo){const m=c.closest('.tx-mt'),k=CK[kind];m.queryS
 const CARDS={
  participant:(v,r)=>({name:(v.fn+' '+v.ln).trim(),meta:v.e,chips:[v.prog,'Invitation sent']}),
  appointment:(v,r)=>({name:v.title,meta:`${fmtD(v.date)} · ${v.time} · with ${v.who}`,chips:[v.type,'Pending Schedule']}),
- task:(v,r)=>({name:v.name,meta:`${(r.html.match(/TSK-[\w-]+/)||[''])[0]} · due ${v.due?fmtD(v.due):'—'}`,chips:[v.status,v.pri||'Medium',v.to]}),
+ task:(v,r)=>({name:v.name,meta:`${(r.html.match(/TSK-[\w-]+/)||[''])[0]}${v.due?' · due '+fmtD(v.due):''}`,chips:[v.status,v.pri||'Medium',v.to]}),
  reminder:(v,r)=>({name:v.name||('Reminder to '+v.to),meta:`${fmtD(v.date)} · ${v.time}`,chips:[v.ch,v.to,'Scheduled']}),
  placement:(v,r)=>({name:v.pos,meta:v.host+(v.loc?' · '+v.loc:''),chips:[v.prog,v.ptype||'Seasonal','Available']}),
  invoice:(v,r)=>({name:'Invoice for '+v.to,meta:`${(r.html.match(/#INV-[\w-]+/)||[''])[0]} · due ${fmtD(v.due)}`,chips:[money(FL.invoice.total(v)),'Unpaid']})
@@ -6742,7 +6748,7 @@ function heyTip(){let seen=false;try{seen=localStorage.getItem('tiaHeyTip2')==='
   const mb=q$('#tiaHMic');if(mb){const a=pan.getBoundingClientRect(),b=mb.getBoundingClientRect();t.style.setProperty('--ax',Math.max(14,a.right-b.right+b.width/2-5)+'px')}
   const done=()=>{t.remove();try{localStorage.setItem('tiaHeyTip2','1')}catch(e){}};t.querySelector('button').onclick=done;setTimeout(()=>{if(t.isConnected)t.remove()},15000)}
 let tipPend=false;new MutationObserver(()=>{if(!tia.hidden&&tipPend&&mic)setTimeout(heyTip,600)}).observe(tia,{attributes:true,attributeFilter:['hidden']});
-try{if(localStorage.getItem('tiaMic')==='1'&&localStorage.getItem('tiaHeyTip2')!=='1')tipPend=true}catch(e){}
+try{if((window.SpeechRecognition||window.webkitSpeechRecognition)&&localStorage.getItem('tiaMic')!==''&&localStorage.getItem('tiaHeyTip2')!=='1')tipPend=true}catch(e){}
 
 /* ---------- selection pill: "Ask Tia about these" (outside the table component) ---------- */
 const pill=document.createElement('div');pill.id='tia-selpill';pill.hidden=true;pill.setAttribute('role','region');pill.setAttribute('aria-label','Selected leads');
@@ -6884,7 +6890,7 @@ function endCap(cancel){
   if(cancel||!cmd){voiceTurn=false;Glow.off();return}
   Glow.on('reply');run(cmd);setTimeout(()=>{if(!busy&&mode!=='cap'){voiceTurn=false;Glow.off()}},1500);
 }
-if(SR){try{if(localStorage.getItem('tiaMic')==='1'&&navigator.permissions)navigator.permissions.query({name:'microphone'}).then(p=>{if(p.state==='granted')setMic(true,true)}).catch(()=>{})}catch(e){}}
+if(SR){try{if(localStorage.getItem('tiaMic')!==''&&navigator.permissions){const go=()=>{if(!mic)setMic(true,true)};navigator.permissions.query({name:'microphone'}).then(p=>{if(p.state==='granted')go();else if(p.state==='prompt'){const once=()=>{removeEventListener('pointerdown',once,true);removeEventListener('keydown',once,true);go()};addEventListener('pointerdown',once,true);addEventListener('keydown',once,true)}}).catch(()=>{})}}catch(e){}}
 askBtn()?.addEventListener('pointerenter',()=>kit().catch(()=>{}),{once:true});
 window.__TIA={heard:()=>curFull,open:openTia,close:closeTia,run,hear:t=>{fake=true;if(!mic)setMic(true,true);curFull=(curFull+' '+t).trim();Glow.pulse(.8);feed()},width:()=>clampW(wPref)};
 })();
