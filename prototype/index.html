@@ -6441,6 +6441,9 @@ tr.tia-flash td{animation:tiaFlash 1.8s ease-out}
 @keyframes tzFadeIn{from{opacity:0}to{opacity:1}}@keyframes tzFadeOut{from{opacity:1}to{opacity:0}}
 @keyframes tzIc{from{opacity:0;transform:rotate(-90deg) scale(.6)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#tia .tz-snap,#tia .tz-wash{display:none}#tia .tx-body.tz-up,#tia .tx-body.tz-xin{animation:none}}
+/* v1.9.2: compact menu rows (Settings / Knowledge Base / New Chat) */
+#tia .tx-kbrow{padding:7px 10px;min-height:36px;font-size:14px}#tia .tx-kbrow:hover{background:#F6F3FB}
+#tia .tx-kbrow+.tx-kbrow{margin-top:-12px}#tia .tx-kbrow svg{width:18px;height:18px}
 [data-act=askTia]{position:relative}
 [data-act=askTia].tia-hear::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#0E9F6E;box-shadow:0 0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){#tia-glow i{animation:none!important}}
