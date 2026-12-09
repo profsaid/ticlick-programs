@@ -3390,7 +3390,7 @@ function paxPage(key,title,cols,extra){
  const n=cfCount()+colFCount(key);
  const sel=S.tnew?0:S.sel[key].size;
  const bar=sel?`<div class="p-4 flex items-center gap-3"><span class="text-sm font-semibold text-primary-1000 bg-primary-100 rounded-lg px-3 h-10 inline-flex items-center">${sel} selected</span>${key==='ceDocs'?`<button class="btn btn-p h-10 px-4" data-act="bulkUpload">${ic('export',18,'#fff')}${tA('Upload document')}</button>`:''}<button class="btn btn-w h-10 px-4" data-act="toast" data-msg="Reminder sent to ${sel} participants (prototype)">${ic('bell',18,'#FD8100')}Send Reminder</button><button class="btn btn-w h-10 px-4" data-act="bulkExport" data-k="${key}">${ic('export',18,'#FD8100')}Export selected</button>${key==='ceTrack'||key==='cePlace'?`<button class="iconbtn !w-10 !h-10 border border-primary-200 rounded-xl bg-white" data-act="paxMore" data-k="${key}" aria-haspopup="menu" aria-expanded="false" aria-label="More actions" data-tip="More">${kebab(18)}</button>`:''}<button class="btn h-10 px-3 text-grey-600 hover:text-primary-1000" data-act="clearSel" data-k="${key}">Clear Selection</button></div>`
-  :`<div class="p-4 flex items-center gap-3"><div class="flex items-center h-10 flex-1 min-w-[240px] max-w-[360px] rounded-xl border border-primary-200 overflow-hidden bg-app-input focus-within:border-primary-1000"><span class="flex items-center gap-2 flex-1 min-w-0 px-3 h-full">${ic('search',16,'#584777')}<input data-q="${key}" value="${esc(S.q[key])}" placeholder="${tA('Search...')}" class="w-full flex-1 min-w-0 bg-transparent border-0 p-0 text-sm text-grey-800 placeholder-grey-600 focus:ring-0 outline-none" aria-label="Search"></span>
+  :`<div class="p-4 flex items-center gap-3">${pstSeg(key)}<div class="flex items-center h-10 flex-1 min-w-[240px] max-w-[360px] rounded-xl border border-primary-200 overflow-hidden bg-app-input focus-within:border-primary-1000"><span class="flex items-center gap-2 flex-1 min-w-0 px-3 h-full">${ic('search',16,'#584777')}<input data-q="${key}" value="${esc(S.q[key])}" placeholder="${tA('Search...')}" class="w-full flex-1 min-w-0 bg-transparent border-0 p-0 text-sm text-grey-800 placeholder-grey-600 focus:ring-0 outline-none" aria-label="Search"></span>
     <button data-act="cfPanel" aria-haspopup="dialog" aria-expanded="false" class="h-full shrink-0 px-3 border-l border-primary-200 bg-primary-50 hover:bg-primary-100 flex items-center gap-2 text-sm font-medium text-grey-900">${ic('filterQ',20,'#FD8100')}${tA('Filter')}${n?`<span class="min-w-[20px] h-5 px-1.5 rounded-full bg-secondary-1000 text-grey-1000 text-[11px] inline-flex items-center justify-center">${n}</span>`:''}</button></div>
     ${svBtn(key)}${key==='ceTrack'?`<span class="inline-flex p-1 rounded-xl bg-primary-50 border border-primary-100 shrink-0" role="group" aria-label="Layout"><button class="h-8 px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 ${S.kb?'text-grey-700':'bg-white text-primary-1000 shadow-sm'}" data-act="kbSet" data-v="0" aria-pressed="${!S.kb}">${vx('row-vertical',16)}Table</button><button class="h-8 px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 ${S.kb?'bg-white text-primary-1000 shadow-sm':'text-grey-700'}" data-act="kbSet" data-v="1" aria-pressed="${!!S.kb}">${vx('tc-pipeline',16)}Kanban</button></span>`:''}${S.tnew&&grpList(key).length?`<button class="h-10 px-3 shrink-0 rounded-xl border ${S.grp[key]?'border-primary-300 bg-primary-100 text-primary-1000':'border-primary-200 bg-white text-grey-900 hover:bg-primary-50'} inline-flex items-center gap-2 text-sm font-medium" data-act="grpMenu" data-k="${key}" aria-haspopup="menu" aria-expanded="false">${ic('layers',18,'#5B31AA')}${S.grp[key]?'Grouped by '+GRP_LBL[S.grp[key]]:'Group by'}</button>`:''}<div class="ml-auto flex items-center gap-3 shrink-0">${extra||''}<button class="iconbtn" data-act="colSet" data-k="${key}" aria-label="Table settings" title="Table settings">${vx('row-horizontal',22)}</button></div></div>`;
  const tabs=EX_STG.map(s=>[s,inProg.filter(r=>r.stage===s).length]);
@@ -5942,6 +5942,55 @@ document.head.insertAdjacentHTML('beforeend',`<style id="exit-css3">
 .ex-subs+.ex-err.show,.ex-ot+.ex-err.show{margin-top:-4px}
 .ex-in.ex-ta{height:auto;min-height:80px;padding:10px 12px;line-height:20px;resize:vertical}
 @media (prefers-reduced-motion:reduce){.pst-mi path,.tst-i svg path{animation:none!important;stroke-dashoffset:0}.pst-mi.done,.pst-mi.done::after,.pst-mi.done svg{animation:none!important}.ex-x,.ex-err,.pv-drawer .pv-tags .pv-fc .fc-aff,.pv-drawer .pst-tag>svg{transition:none!important}}
+</style>`);
+
+/* ===================================================================================
+   Exit — 9 Dec 19:44 (Saeed): bell Withdrawals = requests of students assigned to me;
+   "Show all withdrawals" at the end of the list → Tracker › Exited › Pending (all requests,
+   filter by Assignee), opened on the program of the first request.
+   Pending = a segmented control in the table toolbar, shown on the Exited tab only.
+   =================================================================================== */
+function wdAllL(){return PAX.filter(r=>pstOf(r)==='Active'&&r.wreq)}
+/* sample data: the requests with no assignee go to the signed-in staff member (ME), so the bell list is not empty */
+wdAllL().forEach(r=>{if(!r.assigned)r.assigned=ME});
+function bellWd(){return wdAllL().filter(r=>r.assigned===ME)}
+function bellWdHtml(){const L=bellWd(),all=wdAllL().length;
+ const foot=all?`<button type="button" class="ntf-all" data-ntf="wdAll">Show all withdrawals<span class="ntf-all-n">${all}</span></button>`:'';
+ if(!L.length)return `<div class="bt-none">No withdrawal requests for students assigned to you</div>${foot}`;
+ return '<div class="ntf-g">From the Student Portal · assigned to you</div>'+L.map(r=>`<div class="ntf-c bw-c"><span class="ntf-i" style="background:#FDF2F2">${vx('logout',22,'#E02424')}</span><span class="ntf-b"><button type="button" class="ntf-t text-left hover:underline" data-ntf="wdOpen" data-id="${r.id}">${esc(r.name)}</button><span class="ntf-s">${esc(r.program)} · “${esc(r.wreq.why)}”</span><span class="ntf-d">${esc(r.wreq.at)}</span><span class="flex gap-2 mt-2"><button type="button" class="btn btn-p h-8 px-3 !text-xs" data-ntf="wdAcc" data-id="${r.id}">Accept</button><button type="button" class="btn btn-w h-8 px-3 !text-xs" data-ntf="wdRej" data-id="${r.id}">Reject</button></span></span></div>`).join('')+foot}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ntf="wdAll"]');if(!b)return;e.stopPropagation();e.preventDefault();
+ const r=bellWd()[0]||wdAllL()[0];closePop();if(r)S.ce.prog=r.program;
+ Object.assign(pstS(),{view:'Exited',pend:true});S.kb=false;
+ if(location.hash!=='#tracker')location.hash='#tracker';else render();
+ setTimeout(()=>document.querySelector('.pst-seg button[aria-pressed="true"]')?.focus({preventScroll:true}),400)},true);
+
+const pstPendOn=()=>pstCur()==='Exited'&&!!pstS().pend;
+function pstIn(r){const s=pstOf(r),cur=pstCur();if(cur==='Archived')return !!r.arch&&s!=='Active';
+ if(cur==='Exited'&&pstS().pend)return s==='Active'&&!!r.wreq;
+ return s===cur&&(s==='Active'||!r.arch)}
+const pstProgL=key=>S.T[key].filter(r=>r.program===S.ce.prog&&paxFilter(r));
+function pstTabs(key){const P=pstProgL(key),cur=pstCur();
+ const n=s=>s==='Archived'?P.filter(r=>r.arch&&pstOf(r)!=='Active').length:P.filter(r=>pstOf(r)===s&&!r.arch).length;
+ const q=P.filter(r=>pstOf(r)==='Active'&&r.wreq).length;
+ const T=[['Completed','is-g','tick-circle'],['Exited','is-r','logout'],['Archived','is-n','archive-box']];
+ return `<span class="pst-div" aria-hidden="true"></span>${T.map(([s,c,i])=>`<button type="button" role="tab" aria-selected="${cur===s}" data-tico="0" class="pst-chip ${c}${cur===s?' on':''}" data-act="pstView" data-v="${s}">${vx(i,16,'currentColor')}<span>${s}</span>${tabN(n(s))}${s==='Exited'&&q?`<span class="pst-q" data-tip="${q} pending withdrawal request${q>1?'s':''}" aria-label="${q} pending">${q}</span>`:''}</button>`).join('')}`}
+/* segmented control at the start of the toolbar — Exited tab only */
+function pstSeg(key){if(key!=='ceTrack'||pstCur()!=='Exited')return '';const P=pstProgL(key),on=!!pstS().pend;
+ const ex=P.filter(r=>pstOf(r)==='Exited'&&!r.arch).length,q=P.filter(r=>pstOf(r)==='Active'&&r.wreq).length;
+ const b=(v,l,n,a)=>`<button type="button" class="h-8 px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 ${a?'bg-white text-primary-1000 shadow-sm':'text-grey-700 hover:text-primary-1000'}" data-act="pstPend" data-v="${v}" aria-pressed="${a}">${l}<span class="pst-seg-n${v&&n?' is-q':''}">${n}</span></button>`;
+ return `<span class="pst-seg inline-flex p-1 rounded-xl bg-primary-50 border border-primary-100 shrink-0" role="group" aria-label="Exited view">${b(0,'Exited',ex,!on)}${b(1,'Pending',q,on)}</span>`}
+{const _v=H.pstView;Object.assign(H,{pstView:t=>{pstS().pend=false;_v(t)},
+ pstPend:t=>{pstS().pend=t.dataset.v==='1';if(S.sel?.ceTrack)S.sel.ceTrack.clear?.();render()}})}
+/* row 3-dots of a pending request: Accept / Reject first */
+{const _o=pstOpts;pstOpts=function(r,o={}){const L=_o(r,o);if(pstOf(r)==='Active'&&r.wreq)L.unshift({id:'wAccept',icon:'tick-circle',c:'#0E9F6E',label:'Accept withdrawal',help:'Opens Mark as exit · Withdrawn.'},{id:'wReject',icon:'close-circle',c:'#E02424',tone:'r',label:'Reject request',help:'The participant stays active.'});return L}}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.ntf-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:10px 12px;border-top:1px solid #EFEAF7;font-size:14px;font-weight:500;color:#5B31AA}
+.ntf-all:hover{background:#F7F4FC;text-decoration:underline}.ntf-all:focus-visible{outline:2px solid #5B31AA;outline-offset:-2px}
+.ntf-all-n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#FDE8E8;color:#C81E1E;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.pst-q{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:#E02424;color:#fff;font-size:11px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;margin-left:2px}
+.pst-chip.on .pst-q{background:#fff;color:#C81E1E}
+.pst-seg-n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#EDE7F6;color:#584777;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.pst-seg-n.is-q{background:#FDE8E8;color:#C81E1E}
 </style>`);
 
 showLoader(1200);
