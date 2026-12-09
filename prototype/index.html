@@ -6261,6 +6261,32 @@ tr.tia-flash td{animation:tiaFlash 1.8s ease-out}
 #tia .tx-kbi b{font:600 14px Poppins;color:#2E1955;display:flex;justify-content:space-between;gap:8px;align-items:center}#tia .tx-kbi small{color:#827599;font-size:12px}
 #tia .tx-kbd{display:grid;gap:14px}#tia .tx-kbd h3{margin:0;font:600 16px Poppins;color:#2E1955}
 #tia .tx-src{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #EAE8EE;border-radius:10px;font-size:13px;color:#2E1955}
+
+/* v1.4 thinner glow */
+#tia #tia-glow i{padding:calc(1.5px + var(--lv)*5px)}
+#tia #tia-glow .g2,#tia #tia-glow.on .g2{filter:blur(calc(5px + var(--lv)*12px));opacity:.5}
+#tia .tx-glow::after{inset:-2px;padding:1.5px}
+/* success card */
+#tia .tx-win{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid #CDEBDD;border-radius:16px;background:linear-gradient(180deg,#EEFAF4,#fff 70%);position:relative;overflow:hidden;animation:tiaUp .3s ease-out}
+#tia .tx-win-h{display:flex;align-items:center;gap:10px}
+#tia .tx-win-ok{width:30px;height:30px;border-radius:50%;background:#DEF7EC;color:#03543F;display:grid;place-items:center;flex:none;animation:viPop .5s cubic-bezier(.3,1.8,.5,1)}
+#tia .tx-win-ok .vi path{stroke-dasharray:30;stroke-dashoffset:30;animation:viDraw .5s .15s ease forwards}
+#tia .tx-win-h b{display:block;font:600 14px/1.25 Poppins;color:#1E1233}
+#tia .tx-win-h .s{display:block;font:400 12px/1.35 Poppins;color:#6B5E85;margin-top:1px}
+#tia .tx-win-b{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid #EDE9F4;border-radius:12px}
+#tia .tx-win-av{width:38px;height:38px;border-radius:50%;background:#F0ECF8;color:#5B31AA;font:600 13px Poppins;display:grid;place-items:center;flex:none}
+#tia .tx-win-av.ic{border-radius:10px}
+#tia .tx-win-n{min-width:0}
+#tia .tx-win-n b{display:block;font:600 14px/1.3 Poppins;color:#2E1955;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tia .tx-win-n span{display:block;font:400 12px/1.35 Poppins;color:#827599;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tia .tx-win-c{display:flex;flex-wrap:wrap;gap:6px}
+#tia .tx-win-c span{font:500 11px/1 Poppins;padding:5px 9px;border-radius:999px;background:#F5F3F6;color:#5B4C78}
+#tia .tx-win-a{display:flex;gap:8px}
+#tia .tx-win-a button{height:38px;border-radius:10px;padding:0 16px;font:500 13px Poppins;transition:background .15s,transform .1s}
+#tia .tx-win-a button:active{transform:scale(.97)}
+#tia .tx-win-a .o{flex:1;background:#5B31AA;color:#fff}#tia .tx-win-a .o:hover{background:#4A2790}
+#tia .tx-win-a .u{background:#fff;border:1px solid #E2DCEE;color:#5B4C78}#tia .tx-win-a .u:hover{background:#F5F3F6}
+@media (prefers-reduced-motion:reduce){#tia .tx-win,#tia .tx-win-ok,#tia .tx-win-ok .vi path{animation:none!important;stroke-dashoffset:0!important}}
 [data-act=askTia]{position:relative}
 [data-act=askTia].tia-hear::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#0E9F6E;box-shadow:0 0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){#tia-glow i{animation:none!important}}
@@ -6517,7 +6543,7 @@ const R={
   mine(){respond(['Filtering by owner'],m=>{const r=byStatus('Qualified'),mine=r.filter(x=>ownerOf(x)===ME);const by=OWNERS().map(o=>[o,r.filter(x=>ownerOf(x)===o).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
     stream(m,mine.length?`${mine.length} of them are yours.`:`None of the Qualified leads are assigned to you — most are with ${by.slice(0,2).map(x=>`${esc(x[0])} (${x[1]})`).join(' and ')}.`,()=>finish(m,`Leads · Status = Qualified · Assigned to = ${esc(ME)}`,['Assign them','Show qualified leads']))})},
   exportX(){respond(['Preparing the export'],m=>stream(m,`I'll export the Qualified leads. Change anything before you confirm.`,()=>waitCard(m,'export','Export leads to Excel',fld('Status',dd(['Qualified','Contacted','All statuses'],'Qualified'))+fld('Include archived',dd(['No','Yes'],'No')))),'asking')},
-  addLead(){respond(['Reading your message'],m=>stream(m,`Sure — fill what you know. I'll check for duplicates before anything is saved.`,()=>{const P=PROG_OPTS();
+  addLead(){respond(['Reading your message'],m=>stream(m,`Fill what you know — I'll check for duplicates first.`,()=>{const P=PROG_OPTS();
     add(m,`<form class="tx-blk" data-tform="lead" novalidate><h4>New lead</h4><div class="tx-frm">${fld('Full name',`<input class="inp" name="n" autocomplete="off" maxlength="80">`,1)}${fld('Email',`<input class="inp" name="e" type="email" autocomplete="off" maxlength="80">`,1)}${fld('Phone Number',`<input class="inp" name="p" placeholder="+20 10 0000 0000" autocomplete="off">`)}${fld('Programs',dd(P,P[0],'g','Programs'))}<button class="btn btn-p h-9 px-4" style="justify-self:start">Continue</button></div></form>`);
     setBusy(null);save();setTimeout(()=>body.querySelector('form[data-tform] input')?.focus(),50)}),'asking')},
   error(){setBusy('thinking');const m=tiaMsg();later(()=>{setBusy(null);pan.classList.add('err');m.querySelector('.tx-ring').classList.remove('live');m.querySelector('.tx-status').innerHTML='<span style="color:#9B1C1C">Something went wrong</span>';add(m,`<div class="tx-errbox">${IC.warn}<div>I couldn't reach your leads right now. Nothing was changed.<div style="margin-top:8px"><button type="button" class="btn btn-w h-8 px-3 !text-xs" data-trun="Summary for today">Retry</button></div></div></div>`);later(()=>pan.classList.remove('err'),3000);save()},1400)},
@@ -6539,9 +6565,9 @@ const R={
 const FORMS={lead(f){const n=f.n.value.trim(),e=f.e.value.trim().toLowerCase(),p=f.p.value.trim();f.querySelectorAll('.tx-er').forEach(x=>x.remove());f.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));let bad=false;
   if(!n){f.n.closest('.tx-fld').classList.add('bad');f.n.insertAdjacentHTML('afterend','<span class="tx-er">Enter the full name</span>');bad=true}
   const ev=FC_DEF.email.valid(e);if(ev!==true){f.e.closest('.tx-fld').classList.add('bad');f.e.insertAdjacentHTML('afterend',`<span class="tx-er">${esc(ev)}</span>`);bad=true}
-  if(bad){f.querySelector('.bad input')?.focus();return}const g=f.querySelector('[data-name=g]').dataset.v;f.outerHTML=`<div class="tx-muted"><span class="tx-tag x">Sent</span>${esc(n)} · ${esc(e)}</div>`;save();
+  if(bad){f.querySelector('.bad input')?.focus();return}const g=f.querySelector('[data-name=g]').dataset.v;f.remove();save();
   const digits=p.replace(/\D/g,'').slice(-9);const dup=S.leads.find(l=>l.email===e||(digits&&phoneOf(l).replace(/\D/g,'').endsWith(digits)));
-  respond(['Checking for duplicates'],m=>stream(m,dup?`Heads up — <b>${esc(dup.name)} (${esc(dup.code)})</b> already has this ${dup.email===e?'email':'phone number'}. Create anyway?`:`No duplicates found. Please review — nothing changes until you confirm.`,()=>{
+  respond(['Checking for duplicates'],m=>stream(m,dup?`Heads up — <b>${esc(dup.name)} (${esc(dup.code)})</b> already has this ${dup.email===e?'email':'phone number'}. Create anyway?`:`No duplicates found. Review and confirm.`,()=>{
     if(dup)add(m,mini('Possible duplicate','1',['Lead','Status','Assigned to'],row(dup)));
     waitCard(m,'lead',`Create lead — ${n}`,fld('Full name',`<input class="inp" value="${esc(n)}" maxlength="80">`,1)+fld('Email',`<input class="inp" value="${esc(e)}" maxlength="80">`,1)+fld('Phone Number',`<input class="inp" value="${esc(p)}">`)+fld('Programs',dd(PROG_OPTS(),g,'','Programs')))}),'asking')}};
 const CONF={
@@ -6549,7 +6575,7 @@ const CONF={
     doing(c,()=>{const i=S.leads.length;const l={id:'LT'+Date.now().toString(36),name:v[0].trim(),code:mkId(i),email:v[1].trim().toLowerCase(),assigned:'',refer:'',status:'',rank:'',dup:false,enrolled:false,progs:[],archived:false,_dupS:1,created:today(),upd:0,updWhat:'Created by Tia',notes:[]};
       l.f={mn:'',eng:'',uni:'',prog:[v[3]],nat:'',age:'',phone:v[2]?phParse(v[2]):null,wa:null,screen:'',gender:'',partner:''};
       S.leads.unshift(l);setStatusFilter(null);goLeads(()=>{touch(tableCard());flashRows([l.id])});
-      doneRow(c,`Lead created · ${esc(l.code)} <button type="button" class="tx-lnk" data-topen="${esc(l.id)}" style="margin-left:6px">Open</button>`,()=>{const k=S.leads.indexOf(l);if(k>-1)S.leads.splice(k,1);render()})})},
+      doneCard(c,'lead',{name:l.name,meta:l.email+' · '+l.code,chips:[...(l.f.prog||[]).filter(Boolean),'New lead'],lead:l.id},()=>{const k=S.leads.indexOf(l);if(k>-1)S.leads.splice(k,1);render()})})},
   note(c){const l=ctxLead(),t=c.querySelector('textarea').value.trim();if(!t){toast('Write the note first');return}doing(c,()=>{const n={t,by:'Saeed Gamal',on:today(),at:fmtD(today())};pxNotes(l).unshift(n);l.upd=0;l.updWhat='Note added';render();touch(pageCard());doneRow(c,'Note added',()=>{const a=pxNotes(l),k=a.indexOf(n);if(k>-1)a.splice(k,1);render()})})},
   fu(c){const l=ctxLead(),d=c.querySelector('input').value,ch=c.querySelector('[data-tdd]').dataset.v;if(!d||d<today()){toast('Pick today or a later date');return}doing(c,()=>{const n={t:`Follow up by ${ch}.`,by:'Saeed Gamal',on:today(),at:fmtD(today()),fu:{date:d,ch,done:false}};pxNotes(l).unshift(n);render();touch(pageCard());doneRow(c,`Follow-up set for ${esc(fmtD(d))} · ${esc(ch)}`,()=>{const a=pxNotes(l),k=a.indexOf(n);if(k>-1)a.splice(k,1);render()})})},
   assign(c){const o=c.querySelector('[data-tdd]').dataset.v,ids=[...S.sel.leads];doing(c,()=>{const rs=ids.map(leadById).filter(Boolean),old=rs.map(ownerOf);rs.forEach(r=>{fcPut(r,'assigned',o);r.upd=0;r.updWhat='Assigned to '+o});S.sel.leads.clear();goLeads(()=>{touch(tableCard());flashRows(ids)});doneRow(c,`${rs.length} lead${rs.length>1?'s':''} assigned to ${esc(o)}`,()=>{rs.forEach((r,i)=>fcPut(r,'assigned',old[i]));render()})})},
@@ -6607,22 +6633,22 @@ const whoOpts=()=>{const l=ctxLead();return [...new Set([...(l?[l.name]:[]),...l
 const uidT=()=>Date.now().toString(36);
 const FL={
  participant:{title:'New participant',steps:['Reading your message','Checking active programs'],
-  intro:`Sure — I'll create the participant, send the invitation and enroll them in the program once you confirm.`,
+  intro:`Fill in the details — I'll invite them once you confirm.`,
   ask:()=>[{q:'Which program is the participant joining?',opts:EXPN().slice(0,4)}],pre:a=>({prog:a[0]}),
   fields:()=>[F('fn','First name','text',{req:1}),F('ln','Last name','text',{req:1}),F('e','Email','email',{req:1}),F('p','Phone Number','text',{ph:'+20 10 0000 0000'}),F('prog','Program','dd',{req:1,opts:EXPN}),F('lead','Existing lead to link (optional)','dd',{opts:()=>['None',...leadNames()]})],
   conf:v=>`Create participant — ${v.fn} ${v.ln}`,
-  say:v=>`Review the details. Nothing changes until you confirm — the invitation goes to <b>${esc(v.e)}</b>.`,
+  say:v=>`Review — the invitation goes to <b>${esc(v.e)}</b> on confirm.`,
   create(v){const name=(v.fn+' '+v.ln).trim(),em=v.e.toLowerCase(),b=PAX.find(x=>x.pstat==='Active'&&x.program===v.prog)||PAX.find(x=>x.pstat==='Active')||PAX[0];const id=uidT();
    const r=structuredClone(b);Object.assign(r,{id:'PXT'+id,name,code:'#'+(12700+PAX.length),email:em,phone:v.p||'',assigned:ME,program:v.prog,stage:EX_STG[0],reached:daysAgo(0),steps:Object.fromEntries(EX_STG.map(s=>[s,0])),enrolled:daysAgo(0),invoice:null,visa:'Not started',upd:0,updWhat:'Created by Tia',pstat:'Active',exit:null,done:null,arch:false,wreq:null,docs:Object.fromEntries(Object.keys(b.docs||{}).map(k=>[k,{s:'Not uploaded'}])),pl:null,appts:0,paid:0,total:0,resume:false,flight:'',xdocs:[]});delete r.leadId;
    const tpl=S.T.ceApps.find(x=>x.program===v.prog)||S.T.ceApps[0],a=structuredClone(tpl);Object.assign(a,{id:'CAT'+id,name,code:'#APP-'+(2610128+S.T.ceApps.length),email:em,phone:v.p||'',assigned:ME,program:v.prog,enrolled:fmtD(today()),pending:false,status:APP_STS[0],invoice:'Open'});delete a.leadId;
    PAX.unshift(r);S.T.ceApps.unshift(a);S.ce.prog=v.prog;S.q.ceAll='';S.filt.ceAll='All';
    return{html:`Participant created · ${esc(name)} — invitation sent to ${esc(em)}`,go:'all-participants',flash:[a.id],undo(){let k=PAX.indexOf(r);if(k>-1)PAX.splice(k,1);k=S.T.ceApps.indexOf(a);if(k>-1)S.T.ceApps.splice(k,1);render()}}}},
  appointment:{title:'New appointment',steps:['Reading your message','Checking the calendar'],route:'lead',
-  intro:`Sure — a couple of quick questions, then I'll set it up.`,
+  intro:`A couple of quick questions, then I'll set it up.`,
   ask:()=>[{q:'Is it online or onsite?',opts:['Online','Onsite']},{q:'Who is the appointment with?',opts:whoOpts().slice(0,4)}],pre:a=>({type:a[0],who:a[1]}),
   fields:()=>[F('who','With','dd',{req:1,opts:whoOpts}),F('type','Type','dd',{req:1,opts:()=>['Online','Onsite']}),F('title','Title','text',{req:1,ph:'e.g. Visa interview prep'}),F('date','Date','date',{req:1,min:1}),F('time','Time','time',{req:1}),F('host','Host (optional)','dd',{opts:()=>['Me',...NPS]}),F('link','Meeting link (optional)','text',{ph:'https://…'}),F('notes','Notes (optional)','area')],
   conf:v=>`Add appointment — ${v.title}`,
-  say:v=>`Review the appointment with <b>${esc(v.who)}</b>. It is added as <b>Pending Schedule</b> once you confirm.`,
+  say:v=>`Review the appointment with <b>${esc(v.who)}</b>.`,
   create(v){const [y,m,dd]=v.date.split('-').map(Number),[h,mi]=v.time.split(':').map(Number),tzc=SI_TZ[0].split(' ')[0].split('/').pop().replace('_',' ');const on=v.type==='Online';const lead=S.leads.find(l=>l.name===v.who);
    const f={id:uid(),role:'',company:'',title:v.title,desc:v.notes||'',day:dd,mon:AP_MON[m-1],iso:v.date,t24:v.time,tz:SI_TZ[0],time:`${h%12||12}:${String(mi).padStart(2,'0')} ${h<12?'AM':'PM'}, Time Zone (${tzc})`,loc:on?'meet':'pin',locText:on?'Online':'Onsite',platform:on?'Google Meet':'',link:v.link||'',country:'',city:'',locLink:'',who:{name:v.who,email:lead?lead.email:v.who.split(' ')[0].toLowerCase()+'@mail.example'},status:'Pending Schedule',action:on?'Join Meeting':'Go Location'};
    const msg='scheduled an appointment on <b class="font-medium">'+esc(fcFmtDate(v.date))+'</b>';
@@ -6631,39 +6657,39 @@ const FL={
    const prev=apList().map(x=>({...x}));apSetList([...apList(),f]);apLog(msg);render();
    return{html:`Appointment added · ${esc(v.title)} · ${esc(fmtD(v.date))}, ${esc(v.time)}`,undo(){apSetList(prev);render()}}}},
  task:{title:'New task',steps:['Reading your message','Checking boards and statuses'],route:'tasks',
-  intro:`Sure — two quick questions, then I'll set up the task.`,
+  intro:`Two quick questions, then the task is ready.`,
   ask:()=>[{q:'Which status should it start in?',opts:['Open','In progress']},{q:'Who should it be assigned to?',opts:NPS}],pre:a=>({status:a[0],to:a[1]}),
   fields:()=>[F('name','Task name','text',{req:1}),F('board','Board','dd',{opts:()=>['Default Workspace']}),F('status','Status','dd',{req:1,opts:()=>['Open','In progress','Overdue','Closed']}),F('to','Assigned to','dd',{req:1,opts:()=>NPS}),F('due','Due date','date',{min:1}),F('pri','Priority','dd',{opts:()=>['Low','Medium','High','Urgent']}),F('desc','Description (optional)','area')],
   defaults:{pri:'Medium'},
   conf:v=>`Create task — ${v.name}`,
-  say:v=>`Review the task. It goes to <b>${esc(v.to)}</b> once you confirm.`,
+  say:v=>`Review — it goes to <b>${esc(v.to)}</b>.`,
   create(v){try{pgTasks()}catch(e){}const mx=Math.max(0,...S.T.tasks.map(t=>+String(t.code).split('-').pop()||0));const t={id:'TK'+uidT(),name:v.name,code:'TSK-26-'+String(mx+1).padStart(4,'0'),date:fmtD(today()),due:v.due?fmtD(v.due):'—',status:v.status,pri:v.pri||'Medium',by:ME,to:v.to,desc:v.desc||''};S.T.tasks.unshift(t);
    return{html:`Task created · ${esc(t.code)} — ${esc(v.name)}`,go:'tasks',flash:[t.id],undo(){const k=S.T.tasks.indexOf(t);if(k>-1)S.T.tasks.splice(k,1);render()}}}},
  reminder:{title:'New reminder',steps:['Reading your message','Checking channels'],route:'reminders',
-  intro:`Sure — one quick question, then I'll prepare the reminder.`,
+  intro:`One quick question, then the reminder is ready.`,
   ask:()=>[{q:'Which channel should I use?',opts:['WhatsApp','Email','SMS']}],pre:a=>({ch:a[0]}),
   fields:()=>[F('to','Send to','dd',{req:1,opts:()=>NPF}),F('date','When','date',{req:1,min:1}),F('time','Time','time',{req:1}),F('ch','Channel','dd',{req:1,opts:()=>['WhatsApp','Email','SMS']}),F('msg','Message','area',{req:1}),F('name','Reminder name (optional)','text')],
   conf:v=>`Schedule reminder — ${v.name||v.to}`,
-  say:v=>`Review the reminder to <b>${esc(v.to)}</b> by ${esc(v.ch)}. It will go out on <b>${esc(fmtD(v.date))}</b>.`,
+  say:v=>`Review — goes out on <b>${esc(fmtD(v.date))}</b>.`,
   create(v){const r={id:uidT(),cells:[npWho(v.to),txtC('Summer Work & Travel 2027'),txtC(v.ch),txtC(v.name||'Custom reminder'),txtC('Other rules'),txtC(fmtD(v.date)+', '+v.time),stC('Scheduled'),npAct('eye','export')]};TR.rem.unshift(r);S.np.reminders='All reminders';
    return{html:`Reminder scheduled · ${esc(v.to)} · ${esc(v.ch)} · ${esc(fmtD(v.date))}`,go:'reminders',undo(){const k=TR.rem.indexOf(r);if(k>-1)TR.rem.splice(k,1);render()}}}},
  placement:{title:'New placement',steps:['Reading your message','Checking programs and host companies'],route:'all-placements',
-  intro:`Sure — one quick question, then I'll prepare the placement. Fields marked * are required.`,
+  intro:`One quick question, then the placement is ready.`,
   ask:()=>[{q:'Which program is this placement for?',opts:PROG_OPTS().slice(0,4)}],pre:a=>({prog:a[0]}),
   fields:()=>[F('prog','Program','dd',{req:1,opts:()=>PROG_OPTS()}),F('pos','Position','text',{req:1}),F('ptype','Position type','dd',{opts:()=>['Full-time','Part-time','Seasonal']}),F('start','Start window','date',{req:1}),F('end','End window','date',{req:1}),F('eng','Language level','dd',{opts:()=>ENG_LV}),F('gen','Gender','dd',{opts:()=>['Any','Male','Female']}),F('host','Host company','dd',{req:1,opts:()=>HOSTS}),F('loc','Location','text',{ph:'City, state'}),F('dl','Application deadline','date'),F('ex','Extras (optional)','area')],
   defaults:{eng:'Intermediate',gen:'Any',ptype:'Seasonal'},
   conf:v=>`Create placement — ${v.pos}`,
-  say:v=>`Review the placement at <b>${esc(v.host)}</b>. It opens for applications once you confirm.`,
+  say:v=>`Review the placement at <b>${esc(v.host)}</b>.`,
   create(v){const mo=d=>new Date(d+'T00:00').toLocaleString('en',{month:'short'});const r={id:uidT(),cells:[`<span class="cell text-grey-900">${esc(v.pos)}</span>`,txtC(v.host),txtC('—'),txtC('United States'),txtC(v.eng||'—'),txtC(v.gen||'Any'),txtC('—'),txtC(mo(v.start)+'–'+mo(v.end)),txtC('—'),stC('Available'),txtC('—'),'—','0',npAct('eye','edit','trash')]};TR.plc.unshift(r);S.np.placements='View Placements';
    return{html:`Placement created · ${esc(v.pos)} · ${esc(v.host)}`,go:'all-placements',undo(){const k=TR.plc.indexOf(r);if(k>-1)TR.plc.splice(k,1);render()}}}},
  invoice:{title:'New invoice',steps:['Reading your message','Checking products and prices'],route:'accounting',
-  intro:`Sure — one quick question, then I'll prepare the invoice. I'll show the total before it is issued.`,
+  intro:`One quick question, then the invoice is ready.`,
   ask:()=>[{q:'Which product is the invoice for?',opts:PRODS.slice(0,4).map(p=>`${p[0]} — ${money(p[1])}`)}],pre:a=>({prod:a[0]}),
   fields:()=>[F('to','Customer','dd',{req:1,opts:()=>NPF}),F('prod','Product','dd',{req:1,opts:()=>PRODS.map(p=>`${p[0]} — ${money(p[1])}`)}),F('qty','Quantity','num',{req:1}),F('due','Due date','date',{req:1,min:1}),F('disc','Discount % (optional)','num')],
   defaults:{qty:'1',disc:'0'},
   total(v){const p=PRODS.find(x=>x[0]===pName(v.prod||''));const q=Math.max(0,+v.qty||0),d=Math.min(100,Math.max(0,+v.disc||0));return p?p[1]*q*(1-d/100):0},
   conf:v=>`Issue invoice — ${v.to}`,
-  say:v=>`Review the invoice. The total is <b>${money(FL.invoice.total(v))}</b> — nothing is issued until you confirm.`,
+  say:v=>`Review — total <b>${money(FL.invoice.total(v))}</b>.`,
   note:v=>`Total: <b data-tot>${money(FL.invoice.total(v))}</b>`,
   create(v){const t=FL.invoice.total(v);const n=700+TR.inv.length;const r={id:uidT(),cells:[`<span class="cell text-primary-1000 font-medium">#INV-26-0${n}</span>`,npWho(v.to),txtC(v.to.split(' ')[0].toLowerCase()+'@mail.example'),txtC(fmtD(today())),txtC(fmtD(v.due)),txtC(pName(v.prod)),`<span class="tnum">${t.toFixed(2)}</span>`,`<span class="tnum">${t.toFixed(2)}</span>`,stC('Unpaid'),npAct('eye','edit')]};TR.inv.unshift(r);S.np.accounting='Invoices';
    return{html:`Invoice issued · #INV-26-0${n} · ${money(t)}`,go:'accounting',undo(){const k=TR.inv.indexOf(r);if(k>-1)TR.inv.splice(k,1);render()}}}}
@@ -6686,7 +6712,7 @@ function checkV(d,v,root){let bad=false;root.querySelectorAll('.tx-er').forEach(
     if(msg){bad=true;const fl=el.closest('.tx-fld');fl.classList.add('bad');fl.insertAdjacentHTML('beforeend',`<span class="tx-er">${msg}</span>`)}});
   if(bad)root.querySelector('.bad input,.bad textarea')?.focus();return !bad}
 FORMS.gen=f=>{const kind=f.dataset.tgen,d=FL[kind],v=readV(f,d);if(!checkV(d,v,f))return;
-  f.outerHTML=`<div class="tx-muted"><span class="tx-tag x">Sent</span>${esc(d.conf(v).replace(/^[^—]*— /,''))}</div>`;save();
+  f.remove();save();
   respond(['Checking the details'],m=>stream(m,d.say(v),()=>{
     const flds=d.fields().map(x=>fldHtml(x,v[x.k])).join('')+(d.note?`<div class="tx-note" data-note>${d.note(v)}</div>`:'');
     waitCard(m,'gen:'+kind,d.conf(v),flds);
@@ -6695,7 +6721,33 @@ FORMS.gen=f=>{const kind=f.dataset.tgen,d=FL[kind],v=readV(f,d);if(!checkV(d,v,f
 CONF.gen=c=>{const kind=c.dataset.kind.slice(4),d=FL[kind],v=readV(c,d);if(!checkV(d,v,c)){toast('Check the highlighted fields');return}
   doing(c,()=>{const r=d.create(v);
     if(r.go){navigate(r.go);setTimeout(()=>{if(r.flash)flashRows(r.flash);touch(tableCard()||pageCard())},700)}
-    doneRow(c,r.html+(r.go?` <button type="button" class="tx-lnk" data-tgo="${r.go}" style="margin-left:6px">View</button>`:''),r.undo)})};
+    const o=CARDS[kind](v,r);o.go=r.go;doneCard(c,kind,o,r.undo)})};
+
+const CK={
+ lead:{ttl:'Lead created',sub:'Congrats — a new lead is in your list.',ic:'user',person:1},
+ participant:{ttl:'Participant created',sub:'Congrats — the invitation is on its way.',ic:'user',person:1},
+ appointment:{ttl:'Appointment scheduled',sub:'All set — it is on the calendar.',ic:'clock'},
+ task:{ttl:'Task created',sub:'All set — it is on the board.',ic:'book'},
+ reminder:{ttl:'Reminder scheduled',sub:'All set — it will go out on time.',ic:'clock'},
+ placement:{ttl:'Placement created',sub:'All set — it is open for applications.',ic:'book'},
+ invoice:{ttl:'Invoice issued',sub:'All set — it is in Accounting.',ic:'book'}
+};
+function doneCard(c,kind,o,undo){const m=c.closest('.tx-mt'),k=CK[kind];m.querySelector('.tx-tag.wait')?.remove();
+  const ini=String(o.name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  const ch=(o.chips||[]).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  const open=o.lead?`data-topen="${esc(o.lead)}"`:o.go?`data-tgo="${esc(o.go)}"`:'';
+  c.outerHTML=`<div class="tx-win" data-k="${kind}"><div class="tx-win-h"><span class="tx-win-ok">${vi('tick',16)}</span><div><b>${k.ttl}</b><span class="s">${k.sub}</span></div></div><div class="tx-win-b"><span class="tx-win-av${k.person?'':' ic'}">${k.person?esc(ini):vi(k.ic,18)}</span><div class="tx-win-n"><b>${esc(o.name)}</b><span>${esc(o.meta||'')}</span></div></div>${ch?`<div class="tx-win-c">${ch}</div>`:''}<div class="tx-win-a">${open?`<button type="button" class="o" ${open}>Open</button>`:''}${undo?'<button type="button" class="u" data-tundo>Undo</button>':''}</div></div>`;
+  const w=m.querySelector('.tx-win:last-of-type')||m.querySelector('.tx-win');const u=w.querySelector('[data-tundo]');
+  if(u)u.onclick=()=>{undo();w.outerHTML='<div class="tx-muted"><span class="tx-tag x">Undone</span>Change reverted.</div>';save()};
+  bindAll(m);try{sparks(w,14,true)}catch(e){}save()}
+const CARDS={
+ participant:(v,r)=>({name:(v.fn+' '+v.ln).trim(),meta:v.e,chips:[v.prog,'Invitation sent']}),
+ appointment:(v,r)=>({name:v.title,meta:`${fmtD(v.date)} · ${v.time} · with ${v.who}`,chips:[v.type,'Pending Schedule']}),
+ task:(v,r)=>({name:v.name,meta:`${(r.html.match(/TSK-[\w-]+/)||[''])[0]} · due ${v.due?fmtD(v.due):'—'}`,chips:[v.status,v.pri||'Medium',v.to]}),
+ reminder:(v,r)=>({name:v.name||('Reminder to '+v.to),meta:`${fmtD(v.date)} · ${v.time}`,chips:[v.ch,v.to,'Scheduled']}),
+ placement:(v,r)=>({name:v.pos,meta:v.host+(v.loc?' · '+v.loc:''),chips:[v.prog,v.ptype||'Seasonal','Available']}),
+ invoice:(v,r)=>({name:'Invoice for '+v.to,meta:`${(r.html.match(/#INV-[\w-]+/)||[''])[0]} · due ${fmtD(v.due)}`,chips:[money(FL.invoice.total(v)),'Unpaid']})
+};
 const _confOK=bindAll;
 R.flow=function(kind){const d=FL[kind];
   respond(d.steps,m=>stream(m,d.intro,()=>{
@@ -6706,9 +6758,11 @@ R.flow=function(kind){const d=FL[kind];
         ()=>{respond(['Reading your message'],m2=>stream(m2,`No problem — I stopped. Nothing was changed.`,()=>finish(m2,null,['Summary for today',d.title.replace('New ','Add ').replace(/^Add (\w)/,(a,b)=>'Add '+b.toUpperCase())])),'asking')})}
     else go(m,{})}),'asking')};
 R.open=function(route,label){respond(['Opening '+label],m=>{navigate(route);stream(m,`Opened <b>${esc(label)}</b> for you.`,()=>{setTimeout(()=>touch(tableCard()||pageCard()),700);finish(m,null,null)})},'asking')};
-function heyTip(){let seen=false;try{seen=localStorage.getItem('tiaHeyTip')==='1'}catch(e){}if(seen||tia.hidden)return;pan.querySelector('.tx-heytip')?.remove();pan.querySelector('.tx-hint')?.remove();const t=document.createElement('div');t.className='tx-heytip';t.setAttribute('role','status');t.innerHTML=`<span>I'm listening — just say "Hey Tia"</span><button type="button" aria-label="Dismiss" data-tip="Dismiss">${vi('x',12)}</button>`;pan.appendChild(t);
+function heyTip(){let seen=false;try{seen=localStorage.getItem('tiaHeyTip2')==='1'}catch(e){}if(seen)return;if(tia.hidden){tipPend=true;return}tipPend=false;pan.querySelector('.tx-heytip')?.remove();pan.querySelector('.tx-hint')?.remove();const t=document.createElement('div');t.className='tx-heytip';t.setAttribute('role','status');t.innerHTML=`<span>I'm listening — just say "Hey Tia"</span><button type="button" aria-label="Dismiss" data-tip="Dismiss">${vi('x',12)}</button>`;pan.appendChild(t);
   const mb=q$('#tiaHMic');if(mb){const a=pan.getBoundingClientRect(),b=mb.getBoundingClientRect();t.style.setProperty('--ax',Math.max(14,a.right-b.right+b.width/2-5)+'px')}
-  const done=()=>{t.remove();try{localStorage.setItem('tiaHeyTip','1')}catch(e){}};t.querySelector('button').onclick=done;setTimeout(()=>{if(t.isConnected)done()},12000)}
+  const done=()=>{t.remove();try{localStorage.setItem('tiaHeyTip2','1')}catch(e){}};t.querySelector('button').onclick=done;setTimeout(()=>{if(t.isConnected)t.remove()},15000)}
+let tipPend=false;new MutationObserver(()=>{if(!tia.hidden&&tipPend&&mic)setTimeout(heyTip,600)}).observe(tia,{attributes:true,attributeFilter:['hidden']});
+try{if(localStorage.getItem('tiaMic')==='1'&&localStorage.getItem('tiaHeyTip2')!=='1')tipPend=true}catch(e){}
 
 /* ---------- selection pill: "Ask Tia about these" (outside the table component) ---------- */
 const pill=document.createElement('div');pill.id='tia-selpill';pill.hidden=true;pill.setAttribute('role','region');pill.setAttribute('aria-label','Selected leads');
@@ -6802,7 +6856,7 @@ addEventListener('resize',()=>{applyW();updSelPill()});applyW();
 
 /* ---------- "Hey Tia": voice activation + Siri-style edge glow ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-const WAKE=/(?:^|\b)(?:hey|hay|hi|okay|ok)[\s,.!:;-]*(?:tia|tea|tiya|thia|tya|teah|t[\s.]*i[\s.]*a)\b[\s,.!:;-]*/i;
+const WAKE=/(?:^|\b)(?:hey|hay|hi|hello|okay|ok|he)[\s,.!:;-]*(?:tia|tea|tiya|tiyah|thia|thea|tya|teah|tiah|tier|tear|teya|t[\s.]*i[\s.]*a)\b[\s,.!:;-]*/i;
 let rec=null,mode='wake',wakeFrom=0,capStart=0,curFull='',lastCmd='',silT=0,restarts=[],fake=false,voiceTurn=false;
 const Glow=(()=>{
   const g=document.createElement('div');g.id='tia-glow';g.setAttribute('aria-hidden','true');g.innerHTML='<i class="g2"></i><i class="g1"></i>';pan.appendChild(g);
@@ -6835,8 +6889,8 @@ function stopRec(){const r=rec;rec=null;if(r){r.onend=r.onerror=r.onresult=null;
 function listen(){
   if(!SR||rec||!mic)return;const r=new SR();r.continuous=true;r.interimResults=true;r.lang='en-US';
   r.onresult=e=>{curFull=[...e.results].map(x=>x[0].transcript).join(' ').replace(/\s+/g,' ').trim();Glow.pulse(.6);feed()};
-  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){mic=false;stopRec();Glow.untap();endCap(true);Glow.off();micUI();toast('Microphone is blocked. Allow it in the browser to use “Hey Tia”')}};
-  r.onend=()=>{rec=null;wakeFrom=0;if(mode==='cap'){capStart=0;endCap()}if(!mic)return;const now=Date.now();restarts=restarts.filter(t=>now-t<5000);restarts.push(now);if(restarts.length>6){mic=false;Glow.untap();micUI();return}setTimeout(listen,300)};
+  r.onerror=e=>{if(e.error==='network')toast('Voice needs an internet connection to Google speech');else if(e.error==='audio-capture')toast('No microphone found');if(e.error==='not-allowed'||e.error==='service-not-allowed'){mic=false;stopRec();Glow.untap();endCap(true);Glow.off();micUI();toast('Microphone is blocked. Allow it in the browser to use “Hey Tia”')}};
+  r.onend=()=>{rec=null;wakeFrom=0;if(mode==='cap'){capStart=0;endCap()}if(!mic)return;const now=Date.now();restarts=restarts.filter(t=>now-t<5000);restarts.push(now);if(restarts.length>6){mic=false;Glow.untap();micUI();toast('Voice stopped — click the mic to turn it back on');return}setTimeout(listen,300)};
   try{r.start();rec=r}catch(e){}
 }
 function awake(){if(busy)stop();voiceTurn=true;if(tia.hidden)openTia();else if(view==='history'){view=msgsHTML?'chat':'empty';draw()}try{speechSynthesis.cancel()}catch(e){}Glow.on('listen')}
@@ -6852,7 +6906,7 @@ function endCap(cancel){
 }
 if(SR){try{if(localStorage.getItem('tiaMic')==='1'&&navigator.permissions)navigator.permissions.query({name:'microphone'}).then(p=>{if(p.state==='granted')setMic(true,true)}).catch(()=>{})}catch(e){}}
 askBtn()?.addEventListener('pointerenter',()=>kit().catch(()=>{}),{once:true});
-window.__TIA={open:openTia,close:closeTia,run,hear:t=>{fake=true;if(!mic)setMic(true,true);curFull=(curFull+' '+t).trim();Glow.pulse(.8);feed()},width:()=>clampW(wPref)};
+window.__TIA={heard:()=>curFull,open:openTia,close:closeTia,run,hear:t=>{fake=true;if(!mic)setMic(true,true);curFull=(curFull+' '+t).trim();Glow.pulse(.8);feed()},width:()=>clampW(wPref)};
 })();
 </script>
 
