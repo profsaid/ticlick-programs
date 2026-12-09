@@ -6001,8 +6001,7 @@ function pstSeg(key){if(key!=='ceTrack'||pstCur()!=='Exited')return '';const P=p
  return `<span class="pst-seg inline-flex p-1 rounded-xl bg-primary-50 border border-primary-100 shrink-0" role="group" aria-label="Exited view">${b(0,'Exited',ex,!on)}${b(1,'Pending',q,on)}</span>`}
 {const _v=H.pstView;Object.assign(H,{pstView:t=>{pstS().pend=false;_v(t)},
  pstPend:t=>{pstS().pend=t.dataset.v==='1';if(S.sel?.ceTrack)S.sel.ceTrack.clear?.();render()}})}
-/* row 3-dots of a pending request: Accept / Reject first */
-{const _o=pstOpts;pstOpts=function(r,o={}){const L=_o(r,o);if(pstOf(r)==='Active'&&r.wreq)L.unshift({id:'wAccept',icon:'tick-circle',c:'#0E9F6E',label:'Accept withdrawal',help:'Opens Mark as exit · Withdrawn.'},{id:'wReject',icon:'close-circle',c:'#E02424',tone:'r',label:'Reject request',help:'The participant stays active.'});return L}}
+/* row 3-dots of a pending request: the status menu already shows the request card with Accept / Reject */
 document.head.insertAdjacentHTML('beforeend',`<style>
 .ntf-all{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:8px;padding:10px 12px;border-top:1px solid #EFEAF7;font-size:14px;font-weight:500;color:#5B31AA}
 .ntf-all:hover{background:#F7F4FC;text-decoration:underline}.ntf-all:focus-visible{outline:2px solid #5B31AA;outline-offset:-2px}
