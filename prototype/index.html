@@ -6313,6 +6313,35 @@ tr.tia-flash td{animation:tiaFlash 1.8s ease-out}
 #tia .cf2 .cf-b{display:flex;gap:8px}
 #tia .cf2 .cf-b [data-ok]{flex:1}
 #tia .cf2 .tx-exp{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:11px;color:#9A8FB2}
+
+/* v1.7 record-list answer card */
+#tia .tx-blk.lc{border-radius:16px;overflow:hidden;border-color:#E6E0F1}
+#tia .lc-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,#F8F5FD,#fff);border-bottom:1px solid #EFEAF6}
+#tia .lc-ic{width:30px;height:30px;border-radius:9px;background:#F0ECF8;color:#5B31AA;display:grid;place-items:center;flex:none}
+#tia .lc-h b{flex:1;font:600 14px Poppins;color:#2E1955}
+#tia .lc-n{font:500 11px/1 Poppins;padding:5px 9px;border-radius:999px;background:#F0ECF8;color:#5B31AA}
+#tia .lc-l{list-style:none;margin:0;padding:6px}
+#tia .lc-r{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border-radius:12px;text-align:left;transition:background .15s}
+#tia .lc-r:hover,#tia .lc-r:focus-visible{background:#F7F5FB;outline:none}
+#tia .lc-av{width:34px;height:34px;border-radius:50%;background:#F0ECF8;color:#5B31AA;font:600 12px Poppins;display:grid;place-items:center;flex:none}
+#tia .lc-m{min-width:0;flex:1;display:grid}
+#tia .lc-m b{font:600 13px/1.35 Poppins;color:#2E1955;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tia .lc-m span{font:400 12px/1.35 Poppins;color:#827599;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tia .lc-x{flex:none;display:flex;align-items:center}
+#tia .lc-x .pill{height:24px;line-height:24px;padding:0 10px;font-size:11px}
+#tia .lc-d{font:500 12px Poppins;color:#AA5600;background:#FFF2E5;border-radius:999px;padding:4px 10px}
+#tia .lc-r>i{flex:none;width:14px;color:#5B31AA;opacity:0;transform:translateX(-6px);transition:opacity .18s,transform .22s}
+#tia .lc-r:hover>i,#tia .lc-r:focus-visible>i{opacity:1;transform:none}
+#tia .lc-f{padding:6px 10px 10px}
+#tia .lc-open{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:40px;border-radius:12px;background:#F0ECF8;color:#5B31AA;font:600 13px Poppins;transition:background .15s,color .15s}
+#tia .lc-open .vi{transition:transform .2s}
+#tia .lc-open:hover,#tia .lc-open:focus-visible{background:#5B31AA;color:#fff;outline:none}#tia .lc-open:hover .vi{transform:translateX(3px)}
+#tia .tx-based{gap:6px;font-size:11px}
+#tia .tx-based .bl{font:500 11px Poppins;color:#9A8FB2;margin-right:2px}
+#tia .tx-based .bc{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#F5F3F6;color:#5B4C78;font:500 11px Poppins}
+#tia .tx-based .bc::first-letter{text-transform:uppercase}
+#tia .tx-based .bc.a{background:#F0ECF8;padding:0}
+#tia .tx-based .bc.a button{height:24px;padding:0 10px;border-radius:999px;color:#5B31AA;text-decoration:none;font:500 11px Poppins}#tia .tx-based .bc.a button:hover{background:#E4DBF4}
 [data-act=askTia]{position:relative}
 [data-act=askTia].tia-hear::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#0E9F6E;box-shadow:0 0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){#tia-glow i{animation:none!important}}
@@ -6504,7 +6533,7 @@ function respond(steps,fn,phase='searching'){
 }
 function stream(m,html,cb){const d=document.createElement('div');d.className='tx-txt';m.appendChild(d);const words=html.split(/(\s+)/);if(RMx()){d.innerHTML=html;scroll();return cb&&cb()}let i=0;setBusy('typing');const t=()=>{i+=3;d.innerHTML=words.slice(0,i).join('');scroll();if(i<words.length)later(t,40);else{d.innerHTML=html;speak(html);cb&&cb()}};t()}
 function add(m,html){m.insertAdjacentHTML('beforeend',html);bindAll(m);scroll()}
-function finish(m,based,fu){sfx('done');if(based)add(m,`<div class="tx-based">Based on: ${based}</div>`);if(fu)add(m,`<div class="tx-chips fu">${fu.map((c,i)=>`<button class="tx-c" style="animation-delay:${i*.04}s">${c}</button>`).join('')}</div>`);add(m,toolsRow());setBusy(null);save()}
+function finish(m,based,fu){sfx('done');if(based)add(m,basedHTML(based));if(fu)add(m,`<div class="tx-chips fu">${fu.map((c,i)=>`<button class="tx-c" style="animation-delay:${i*.04}s">${c}</button>`).join('')}</div>`);add(m,toolsRow());setBusy(null);save()}
 /* delegated actions inside messages (re-bound after restoring saved HTML) */
 function bindAll(root){
   const each=(sel,fn)=>root.querySelectorAll(sel+':not([data-b])').forEach(b=>{b.dataset.b=1;fn(b)});
@@ -6556,8 +6585,6 @@ function run(text){
   const om=/^open (.+)$/.exec(t);if(om){const x=active().find(r=>r.name.toLowerCase()===om[1].trim());if(x)return R.openLead(x)}
   return R.say(`I can help with leads, participants, appointments, tasks, reminders, placements and invoices. Here are a few things to try:`,['Summary for today','Add Lead','Add Task','Add Appointment']);
 }
-const row=r=>`<tr data-topen="${esc(r.id)}"><td class="nm">${esc(r.name)}</td><td>${stPill(stOf(r))}</td><td>${esc(ownerOf(r)||'Unassigned')}</td></tr>`;
-const mini=(title,small,head,rows,ft)=>`<div class="tx-blk"><h4>${title} <small>${small}</small></h4><table class="tx-mini"><thead><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>${ft?`<div class="tx-ft">${ft}</div>`:''}</div>`;
 let lastList=[];
 const R={
   say(h,fu){respond(['Reading your message'],m=>stream(m,h,()=>finish(m,null,fu)),'asking')},
@@ -6567,11 +6594,11 @@ const R={
     add(m,`<div class="tx-stats"><button type="button" class="tx-stat" data-tgo="leads"><b>${nw.length}</b><span>New leads since yesterday</span></button><button type="button" class="tx-stat" data-tfilter="Qualified"><b>${qn}</b><span>Qualified leads</span></button><button type="button" class="tx-stat warn" data-trun="Overdue follow-ups"><b>${od.length}</b><span>Overdue follow-ups</span></button><button type="button" class="tx-stat" data-tfilter="Contacted"><b>${cn}</b><span>Contacted leads</span></button></div>`);
     finish(m,`<button type="button" data-tgo="leads">Leads created since ${esc(fmtD(uaAdd(-1)))}</button> · <button type="button" data-tgo="leads/follow-ups">Follow-ups due before ${esc(fmtD(today()))}</button>`,['Overdue follow-ups','Show qualified leads','Add Lead'])})})},
   list(s){respond(['Looking through your leads','Checking the answer'],m=>{const r=byStatus(s);lastList=r.slice(0,5).map(x=>x.id);stream(m,`You have <b>${r.length} ${esc(s)} leads</b>. Here are the newest 5.`,()=>{
-    add(m,mini('Leads',`5 of ${r.length}`,['Lead','Status','Assigned to'],r.slice(0,5).map(row).join(''),`<button type="button" class="tx-lnk" data-tfilter="${esc(s)}">Open in Leads with this filter →</button>`));
+    add(m,mini('Leads',`5 of ${r.length}`,['Lead','Status','Assigned to'],r.slice(0,5).map(x=>row(x)).join(''),`<button type="button" class="lc-open" data-tfilter="${esc(s)}"><span>View all ${r.length} in Leads</span>${vi('arrow',16)}</button>`));
     finish(m,`<button type="button" data-tfilter="${esc(s)}">Leads · Status = ${esc(s)}</button> · newest first · archived not included`,['Only mine','Export to Excel','Assign them'])})})},
   overdue(){respond(['Looking through your follow-ups'],m=>{const r=overdueList();if(!r.length){stream(m,`Nothing is overdue — every follow-up is on time.`,()=>finish(m,null,['Summary for today']));return}const o=r[0];
     stream(m,`<b>${r.length} follow-up${r.length>1?'s':''}</b> ${r.length>1?'are':'is'} past ${r.length>1?'their':'its'} date. ${esc(o.r.name.split(' ')[0])} is the oldest — ${daysLate(o.d)} day${daysLate(o.d)>1?'s':''}.`,()=>{
-    add(m,mini('Overdue follow-ups',r.length>5?`5 of ${r.length}`:String(r.length),['Lead','Due','Assigned to'],r.slice(0,5).map(x=>`<tr data-topen="${esc(x.r.id)}"><td class="nm">${esc(x.r.name)}</td><td style="color:#AA5600;font-weight:500">${esc(fmtD(x.d))}</td><td>${esc(ownerOf(x.r)||'Unassigned')}</td></tr>`).join(''),`<button type="button" class="tx-lnk" data-tgo="leads/follow-ups">Open Follow-ups →</button>`));
+    add(m,mini('Overdue follow-ups',r.length>5?`5 of ${r.length}`:String(r.length),['Lead','Due','Assigned to'],r.slice(0,5).map(x=>row(x.r,`<span class="lc-d">${esc(fmtD(x.d))}</span>`)).join(''),`<button type="button" class="lc-open" data-tgo="leads/follow-ups"><span>Open Follow-ups</span>${vi('arrow',16)}</button>`));
     finish(m,`<button type="button" data-tgo="leads/follow-ups">Follow-ups</button> · due before ${esc(fmtD(today()))} · not resolved`,['Open '+o.r.name,'Show qualified leads'])})})},
   mine(){respond(['Filtering by owner'],m=>{const r=byStatus('Qualified'),mine=r.filter(x=>ownerOf(x)===ME);const by=OWNERS().map(o=>[o,r.filter(x=>ownerOf(x)===o).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);
     stream(m,mine.length?`${mine.length} of them are yours.`:`None of the Qualified leads are assigned to you — most are with ${by.slice(0,2).map(x=>`${esc(x[0])} (${x[1]})`).join(' and ')}.`,()=>finish(m,`Leads · Status = Qualified · Assigned to = ${esc(ME)}`,['Assign them','Show qualified leads']))})},
@@ -6807,6 +6834,14 @@ R.flow=function(kind){const d=FL[kind];
         ()=>{respond(['Reading your message'],m2=>stream(m2,`No problem.`,()=>{add(m2,resHTML('cancel',{kind,ttl:'Cancelled',sub:'Nothing was changed.',name:d.title,meta:'No record was created',ic:CK[kind].ic}));finish(m2,null,['Summary for today',d.title.replace('New ','Add ').replace(/^Add (\w)/,(a,b)=>'Add '+b.toUpperCase())])}),'asking')})}
     else go(m,{})}),'asking')};
 R.open=function(route,label){respond(['Opening '+label],m=>{navigate(route);stream(m,`Opened <b>${esc(label)}</b> for you.`,()=>{setTimeout(()=>touch(tableCard()||pageCard()),700);finish(m,null,null)})},'asking')};
+
+/* v1.7: record-list answer card (rows instead of a table), full-width open button, "Based on" as chips */
+const row=(r,right)=>{const ini=String(r.name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  return `<li><button type="button" class="lc-r" data-topen="${esc(r.id)}"><span class="lc-av">${esc(ini)}</span><span class="lc-m"><b>${esc(r.name)}</b><span>Assigned to ${esc(ownerOf(r)||'no one yet')}</span></span><span class="lc-x">${right||stPill(stOf(r))}</span><i>${vi('arrow',14)}</i></button></li>`};
+const mini=(title,small,head,rows,ft)=>`<div class="tx-blk lc"><div class="lc-h"><span class="lc-ic">${vi(title==='Overdue follow-ups'?'clock':'user',16)}</span><b>${title}</b><span class="lc-n">${small}</span></div><ul class="lc-l">${rows}</ul>${ft?`<div class="lc-f">${ft}</div>`:''}</div>`;
+function basedHTML(b){const d=document.createElement('div');d.innerHTML=b;const out=[];
+  d.childNodes.forEach(n=>{if(n.nodeType===1)out.push(`<span class="bc a">${n.outerHTML}</span>`);else n.textContent.split('·').map(x=>x.trim()).filter(Boolean).forEach(t=>out.push(`<span class="bc">${esc(t)}</span>`))});
+  return `<div class="tx-based"><span class="bl">Based on</span>${out.join('')}</div>`}
 function heyTip(){let seen=false;try{seen=localStorage.getItem('tiaHeyTip2')==='1'}catch(e){}if(seen)return;if(tia.hidden){tipPend=true;return}tipPend=false;pan.querySelector('.tx-heytip')?.remove();pan.querySelector('.tx-hint')?.remove();const t=document.createElement('div');t.className='tx-heytip';t.setAttribute('role','status');t.innerHTML=`<span>I'm listening — just say "Hey Tia"</span><button type="button" aria-label="Dismiss" data-tip="Dismiss">${vi('x',12)}</button>`;pan.appendChild(t);
   const mb=q$('#tiaHMic');if(mb){const a=pan.getBoundingClientRect(),b=mb.getBoundingClientRect();t.style.setProperty('--ax',Math.max(14,a.right-b.right+b.width/2-5)+'px')}
   const done=()=>{t.remove();try{localStorage.setItem('tiaHeyTip2','1')}catch(e){}};t.querySelector('button').onclick=done;setTimeout(()=>{if(t.isConnected)t.remove()},15000)}
