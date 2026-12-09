@@ -6270,7 +6270,7 @@ tr.tia-flash td{animation:tiaFlash 1.8s ease-out}
 #tia .tx-win{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid #CDEBDD;border-radius:16px;background:linear-gradient(180deg,#EEFAF4,#fff 70%);position:relative;overflow:hidden;animation:tiaUp .3s ease-out}
 #tia .tx-win-h{display:flex;align-items:center;gap:10px}
 #tia .tx-win-ok{width:30px;height:30px;border-radius:50%;background:#DEF7EC;color:#03543F;display:grid;place-items:center;flex:none;animation:viPop .5s cubic-bezier(.3,1.8,.5,1)}
-#tia .tx-win-ok .vi .p0{stroke-dasharray:70;stroke-dashoffset:70;animation:viDraw .6s ease forwards}#tia .tx-win-ok .vi .p1{stroke-dasharray:14;stroke-dashoffset:14;animation:viDraw .4s .45s ease forwards}
+#tia .tx-win.t-ok .tx-win-ok .vi .p0{stroke-dasharray:70;stroke-dashoffset:70;animation:viDraw .6s ease forwards}#tia .tx-win.t-ok .tx-win-ok .vi .p1{stroke-dasharray:14;stroke-dashoffset:14;animation:viDraw .4s .45s ease forwards}
 #tia .tx-win-h b{display:block;font:600 14px/1.25 Poppins;color:#1E1233}
 #tia .tx-win-h .s{display:block;font:400 12px/1.35 Poppins;color:#6B5E85;margin-top:1px}
 #tia .tx-win-b{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid #EDE9F4;border-radius:12px}
@@ -6287,6 +6287,32 @@ tr.tia-flash td{animation:tiaFlash 1.8s ease-out}
 #tia .tx-win-a .o{flex:1;background:#5B31AA;color:#fff}#tia .tx-win-a .o:hover{background:#4A2790}
 #tia .tx-win-a .u{background:#fff;border:1px solid #E2DCEE;color:#5B4C78}#tia .tx-win-a .u:hover{background:#F5F3F6}
 @media (prefers-reduced-motion:reduce){#tia .tx-win,#tia .tx-win-ok,#tia .tx-win-ok .vi path{animation:none!important;stroke-dashoffset:0!important}}
+
+/* v1.6 outcome tones: undone / cancelled / error share the success-card layout */
+#tia .tx-win.t-undo,#tia .tx-win.t-cancel{border-color:#E4E0EC;background:linear-gradient(180deg,#F6F5F9,#fff 70%)}
+#tia .tx-win.t-undo .tx-win-ok,#tia .tx-win.t-cancel .tx-win-ok{background:#EAE8EE;color:#6D5E88}
+#tia .tx-win.t-undo .tx-win-n b{color:#827599;text-decoration:line-through;text-decoration-thickness:1px}
+#tia .tx-win.t-undo .tx-win-av,#tia .tx-win.t-cancel .tx-win-av{background:#EFEDF3;color:#827599}
+#tia .tx-win.t-err{border-color:#F3C9C9;background:linear-gradient(180deg,#FEF2F2,#fff 70%)}
+#tia .tx-win.t-err .tx-win-ok{background:#FDE8E8;color:#C81E1E}
+#tia .tx-win.t-err .tx-win-av{background:#FDE8E8;color:#C81E1E}
+#tia .tx-win.t-err .tx-win-a .o{background:#5B31AA}
+/* v1.6 confirm card */
+#tia .tx-blk.cf2{border-color:#F1DDC2;border-radius:16px;overflow:hidden;box-shadow:0 6px 20px -12px rgba(170,86,0,.35)}
+#tia .cf2 .cf-h{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,#FFF6EA,#FFFBF6);border-bottom:1px solid #F6E6D0}
+#tia .cf2 .cf-ic{width:34px;height:34px;border-radius:10px;background:#FFE9CC;color:#AA5600;display:grid;place-items:center;flex:none}
+#tia .cf2 .cf-t{min-width:0;flex:1}
+#tia .cf2 .cf-t b{display:block;font:600 14px/1.3 Poppins;color:#2E1955}
+#tia .cf2 .cf-t span{display:block;font:400 12px/1.35 Poppins;color:#827599;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tia .cf2 .cf-pill{display:inline-flex;align-items:center;gap:4px;flex:none;font:500 11px/1 Poppins;padding:5px 9px;border-radius:999px;background:#FFF0DC;color:#AA5600;white-space:nowrap}
+#tia .cf2 .cf-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;padding:14px;background:#fff}
+#tia .cf2 .cf-g>*{grid-column:1/-1}
+#tia .cf2 .cf-g>.tx-fld.h{grid-column:auto}
+#tia .cf2 .cf-g .tx-note{padding:8px 10px;border-radius:10px;background:#F7F5FB;color:#584777}
+#tia .cf2 .cf-f{display:grid;gap:8px;padding:12px 14px 14px;border-top:1px solid #EFEAF6;background:#FBFAFD}
+#tia .cf2 .cf-b{display:flex;gap:8px}
+#tia .cf2 .cf-b [data-ok]{flex:1}
+#tia .cf2 .tx-exp{display:inline-flex;align-items:center;gap:5px;margin:0;font-size:11px;color:#9A8FB2}
 [data-act=askTia]{position:relative}
 [data-act=askTia].tia-hear::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#0E9F6E;box-shadow:0 0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){#tia-glow i{animation:none!important}}
@@ -6382,6 +6408,10 @@ VP.cal=['M8 2V5','M16 2V5','M3.5 9.09H20.5','M21 8.5V17C21 20 19.5 22 16 22H8C4.
 VP.receipt=['M3 6.5C3 3.5 4 2 7 2H17C20 2 21 3.5 21 6.5V21L18 19.5L15 21L12 19.5L9 21L6 19.5L3 21V6.5Z','M8 8H16','M8 12H13'];
 VP.building=['M2 22H22','M3 22V6C3 4 4 3 6 3H14C16 3 17 4 17 6V22','M17 10H18C20 10 21 11 21 13V22','M7 8H13','M7 12H13','M7 16H13'];
 VP.bell=['M12 6.44V9.77','M12.02 2C8.34 2 5.36 4.98 5.36 8.66V10.76C5.36 11.44 5.08 12.48 4.73 13.06L3.46 15.18C2.68 16.49 3.22 17.95 4.66 18.43C9.44 20.02 14.61 20.02 19.39 18.43C20.74 17.98 21.32 16.4 20.59 15.18L19.32 13.06C18.97 12.48 18.69 11.44 18.69 10.76V8.66C18.68 5 15.68 2 12.02 2Z','M15.33 18.82C15.33 20.65 13.83 22.15 12 22.15C11.09 22.15 10.25 21.77 9.65 21.17C9.05 20.57 8.67 19.73 8.67 18.82'];
+VP.user=['M12 12C14.76 12 17 9.76 17 7C17 4.24 14.76 2 12 2C9.24 2 7 4.24 7 7C7 9.76 9.24 12 12 12Z','M20.59 22C20.59 18.13 16.74 15 12 15C7.26 15 3.41 18.13 3.41 22'];
+VP.undo=['M9 14.5L4.5 10L9 5.5','M4.5 10H15C18.31 10 21 12.69 21 16C21 19.31 18.31 22 15 22H8'];
+VP.note=['M9 22H15C20 22 22 20 22 15V9C22 4 20 2 15 2H9C4 2 2 4 2 9V15C2 20 4 22 9 22Z','M7 9H17','M7 13H17','M7 17H12'];
+VP.download=['M12 3V15','M7.5 11L12 15.5L16.5 11','M4 20H20'];
 const vi=(n,s=20)=>`<svg class="vi" data-vi="${n}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g${n==='dislike'?' transform="rotate(180 12 12)" style="transform-origin:0 0"':''}>${(VP[n]||[]).map((p,i)=>`<path class="p${i}" d="${p}"/>`).join('')}</g></svg>`;
 Object.assign(IC,{menu:vi('menu'),back:vi('back'),plus:vi('plus'),close:vi('close'),kb:vi('kb'),mic:vi('mic'),von:vi('von'),voff:vi('voff'),stop:vi('stop',14),send:vi('send',16),x:vi('x',12),chev:vi('chev',12),tick:vi('tick',12),spark:vi('spark',14),warn:vi('warn',18),clip:vi('plus',18),clock:vi('clock',10)});
 const wrap=document.querySelector('body > .flex.h-screen');
@@ -6490,14 +6520,11 @@ function bindAll(root){
   each('[data-trun]',b=>b.onclick=()=>run(b.dataset.trun));
   each('form[data-tform]',f=>f.onsubmit=e=>{e.preventDefault();FORMS[f.dataset.tform](f)});
   each('[data-tdd]',b=>{b.onclick=e=>{e.preventDefault();const opts=JSON.parse(b.dataset.tdd);openMenu(b,opts,v=>{b.dataset.v=v;b.querySelector('span').textContent=v;if(b.dataset.o!==undefined)b.closest('.tx-fld').classList.toggle('chg',v!==b.dataset.o);b.focus()},{cur:b.dataset.v,fit:true,field:b.dataset.field||''})}});
-  each('.tx-conf',c=>{const ok=c.querySelector('[data-ok]');c.querySelectorAll('input,textarea').forEach(i=>{i.dataset.o=i.value;i.oninput=i.onchange=()=>i.closest('.tx-fld').classList.toggle('chg',i.value!==i.dataset.o)});c.querySelectorAll('[data-tdd]').forEach(d=>d.dataset.o=d.dataset.v);ok.onmouseenter=()=>lookAt(ok);ok.onclick=()=>CONF[c.dataset.kind.startsWith('gen:')?'gen':c.dataset.kind](c);c.querySelector('[data-no]').onclick=()=>cancelConf(c)});
+  each('.tx-conf',c=>{cfLay(c);const ok=c.querySelector('[data-ok]');c.querySelectorAll('input,textarea').forEach(i=>{i.dataset.o=i.value;i.oninput=i.onchange=()=>i.closest('.tx-fld').classList.toggle('chg',i.value!==i.dataset.o)});c.querySelectorAll('[data-tdd]').forEach(d=>d.dataset.o=d.dataset.v);ok.onmouseenter=()=>lookAt(ok);ok.onclick=()=>CONF[c.dataset.kind.startsWith('gen:')?'gen':c.dataset.kind](c);c.querySelector('[data-no]').onclick=()=>cancelConf(c)});
 }
 const fld=(l,html,req)=>`<label class="tx-fld"><span>${l}${req?' <span class="tx-req">*</span>':''}</span>${html}</label>`;
 const dd=(opts,v,name,field)=>`<button type="button" class="sel-btn" data-tdd='${esc(JSON.stringify(opts))}' data-v="${esc(v)}"${name?` data-name="${name}"`:''}${field?` data-field="${esc(field)}"`:''} aria-haspopup="menu" aria-expanded="false"><span>${esc(v)}</span>${ic('chevD',16)}</button>`;
 const val=x=>x.hasAttribute('data-tdd')?x.dataset.v:x.value;
-function confirmCard(kind,title,fields){return `<div class="tx-tag wait">${IC.clock} Awaiting your OK</div><div class="tx-blk tx-conf" data-kind="${kind}"><h4>${esc(title)}</h4><div class="tx-frm">${fields}</div><div class="tx-act"><button type="button" class="btn btn-p h-9 px-4 tx-glow" data-ok>Confirm</button><button type="button" class="btn btn-w h-9 px-4" data-no>Cancel</button><span class="tx-exp">Expires in 23 hours</span></div></div>`}
-function cancelConf(c){const m=c.closest('.tx-mt');m.querySelector('.tx-tag.wait')?.remove();const t=c.querySelector('h4').textContent;c.outerHTML=`<div class="tx-muted"><span class="tx-tag x">Cancelled</span>${esc(t)}: nothing was changed.</div>`;save()}
-function doneRow(c,html,undo){const m=c.closest('.tx-mt');m.querySelector('.tx-tag.wait')?.remove();c.outerHTML=`<div class="tx-done">${IC.tick} <span>${html}</span>${undo?'<button type="button" data-tundo>Undo</button>':''}</div>`;const u=m.querySelector('[data-tundo]:not([data-b])');if(u){u.dataset.b=1;u.onclick=()=>{undo();u.closest('.tx-done').outerHTML='<div class="tx-muted"><span class="tx-tag x">Undone</span>Change reverted.</div>';save()}}bindAll(m);celebrate(m);save()}
 function doing(c,fn){const ok=c.querySelector('[data-ok]');ok.disabled=true;ok.textContent='Saving…';c.querySelector('[data-no]').disabled=true;setBusy('doing');later(()=>{setBusy(null);fn()},900)}
 function celebrate(m){const r=m.querySelector('.tx-ring');if(r){r.parentElement.style.position='relative';sparks(r.parentElement,8,true)}}
 function avWait(m){lookAt(m.querySelector('[data-ok]'),true)}
@@ -6552,7 +6579,7 @@ const R={
   addLead(){respond(['Reading your message'],m=>stream(m,`Fill what you know — I'll check for duplicates first.`,()=>{const P=PROG_OPTS();
     add(m,`<form class="tx-blk" data-tform="lead" novalidate><h4>New lead</h4><div class="tx-frm">${fld('Full name',`<input class="inp" name="n" autocomplete="off" maxlength="80">`,1)}${fld('Email',`<input class="inp" name="e" type="email" autocomplete="off" maxlength="80">`,1)}${fld('Phone Number',`<input class="inp" name="p" placeholder="+20 10 0000 0000" autocomplete="off">`)}${fld('Programs',dd(P,P[0],'g','Programs'))}<button class="btn btn-p h-9 px-4" style="justify-self:start">Continue</button></div></form>`);
     setBusy(null);save();setTimeout(()=>body.querySelector('form[data-tform] input')?.focus(),50)}),'asking')},
-  error(){setBusy('thinking');const m=tiaMsg();later(()=>{setBusy(null);pan.classList.add('err');m.querySelector('.tx-ring').classList.remove('live');m.querySelector('.tx-status').innerHTML='<span style="color:#9B1C1C">Something went wrong</span>';add(m,`<div class="tx-errbox">${IC.warn}<div>I couldn't reach your leads right now. Nothing was changed.<div style="margin-top:8px"><button type="button" class="btn btn-w h-8 px-3 !text-xs" data-trun="Summary for today">Retry</button></div></div></div>`);later(()=>pan.classList.remove('err'),3000);save()},1400)},
+  error(){setBusy('thinking');const m=tiaMsg();later(()=>{setBusy(null);pan.classList.add('err');m.querySelector('.tx-ring').classList.remove('live');m.querySelector('.tx-status').innerHTML='<span style="color:#9B1C1C">Something went wrong</span>';add(m,resHTML('err',{kind:'error',ttl:'Something went wrong',sub:'Nothing was changed.',name:'Leads',meta:"Couldn't reach your leads right now.",ic:'user',retry:'Summary for today'}));later(()=>pan.classList.remove('err'),3000);save()},1400)},
   leadSummary(){const l=ctxLead();respond(['Reading the lead','Checking notes and follow-ups','Checking programs'],m=>{const s=stOf(l),fu=nextFuD(l),n=pxNotes(l).length,gaps=[!fu&&'No follow-up date',!lv(l,'rank')&&'No rank',!lv(l,'age')&&'No birth date',!lv(l,'eng')&&'No English level'].filter(Boolean);
     stream(m,`<b>${esc(l.name)}</b> is ${s?`<b>${esc(s)}</b>`:'without a status'}${progOf(l)?`, interested in <b>${esc(progOf(l))}</b>`:''}, ${ownerOf(l)?`assigned to ${esc(ownerOf(l))}`:'not assigned yet'}.${gaps.length?' The gaps to act on are below.':''}`,()=>{
     add(m,`<div class="tx-blk"><h4>Lead <small>${esc(l.code)}</small></h4><dl class="tx-rec"><dt>Email</dt><dd>${esc(l.email)}</dd><dt>Phone Number</dt><dd>${esc(phoneOf(l))||'—'}</dd><dt>Status</dt><dd>${esc(s)||'—'}</dd><dt>Next follow-up</dt><dd>${fu?esc(fmtD(fu)):'—'}</dd><dt>Assigned to</dt><dd>${esc(ownerOf(l))||'Unassigned'}</dd><dt>Created</dt><dd>${esc(fmtD(createdOf(l)))}</dd></dl>${gaps.length?`<div class="tx-gap">${gaps.map(g=>`<span>${g}</span>`).join('')}</div>`:''}</div>`);
@@ -6582,10 +6609,10 @@ const CONF={
       l.f={mn:'',eng:'',uni:'',prog:[v[3]],nat:'',age:'',phone:v[2]?phParse(v[2]):null,wa:null,screen:'',gender:'',partner:''};
       S.leads.unshift(l);setStatusFilter(null);goLeads(()=>{touch(tableCard());flashRows([l.id])});
       doneCard(c,'lead',{name:l.name,meta:l.email+' · '+l.code,chips:[...(l.f.prog||[]).filter(Boolean),'New lead'],lead:l.id},()=>{const k=S.leads.indexOf(l);if(k>-1)S.leads.splice(k,1);render()})})},
-  note(c){const l=ctxLead(),t=c.querySelector('textarea').value.trim();if(!t){toast('Write the note first');return}doing(c,()=>{const n={t,by:'Saeed Gamal',on:today(),at:fmtD(today())};pxNotes(l).unshift(n);l.upd=0;l.updWhat='Note added';render();touch(pageCard());doneRow(c,'Note added',()=>{const a=pxNotes(l),k=a.indexOf(n);if(k>-1)a.splice(k,1);render()})})},
-  fu(c){const l=ctxLead(),d=c.querySelector('input').value,ch=c.querySelector('[data-tdd]').dataset.v;if(!d||d<today()){toast('Pick today or a later date');return}doing(c,()=>{const n={t:`Follow up by ${ch}.`,by:'Saeed Gamal',on:today(),at:fmtD(today()),fu:{date:d,ch,done:false}};pxNotes(l).unshift(n);render();touch(pageCard());doneRow(c,`Follow-up set for ${esc(fmtD(d))} · ${esc(ch)}`,()=>{const a=pxNotes(l),k=a.indexOf(n);if(k>-1)a.splice(k,1);render()})})},
-  assign(c){const o=c.querySelector('[data-tdd]').dataset.v,ids=[...S.sel.leads];doing(c,()=>{const rs=ids.map(leadById).filter(Boolean),old=rs.map(ownerOf);rs.forEach(r=>{fcPut(r,'assigned',o);r.upd=0;r.updWhat='Assigned to '+o});S.sel.leads.clear();goLeads(()=>{touch(tableCard());flashRows(ids)});doneRow(c,`${rs.length} lead${rs.length>1?'s':''} assigned to ${esc(o)}`,()=>{rs.forEach((r,i)=>fcPut(r,'assigned',old[i]));render()})})},
-  export(c){const s=c.querySelector('[data-tdd]').dataset.v;doing(c,()=>doneRow(c,`Export ready · ${esc(s.replace(/ /g,'_'))}_leads.xlsx (sample)`,null))},
+  note(c){const l=ctxLead(),t=c.querySelector('textarea').value.trim();if(!t){toast('Write the note first');return}doing(c,()=>{const n={t,by:'Saeed Gamal',on:today(),at:fmtD(today())};pxNotes(l).unshift(n);l.upd=0;l.updWhat='Note added';render();touch(pageCard());doneCard(c,'note',{name:t.length>70?t.slice(0,68)+'…':t,meta:'Note on '+l.name,chips:['Note added'],lead:l.id},()=>{const a=pxNotes(l),k=a.indexOf(n);if(k>-1)a.splice(k,1);render()})})},
+  fu(c){const l=ctxLead(),d=c.querySelector('input').value,ch=c.querySelector('[data-tdd]').dataset.v;if(!d||d<today()){toast('Pick today or a later date');return}doing(c,()=>{const n={t:`Follow up by ${ch}.`,by:'Saeed Gamal',on:today(),at:fmtD(today()),fu:{date:d,ch,done:false}};pxNotes(l).unshift(n);render();touch(pageCard());doneCard(c,'fu',{name:'Follow-up · '+fmtD(d),meta:'With '+l.name,chips:[ch],lead:l.id},()=>{const a=pxNotes(l),k=a.indexOf(n);if(k>-1)a.splice(k,1);render()})})},
+  assign(c){const o=c.querySelector('[data-tdd]').dataset.v,ids=[...S.sel.leads];doing(c,()=>{const rs=ids.map(leadById).filter(Boolean),old=rs.map(ownerOf);rs.forEach(r=>{fcPut(r,'assigned',o);r.upd=0;r.updWhat='Assigned to '+o});S.sel.leads.clear();goLeads(()=>{touch(tableCard());flashRows(ids)});doneCard(c,'assign',{name:rs.length+' lead'+(rs.length>1?'s':'')+' assigned',meta:'Owner: '+o,chips:rs.slice(0,3).map(r=>r.name).concat(rs.length>3?['+'+(rs.length-3)+' more']:[])},()=>{rs.forEach((r,i)=>fcPut(r,'assigned',old[i]));render()})})},
+  export(c){const s=c.querySelector('[data-tdd]').dataset.v;doing(c,()=>doneCard(c,'export',{name:s.replace(/ /g,'_')+'_leads.xlsx',meta:'Sample file',chips:[s,'Excel']},null))},
 };
 
 /* ---------- v1.3: question sheet, reply tools, flows for every action ---------- */
@@ -6736,16 +6763,32 @@ const CK={
  task:{ttl:'Task created',sub:'All set — it is on the board.',ic:'task'},
  reminder:{ttl:'Reminder scheduled',sub:'All set — it will go out on time.',ic:'bell'},
  placement:{ttl:'Placement created',sub:'All set — it is open for applications.',ic:'building'},
- invoice:{ttl:'Invoice issued',sub:'All set — it is in Accounting.',ic:'receipt'}
+ invoice:{ttl:'Invoice issued',sub:'All set — it is in Accounting.',ic:'receipt'},
+ note:{ttl:'Note added',sub:'All set — it is on the lead.',ic:'note'},
+ fu:{ttl:'Follow-up set',sub:'All set — it is on the lead.',ic:'cal'},
+ assign:{ttl:'Leads assigned',sub:'All set — the owner is updated.',ic:'user'},
+ export:{ttl:'Export ready',sub:'All set — your file is ready.',ic:'download'}
 };
-function doneCard(c,kind,o,undo){const m=c.closest('.tx-mt'),k=CK[kind];m.querySelector('.tx-tag.wait')?.remove();
-  const ini=String(o.name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+/* v1.6: one card pattern for every outcome (ok / undone / cancelled / error) */
+const TONEIC={ok:'tick',undo:'undo',cancel:'x',err:'warn'};
+function resHTML(tone,o){const ini=String(o.name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
   const ch=(o.chips||[]).filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  const acts=(o.open?`<button type="button" class="o" ${o.open}>Open</button>`:'')+(o.retry?`<button type="button" class="o" data-trun="${esc(o.retry)}">Retry</button>`:'')+(o.undo?'<button type="button" class="u" data-tundo>Undo</button>':'');
+  return `<div class="tx-win t-${tone}" data-k="${esc(o.kind||'')}"><div class="tx-win-h"><span class="tx-win-ok">${vi(TONEIC[tone],16)}</span><div><b>${esc(o.ttl)}</b><span class="s">${esc(o.sub)}</span></div></div>${o.name?`<div class="tx-win-b"><span class="tx-win-av${o.person?'':' ic'}">${o.person?esc(ini):vi(o.ic||'task',18)}</span><div class="tx-win-n"><b>${esc(o.name)}</b><span>${esc(o.meta||'')}</span></div></div>`:''}${ch?`<div class="tx-win-c">${ch}</div>`:''}${acts?`<div class="tx-win-a">${acts}</div>`:''}</div>`}
+function doneCard(c,kind,o,undo){const m=c.closest('.tx-mt'),k=CK[kind];m.querySelector('.tx-tag.wait')?.remove();
+  const base={kind,name:o.name,meta:o.meta,person:k.person,ic:k.ic};
   const open=o.lead?`data-topen="${esc(o.lead)}"`:o.go?`data-tgo="${esc(o.go)}"`:'';
-  c.outerHTML=`<div class="tx-win" data-k="${kind}"><div class="tx-win-h"><span class="tx-win-ok">${vi('tick',16)}</span><div><b>${k.ttl}</b><span class="s">${k.sub}</span></div></div><div class="tx-win-b"><span class="tx-win-av${k.person?'':' ic'}">${k.person?esc(ini):vi(k.ic,18)}</span><div class="tx-win-n"><b>${esc(o.name)}</b><span>${esc(o.meta||'')}</span></div></div>${ch?`<div class="tx-win-c">${ch}</div>`:''}<div class="tx-win-a">${open?`<button type="button" class="o" ${open}>Open</button>`:''}${undo?'<button type="button" class="u" data-tundo>Undo</button>':''}</div></div>`;
+  c.outerHTML=resHTML('ok',{...base,chips:o.chips,ttl:k.ttl,sub:k.sub,open,undo:!!undo});
   const w=m.querySelector('.tx-win:last-of-type')||m.querySelector('.tx-win');const u=w.querySelector('[data-tundo]');
-  if(u)u.onclick=()=>{undo();w.outerHTML='<div class="tx-muted"><span class="tx-tag x">Undone</span>Change reverted.</div>';save()};
+  if(u)u.onclick=()=>{undo();w.outerHTML=resHTML('undo',{...base,ttl:'Undone',sub:'Change reverted — nothing was kept.'});save()};
   bindAll(m);try{sparks(w,14,true)}catch(e){}save()}
+function cancelConf(c){const m=c.closest('.tx-mt');m.querySelector('.tx-tag.wait')?.remove();const kd=c.dataset.kind.replace('gen:',''),k=CK[kd]||{};
+  c.outerHTML=resHTML('cancel',{kind:kd,ttl:'Cancelled',sub:'Nothing was changed.',name:c.dataset.nm||c.dataset.ttl,meta:c.dataset.nm?c.dataset.ttl:'No change was made',ic:k.ic,person:k.person});save()}
+/* confirm card: header + 2-column fields + footer. Short fields pair up; an odd one out goes full width */
+function confirmCard(kind,title,fields){const kd=kind.replace('gen:',''),k=CK[kd]||{},p=title.split(' — '),ttl=p[0],nm=p.slice(1).join(' — ');
+  return `<div class="tx-blk tx-conf cf2" data-kind="${kind}" data-ttl="${esc(ttl)}" data-nm="${esc(nm)}"><div class="cf-h"><span class="cf-ic">${vi(k.ic||'task',18)}</span><div class="cf-t"><b>${esc(ttl)}</b><span>${esc(nm||'Review and confirm')}</span></div><span class="cf-pill">${IC.clock} Awaiting your OK</span></div><div class="cf-g">${fields}</div><div class="cf-f"><div class="cf-b"><button type="button" class="btn btn-p h-10 px-4 tx-glow" data-ok>Confirm</button><button type="button" class="btn btn-w h-10 px-4" data-no>Cancel</button></div><span class="tx-exp">${IC.clock} Expires in 23 hours</span></div></div>`}
+function cfLay(c){const g=c.querySelector('.cf-g');if(!g)return;let run=[];const fl=()=>{if(run.length%2)run[run.length-1].classList.remove('h');run=[]};
+  [...g.children].forEach(f=>{const sb=f.querySelector?.('.sel-btn'),half=f.matches('.tx-fld')&&f.querySelector('.sel-btn,input[type=date],input[type=time],input[type=number]')&&!(sb&&(sb.dataset.v||'').length>16);f.classList.toggle('h',!!half);if(half)run.push(f);else fl()});fl()}
 const CARDS={
  participant:(v,r)=>({name:(v.fn+' '+v.ln).trim(),meta:v.e,chips:[v.prog,'Invitation sent']}),
  appointment:(v,r)=>({name:v.title,meta:`${fmtD(v.date)} · ${v.time} · with ${v.who}`,chips:[v.type,'Pending Schedule']}),
@@ -6761,7 +6804,7 @@ R.flow=function(kind){const d=FL[kind];
     const qs=d.ask?d.ask():null;
     if(qs&&qs.length){setBusy(null);engS('asking');finish(m,null,null);
       askSheet(qs,ans=>respond(['Preparing the form'],m2=>stream(m2,`Got it — here's the form with your answers filled in. Complete the rest.`,()=>go(m2,d.pre(ans))),'asking'),
-        ()=>{respond(['Reading your message'],m2=>stream(m2,`No problem — I stopped. Nothing was changed.`,()=>finish(m2,null,['Summary for today',d.title.replace('New ','Add ').replace(/^Add (\w)/,(a,b)=>'Add '+b.toUpperCase())])),'asking')})}
+        ()=>{respond(['Reading your message'],m2=>stream(m2,`No problem.`,()=>{add(m2,resHTML('cancel',{kind,ttl:'Cancelled',sub:'Nothing was changed.',name:d.title,meta:'No record was created',ic:CK[kind].ic}));finish(m2,null,['Summary for today',d.title.replace('New ','Add ').replace(/^Add (\w)/,(a,b)=>'Add '+b.toUpperCase())])}),'asking')})}
     else go(m,{})}),'asking')};
 R.open=function(route,label){respond(['Opening '+label],m=>{navigate(route);stream(m,`Opened <b>${esc(label)}</b> for you.`,()=>{setTimeout(()=>touch(tableCard()||pageCard()),700);finish(m,null,null)})},'asking')};
 function heyTip(){let seen=false;try{seen=localStorage.getItem('tiaHeyTip2')==='1'}catch(e){}if(seen)return;if(tia.hidden){tipPend=true;return}tipPend=false;pan.querySelector('.tx-heytip')?.remove();pan.querySelector('.tx-hint')?.remove();const t=document.createElement('div');t.className='tx-heytip';t.setAttribute('role','status');t.innerHTML=`<span>I'm listening — just say "Hey Tia"</span><button type="button" aria-label="Dismiss" data-tip="Dismiss">${vi('x',12)}</button>`;pan.appendChild(t);
