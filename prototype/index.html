@@ -6578,11 +6578,11 @@ tr.tia-flash td{animation:tiaFlash 1.8s ease-out}
 #tia .tx-kbrow{padding:7px 10px;min-height:36px;font-size:14px}#tia .tx-kbrow:hover{background:#F6F3FB}
 #tia .tx-kbrow+.tx-kbrow{margin-top:-12px}#tia .tx-kbrow svg{width:18px;height:18px}
 /* v1.10: more states */
-#tia .tx-empty{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:20px 16px;border:1.5px dashed #D3C8E8;border-radius:16px;background:#FBFAFD;animation:tiaUp .3s ease-out}
-#tia .tx-empty-ic{width:38px;height:38px;border-radius:12px;background:#F0ECF8;color:#5B31AA;display:grid;place-items:center;margin-bottom:4px;flex:none}
-#tia .tx-empty b{font:600 14px Poppins;color:#2E1955}#tia .tx-empty>span:last-child{font:400 12.5px/1.45 Poppins;color:#827599}
+#tia .tx-nil{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;padding:20px 16px;border:1.5px dashed #D3C8E8;border-radius:16px;background:#FBFAFD;animation:tiaUp .3s ease-out}
+#tia .tx-nil-ic{width:38px;height:38px;border-radius:12px;background:#F0ECF8;color:#5B31AA;display:grid;place-items:center;margin-bottom:4px;flex:none}
+#tia .tx-nil b{font:600 14px Poppins;color:#2E1955}#tia .tx-nil>span:last-child{font:400 12.5px/1.45 Poppins;color:#827599}
 #tia .tx-unsure{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1px solid #E4E0EC;border-radius:16px;background:linear-gradient(180deg,#F6F5F9,#fff 80%);animation:tiaUp .3s ease-out}
-#tia .tx-unsure .tx-empty-ic{margin:0;background:#EAE8EE;color:#6D5E88}#tia .tx-unsure b{display:block;font:600 14px Poppins;color:#2E1955}#tia .tx-unsure span:not(.tx-empty-ic){display:block;font:400 12.5px/1.45 Poppins;color:#6B5E85}
+#tia .tx-unsure .tx-nil-ic{margin:0;background:#EAE8EE;color:#6D5E88}#tia .tx-unsure b{display:block;font:600 14px Poppins;color:#2E1955}#tia .tx-unsure span:not(.tx-nil-ic){display:block;font:400 12.5px/1.45 Poppins;color:#6B5E85}
 #tia .tx-win.t-lock{border-color:#E4E0EC;background:linear-gradient(180deg,#F6F5F9,#fff 70%)}#tia .tx-win.t-lock .tx-win-ok{background:#EAE8EE;color:#5B4C78}
 #tia .tx-scope{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:500 11px Poppins;color:#827599}
 #tia .lc-r.st{cursor:default;pointer-events:none}
@@ -7233,7 +7233,7 @@ const subRow=()=>{try{if(route!=='profile'||!S.ppId)return null;return findRow(S
 const subCode=r=>{try{return 'APP-'+(2611000+appN(r)%999)}catch(e){return String(r.code||'').replace('#','')}};
 const iniOf=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 /* empty card: the same dashed box everywhere a list or a search has nothing in it */
-const emptyCard=(ttl,txt,ic)=>`<div class="tx-blk tx-empty"><span class="tx-empty-ic">${vi(ic||'user',20)}</span><b>${esc(ttl)}</b><span>${esc(txt)}</span></div>`;
+const emptyCard=(ttl,txt,ic)=>`<div class="tx-blk tx-nil"><span class="tx-nil-ic">${vi(ic||'user',20)}</span><b>${esc(ttl)}</b><span>${esc(txt)}</span></div>`;
 /* list card: same look as the lead list, rows are read-only — the real table lives on the page, so "View all" opens it */
 const lrow=(a,b)=>`<li><div class="lc-r st"><span class="lc-av">${esc(iniOf(a))}</span><span class="lc-m"><b>${esc(a)}</b><span>${esc(b||'')}</span></span></div></li>`;
 const listCard=(L,n)=>`<div class="tx-blk lc"><div class="lc-h"><span class="lc-ic">${vi(L.ic,16)}</span><b>${esc(L.ttl)}</b><span class="lc-n">${L.rows.length<n?`${L.rows.length} of ${n}`:n}</span></div><ul class="lc-l">${L.rows.map(x=>lrow(x[0],x[1])).join('')}</ul><div class="lc-f"><button type="button" class="lc-open" data-tgo="${L.go}"><span>${esc(L.lbl)}</span>${vi('arrow',16)}</button></div></div>`;
@@ -7255,7 +7255,7 @@ Object.assign(R,{
   notes(){const l=ctxLead();respond(['Reading the notes'],m=>{const n=pxNotes(l);
     if(!n.length){stream(m,`<b>${esc(l.name)}</b> has no notes yet.`,()=>{add(m,emptyCard('No notes yet',`Nothing has been written about ${l.name.split(' ')[0]} so far.`,'task'));finish(m,null,['Add a note','Summarize this lead'])});return}
     stream(m,`<b>${esc(l.name)}</b> has <b>${n.length} note${n.length>1?'s':''}</b>.`,()=>{add(m,`<div class="tx-blk lc"><div class="lc-h"><span class="lc-ic">${vi('task',16)}</span><b>Notes</b><span class="lc-n">${n.length}</span></div><ul class="lc-l">${n.slice(0,3).map(x=>lrow(x.t,x.by+' · '+x.at)).join('')}</ul></div>`);finish(m,`${esc(l.name)} · notes`,['Add a note','Summarize this lead'])})})},
-  notSure(){respond(['Reading your message','Checking the answer'],m=>stream(m,`I couldn't confirm that from the data I retrieved — can you rephrase or narrow it?`,()=>{add(m,`<div class="tx-blk tx-unsure"><span class="tx-empty-ic">${vi('help',20)}</span><div><b>Not sure</b><span>I won't guess. Try a name, a status or a date range.</span></div></div>`);finish(m,null,['Summary for today','Show qualified leads','Overdue follow-ups'])}),'asking')},
+  notSure(){respond(['Reading your message','Checking the answer'],m=>stream(m,`I couldn't confirm that from the data I retrieved — can you rephrase or narrow it?`,()=>{add(m,`<div class="tx-blk tx-unsure"><span class="tx-nil-ic">${vi('help',20)}</span><div><b>Not sure</b><span>I won't guess. Try a name, a status or a date range.</span></div></div>`);finish(m,null,['Summary for today','Show qualified leads','Overdue follow-ups'])}),'asking')},
   stepFail(){setBusy('thinking');const m=tiaMsg(),st=m.querySelector('[data-st]'),S3=['Checking your notes','Looking through your leads','Looking through your follow-ups'];let i=0;later(()=>setBusy('searching'),500);
     const nx=()=>{if(i<3){st.textContent=S3[i]+'…';i++;later(nx,i<3?650:1000)}else{setBusy(null);pan.classList.add('err');m.querySelector('.tx-ring').classList.remove('live');m.querySelector('.tx-status').innerHTML='<span style="color:#9B1C1C">Stopped at “Looking through your follow-ups”</span>';add(m,resHTML('err',{kind:'step',ttl:"A step didn't finish",sub:'Nothing was changed.',name:'Looking through your follow-ups',meta:'Step 3 of 3 · the tool did not respond',ic:'clock',retry:'Summary for today'}));later(()=>pan.classList.remove('err'),3000);save()}};nx()},
   offline(t){setBusy('thinking');const m=tiaMsg();later(()=>{setBusy(null);pan.classList.add('err');m.querySelector('.tx-ring').classList.remove('live');m.querySelector('.tx-status').innerHTML='<span style="color:#9B1C1C">You\'re offline</span>';add(m,resHTML('err',{kind:'net',ttl:"Can't reach Tia right now",sub:'Check your connection — nothing was sent or changed.',name:'Connection lost',meta:'Tia needs a connection to read your data.',ic:'warn',retry:t||'Summary for today'}));later(()=>pan.classList.remove('err'),3000);save()},900)},
