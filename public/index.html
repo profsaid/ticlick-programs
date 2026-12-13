@@ -7500,5 +7500,41 @@ window.__TIA={heard:()=>curFull,open:openTia,close:closeTia,run,hear:t=>{fake=tr
 })();
 </script>
 
+<script>
+/* ===== 13 Dec 2026 (Saeed): lead side profile — rename the lead in place. Hover the name → pencil; click → one full-name field; Enter / click outside saves, Esc cancels; toast + Undo. Wrapper outside the frozen Side Profile blocks. ===== */
+(()=>{
+const css=document.createElement('style');css.textContent=`
+.pv-nm{display:inline-flex;align-items:center;gap:4px;min-width:0;border-radius:6px;cursor:text;padding:0 2px;margin:0 -2px;transition:background-color 120ms}
+.pv-nm:hover,.pv-nm:focus-visible{background:#F4F1F9;outline:none}
+.pv-nm-ico{display:inline-flex;color:#968CAA;opacity:0;transition:opacity 120ms;flex-shrink:0}
+.pv-nm:hover .pv-nm-ico,.pv-nm:focus-visible .pv-nm-ico{opacity:1}
+.pv-nm-box{position:relative;flex:1;min-width:0}
+.pv-nm-in{width:100%;height:30px;border:1px solid #5B31AA;box-shadow:0 0 0 2px #E6DEF3;border-radius:8px;padding:0 8px;font-size:16px;font-weight:600;color:#2E1955;background:#fff;outline:none}
+.pv-nm-in.is-err{border-color:#C81E1E;box-shadow:0 0 0 2px #FDE8E8}
+.pv-nm-err{position:absolute;left:0;top:calc(100% + 4px);background:#fff;color:#C81E1E;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid #F8B4B4;white-space:nowrap;z-index:5;box-shadow:0 4px 10px rgba(0,0,0,.06)}
+@media (prefers-reduced-motion:reduce){.pv-nm,.pv-nm-ico{transition:none}}`;document.head.appendChild(css);
+const lead=()=>S.pv?.open&&S.pv.kind==='lead'?pvRec():null;
+const nameEl=()=>document.querySelector('#pv-layer .cp-row span.text-base.font-semibold');
+function deco(){const r=lead(),el=nameEl();if(!r||!el||el.closest('.pv-nm'))return;
+ const w=document.createElement('span');w.className='pv-nm';w.tabIndex=0;w.setAttribute('role','button');w.dataset.tip='Edit name';w.setAttribute('aria-label','Edit name, '+r.name);
+ el.replaceWith(w);w.appendChild(el);w.insertAdjacentHTML('beforeend',`<span class="pv-nm-ico" aria-hidden="true">${ic('edit',16,'currentColor')}</span>`);
+ w.addEventListener('click',e=>{e.stopPropagation();edit(w,r)});
+ w.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();edit(w,r)}})}
+function edit(w,r){const box=document.createElement('span');box.className='pv-nm-box';box.innerHTML=`<input class="pv-nm-in" type="text" maxlength="80" aria-label="Lead name" value="${esc(r.name)}">`;
+ w.replaceWith(box);const i=box.querySelector('input');i.focus();i.select();let done=0;
+ const err=m=>{i.classList.add('is-err');i.setAttribute('aria-invalid','true');let e=box.querySelector('.pv-nm-err');if(!e){e=document.createElement('span');e.className='pv-nm-err';e.setAttribute('role','alert');box.appendChild(e)}e.textContent=m};
+ const close=()=>{done=1;pvRender()};
+ const save=()=>{if(done)return;const v=i.value.replace(/\s+/g,' ').trim();if(!v){err('Enter a name.');i.focus();return}if(v===r.name)return close();setName(r,v);done=1};
+ i.addEventListener('input',()=>{i.classList.remove('is-err');i.removeAttribute('aria-invalid');box.querySelector('.pv-nm-err')?.remove()});
+ i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();save()}else if(e.key==='Escape'){e.preventDefault();close()}});
+ i.addEventListener('blur',()=>setTimeout(()=>{if(!done&&document.activeElement!==i)i.value.trim()?save():close()},0))}
+function linked(l){leadPaxEnsure(l);return Object.values(l.pax||{}).map(id=>findRow(id).row).filter(Boolean)}
+function setName(r,v){const recs=[r,...linked(r)],prev=recs.map(x=>[x,x.name,x.upd,x.updWhat]),old=r.name;
+ recs.forEach(x=>{x.name=v});r.upd=0;r.updWhat='Name changed';render();pvRender();
+ undoToast(`Name changed to ${v}`,()=>{prev.forEach(([x,n,u,w])=>{x.name=n;x.upd=u;x.updWhat=w});render();if(S.pv?.open)pvRender()})}
+{const _r=pvRender;pvRender=function(){const x=_r.apply(this,arguments);try{deco()}catch(e){}return x}}
+})();
+</script>
+
 </body>
 </html>
