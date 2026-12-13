@@ -7556,5 +7556,28 @@ function setName(r,v){const recs=[r,...linked(r)],prev=recs.map(x=>[x,x.name,x.u
 })();
 </script>
 
+<script>
+/* ===== 13 Dec 2026 19:44 (Saeed): "Lead" tag on every lead and on every participant / application that has a lead.
+   Leads table: every lead shows the Lead tag (also with no programs) and opens on it.
+   CE / SA tables: Lead tag + program tags; opens on the program of the table you came from. No lead record = no Lead tag.
+   Wrappers outside the frozen Side Profile blocks. ===== */
+(()=>{
+const enrolled=()=>S.leads.filter(l=>l.progs?.length);
+/* rows of other tables (CE Applications, SA Applications, SA Documents, School applications) carry no leadId: find the lead by email (or name) + program */
+function linkLead(r){if(!r||r.pax||r.leadId||!r.program)return;
+ const l=enrolled().find(x=>x.progs.includes(r.program)&&(r.email?x.email===r.email:x.name===r.name));if(l)r.leadId=l.id}
+{const _o=H.pvOpen;H.pvOpen=function(t){try{linkLead(findRow(t.dataset.id).row)}catch(e){}return _o.apply(this,arguments)}}
+const leadTag=on=>`<button type="button" role="tab" aria-selected="${on}" class="pv-ptag ${on?'on':''}" data-act="pvLead" data-tico="1">${vx('profile-2user',16,'currentColor')}<span class="truncate">Lead</span></button>`;
+{const _t=pvTabs;pvTabs=function(){let h=_t.apply(this,arguments);const P=S.pv,o=findRow(P.open).row,l=pvLeadOf(o);
+ /* a lead with no programs: the Lead tag alone */
+ if(!h)return o&&S.leads.includes(o)?`<div class="pv-ptags" role="tablist" aria-label="Lead and enrolled programs">${leadTag(P.kind==='lead')}</div>`:h;
+ /* opened from a table whose record is not the program record of the tags (e.g. CE Applications): its program tag points to the opened record */
+ if(l&&o!==l&&!pvGroup().some(x=>x.id===o.id)){const g=pvGroup().find(x=>x.program===o.program);
+  if(g){const on=P.kind!=='lead'&&(P.alt||P.open)===o.id;
+   h=h.replace(new RegExp(`aria-selected="(true|false)" class="pv-ptag (on)?" data-act="pvProg" data-tico="1" data-id="${g.id.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}"`),`aria-selected="${on}" class="pv-ptag ${on?'on':''}" data-act="pvProg" data-tico="1" data-id="${esc(o.id)}"`)}}
+ return h}}
+})();
+</script>
+
 </body>
 </html>
