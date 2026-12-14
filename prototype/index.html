@@ -3113,7 +3113,7 @@ function exProfBody(p){const st=S.pp;
  return ''}
 function saProfBody(p){const st=S.pp;
  if(p.tab==='Application'){const r=S.ppId&&saStuOf(S.ppId);if(r)return saAppTab(r)}
- if(p.tab==='Universities Applications'){const rows=S.T.saSch.slice(0,3);return `<div class="card !rounded-xl overflow-hidden"><div class="p-4 flex items-center justify-between"><h2 class="text-xl font-medium text-grey-1000">Universities Applications (${rows.length})</h2><button class="btn btn-p h-10 px-4" data-act="toast" data-msg="Apply to a school — use Program Finder">${ic('plus',18)}Add</button></div>${npTbl(['School','Major','Intake','Status','Submitted'],rows.map(r=>[schC(r),`<span class="cell">${esc(r.major)}</span>`,r.intake,stC(r.status),r.submitted]),{bare:1,key:'profUni'})}</div>`}
+ if(p.tab==='Universities Applications'&&window.saUniTab){const h=window.saUniTab();if(h)return h}if(p.tab==='Universities Applications'){const rows=S.T.saSch.slice(0,3);return `<div class="card !rounded-xl overflow-hidden"><div class="p-4 flex items-center justify-between"><h2 class="text-xl font-medium text-grey-1000">Universities Applications (${rows.length})</h2><button class="btn btn-p h-10 px-4" data-act="toast" data-msg="Apply to a school — use Program Finder">${ic('plus',18)}Add</button></div>${npTbl(['School','Major','Intake','Status','Submitted'],rows.map(r=>[schC(r),`<span class="cell">${esc(r.major)}</span>`,r.intake,stC(r.status),r.submitted]),{bare:1,key:'profUni'})}</div>`}
  if(p.tab==='Appointments')return apptTab(st,p.appts,'Appointments');
  if(p.tab==='Documents')return docsBlock(st);
  if(p.tab==='Tasks')return notesTasks(st);
@@ -3796,7 +3796,7 @@ function saSubRows(r,span){const tab=S.ua?.tab||'All';if(!S.saOpen.has(r.id)&&ta
  /* sub-table = the same table behaviour as the main rows: fills the visible width, scrolls sideways, School program pinned left, Next action pinned right */
  const C=[['School program',300,u=>`<div class="sa-pn min-w-0" data-act="saSubOpen" data-id="${u.id}" data-stu="${r.id}" role="button" tabindex="0" aria-label="Open ${esc(u.major)} at ${esc(u.school)}">${uaPrg(u)}</div>`],['Intake',120,u=>txtC(u.intake)],['School status',230,u=>u._await?`<div class="leading-tight"><span class="pill !h-6 !text-[12px] bg-grey-100 text-grey-700">Awaiting review</span><span class="sub2 mt-0.5">Sent to the school after you approve</span></div>`:uaStC(u)],
   ['Next deadline',190,u=>u._await?dashC:uaDl(u)],['Offer',170,u=>u._await?dashC:UA_C.offer.r(u)],['Deposit',130,u=>u._await?dashC:uaDep(u)],['Application fee',150,u=>UA_C.fee.r(u)],['Documents',150,u=>saDocC(r)],['Visa status',150,u=>uaVisaC(u)],['Counsellor',190,u=>saCnsC(r)],['Channel',130,u=>txtC(u.ch)],['Submitted',140,u=>txtC(uaDate(u.sub))],['Last activity',130,u=>txtC(u.upd)],
-  ['Next action',230,u=>u._await?`<button class="btn btn-sor h-9 px-3 text-sm whitespace-nowrap" data-act="saReview" data-id="${r.id}" data-u="${u.id}">Review application</button>`:uaNx(u)]];
+  ['Next action',230,u=>u._await?`<button class="btn btn-sor h-9 px-3 text-sm whitespace-nowrap" data-act="saReview" data-id="${r.id}" data-u="${u.id}">Review lead</button>`:uaNx(u)]];
  const w=C.reduce((a,c)=>a+c[1],0);
  return `<tr data-for="${r.id}" class="sa-sub ${S.pv.open===r.id||L.some(u=>u.id===S.pv.open||u.id===S.saSel)?'sa-on':''}"><td colspan="${span}"><div class="sa-sub-in"><div class="sa-sub-card"><div class="sa-sub-scroll"><table class="sa-st" style="min-width:${w}px"><colgroup>${C.map(c=>`<col style="width:${c[1]}px">`).join('')}</colgroup><thead><tr>${C.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${L.map(u=>`<tr data-ua="${u.id}" data-act="saSubOpen" data-id="${u.id}" data-stu="${r.id}" class="${S.pv.open===u.id||S.saSel===u.id?'on':''}" aria-selected="${S.pv.open===u.id}">${C.map(c=>`<td>${c[2](u)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div></td></tr>`}
 
@@ -7616,7 +7616,7 @@ function step(r){
  if(r.pst==='Exited')return {l:'Rejoin',f:()=>rejoin(r),w:1};
  if(r.pst==='Completed')return null;
  const s=r.stg,st=r.status;
- if(s==='Apply'&&r._await)return {l:'Review application',f:()=>{const a=S.T.saApps.find(x=>x.name===r.name&&x.program===r.program);if(a)saPeek(a.id)},o:1};
+ if(s==='Apply'&&r._await)return {l:'Review lead',f:()=>{const a=S.T.saApps.find(x=>x.name===r.name&&x.program===r.program);if(a){S.peekU=r.id;S.peekKeep=1;saPeek(a.id)}},o:1};
  if(s==='Apply')return {l:'Accept for Application',f:()=>move(r,'Application',st==='Shortlisted'?{status:'Preparing',detail:'Collecting documents'}:{})};
  if(s==='Application'){if(st==='Shortlisted'||st==='Preparing')return {l:'Mark as submitted',f:()=>uaNext(r),d:1};}
  if(s==='Offer'){if(st==='Submitted')return {l:'Record school decision',f:()=>uaNext(r),d:1};if(st==='Offer received')return {l:'Student decision',f:()=>uaNext(r),d:1};if(st==='Offer accepted')return {l:'Record deposit',f:()=>uaNext(r),d:1}}
@@ -7652,16 +7652,18 @@ const EXTRA={Apply:['adl','tuit','fee','ch'],Application:['ans','sub','ref','fee
 const prioC={k:'prio',label:'Priority',sort:1,w:110,r:r=>r.of>1?`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${r.prio} of ${r.of}</span>`:'<span class="text-grey-500">Only one</span>'};
 const stgC={k:'stg',label:'Stage',w:150,r:r=>`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${esc(r.stg)}</span>`};
 const xsC={k:'xs',label:'Left at stage',w:150,r:r=>txtC(r.xs)},xdC={k:'closedOn',label:'Exited on',sort:1,w:140,r:r=>txtC(uaDate(r.closedOn))};
-pgSaTrack=function(){seed();const T=S.saT;if(!TABS().includes(T.tab))T.tab='Apply';const tab=T.tab,base=S.T.saSch.filter(saProg);
+/* 14 Dec (Saeed): a student's applications sit together, in priority order, unless the admin sorts a column */
+const byStu=rows=>{if(S.sort.saSch?.k)return rows;const o={};rows.forEach((r,i)=>{const k=r.name+'|'+r.program;if(!(k in o))o[k]=i});return rows.slice().sort((a,b)=>o[a.name+'|'+a.program]-o[b.name+'|'+b.program]||(a.prio||0)-(b.prio||0))};
+pgSaTrack=function(){seed();if(S.sa.prog==='All programs'||!SA_PROGS.includes(S.sa.prog))S.sa.prog=DEFP.sa&&DEFP.sa!=='All programs'&&SA_PROGS.includes(DEFP.sa)?DEFP.sa:SA_PROGS.find(p=>p!=='All programs');const T=S.saT;if(!TABS().includes(T.tab))T.tab='Apply';const tab=T.tab,base=S.T.saSch.filter(saProg);
  const prog=S.sa.prog!=='All programs',L=prog?STG.filter(s=>!(S.saHide[S.sa.prog]||[]).includes(s)):STG;
  if(tab!=='Completed'&&tab!=='Exited'&&!L.includes(tab)){T.tab=L[0];return pgSaTrack()}
  const pre=r=>saProg(r)&&inTab(r,tab)&&(tab!=='Completed'||T.cf==='All'||(T.cf==='Paid'?comLbl(r)==='Paid':comLbl(r)!=='Paid'&&comLbl(r)!=='Without commission'));
- let rows=tRows('saSch',pre,['name','school','major','intake','status']);LIST.saSch=()=>tRows('saSch',pre,['name','school','major','intake','status']);
- const cols=[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[]),...(tab==='Apply'||tab==='Application'?[prioC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Flight'?[...flCols(),UA_C.upd]:[]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:240,r:nx}].filter(Boolean);
+ let rows=byStu(tRows('saSch',pre,['name','school','major','intake','status']));LIST.saSch=()=>byStu(tRows('saSch',pre,['name','school','major','intake','status']));
+ const cols=[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Flight'?[...flCols(),UA_C.upd]:[]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:240,r:nx}].filter(Boolean);
  const tabs=[...L,'Completed','Exited'].map(t=>[t,base.filter(r=>inTab(r,t)).length]);
  const empty=!rows.length&&!S.q.saSch;
  const chip=l=>`<button class="h-8 px-3 rounded-full border text-sm ${T.cf===l?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-700 hover:bg-primary-50'}" data-act="saCf" data-v="${l}" aria-pressed="${T.cf===l}">${l}</button>`;
- return `<div class="p-6 pb-8 tbl-page">${crumbHead('Study Abroad','Tracker',SA_PROGS,S.sa.prog,'saProg','saSch')}
+ return `<div class="p-6 pb-8 tbl-page">${crumbHead('Study Abroad','Tracker',SA_PROGS.filter(p=>p!=='All programs'),S.sa.prog,'saProg','saSch')}
   <div class="card mt-6 overflow-hidden">${tabsRow(tabs,tab,'saTab')}
    ${tab==='Completed'?`<div class="px-4 pt-3 flex items-center gap-2 text-sm text-grey-600">Commission ${['All','Paid','Not paid'].map(chip).join('')}</div>`:''}
    <div class="px-6 pt-3 text-sm text-grey-600">One row per university application · tab counts are applications</div>
@@ -7713,7 +7715,7 @@ function subRows(r,span){const tab=S.saA?.tab||'All';if(!S.saOpen.has(r.id)&&tab
   ['Stage',210,u=>u._await?`<div class="leading-tight"><span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">Apply</span><span class="sub2 mt-0.5">Awaiting agency review</span></div>`:stgCell(u)],
   ['School status',230,u=>u._await?dashC:uaStC(u)],['Next deadline',190,u=>u._await||u.pst!=='Active'?dashC:uaDl(u)],['Offer',170,u=>u._await?dashC:UA_C.offer.r(u)],['Deposit',130,u=>u._await?dashC:uaDep(u)],
   ['Priority',110,u=>u.of>1?`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${u.prio} of ${u.of}</span>`:'<span class="text-grey-500">Only one</span>'],['Commission',230,u=>u._await||!u.com?'<span class="text-grey-500">—</span>':window.saComCell(u)],['Documents',150,u=>saDocC(r)],['Counsellor',190,u=>saCnsC(r)],['Submitted',140,u=>txtC(uaDate(u.sub))],['Last activity',130,u=>txtC(u.upd)],
-  ['Next action',230,u=>u._await?`<button class="btn btn-sor h-9 px-3 text-sm whitespace-nowrap" data-act="saReview" data-id="${r.id}" data-u="${u.id}">Review application</button>`:nx(u)]];
+  ['Next action',230,u=>u._await?`<button class="btn btn-sor h-9 px-3 text-sm whitespace-nowrap" data-act="saReview" data-id="${r.id}" data-u="${u.id}">Review lead</button>`:nx(u)]];
  const w=C.reduce((a,c)=>a+c[1],0);
  return `<tr data-for="${r.id}" class="sa-sub ${S.pv.open===r.id||L.some(u=>u.id===S.pv.open||u.id===S.saSel)?'sa-on':''}"><td colspan="${span}"><div class="sa-sub-in"><div class="sa-sub-card"><div class="sa-sub-scroll"><table class="sa-st" style="min-width:${w}px"><colgroup>${C.map(c=>`<col style="width:${c[1]}px">`).join('')}</colgroup><thead><tr>${C.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${L.map(u=>`<tr data-ua="${u.id}" data-act="saSubOpen" data-id="${u.id}" data-stu="${r.id}" class="${S.pv.open===u.id||S.saSel===u.id?'on':''}" aria-selected="${S.pv.open===u.id}">${C.map(c=>`<td>${c[2](u)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div></td></tr>`}
 /* student summary line, on the 7-stage model */
@@ -7759,7 +7761,7 @@ function panelBody(r){A.seed();
  const fl=past(5)&&!hid(r).includes('Flight')?sec('Flight',['arr','ret'].map(w=>{const f=flOf(r)[w];return row(FL_DEF[w].label,f?.date?`<button type="button" class="text-primary-1000 hover:underline" data-act="flEdit" data-id="${r.id}" data-w="${w}">${esc(fcFmtDate(f.date))}${f.time?' · '+esc(t12(f.time)):''}${f.no?' · '+esc(f.no):''}</button>`:`<button type="button" class="text-primary-1000 hover:underline" data-act="flEdit" data-id="${r.id}" data-w="${w}">+ Add</button>`)}).join('')):'';
  const com=r.com&&(r.stg==='Join'||r.pst==='Completed')?sec('Commission',`<div class="py-1">${window.saComCell(r)}</div>`):'';
  const ex=r.pst==='Exited'?sec('Exit',row('Reason',esc(r.xr||'Other'))+row('Left at stage',esc(r.xs||r.stg))+row('Exited on',esc(uaDate(r.closedOn)))+(r.xn?row('Note',esc(r.xn)):'')):'';
- return head+base+dl+sec('Stages',stepper(r))+offer+dep+visa+fl+com+ex+`<div class="mt-3">${nx(r)}</div>`}
+ return window.saUniTags(r)+head+base+dl+sec('Stages',stepper(r))+offer+dep+visa+fl+com+ex+`<div class="mt-3">${r._await&&r.pst==='Active'?window.saRevBtns(r):nx(r)}</div>`}
 {const _pc=pvCard;pvCard=function(name,r){const out=_pc.apply(this,arguments);
  if(S.pv.kind==='sch'&&name==='Application'&&!S.pv.setup){try{const old=pvSec(name,r,'sch');if(old&&out.includes(old))return out.replace(old,()=>panelBody(r))}catch(e){console.warn('sa panel',e)}}
  return out}}
@@ -7802,6 +7804,55 @@ Object.assign(H,{saInv:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);
 S.saErr=/state=error/.test(location.search)?1:0;
 const errPage=t=>`<div class="p-6 pb-8 tbl-page">${crumbHead('Study Abroad',t,SA_PROGS,S.sa.prog,'saProg',t==='Tracker'?'saSch':'saApps')}<div class="card mt-6 py-16 flex flex-col items-center gap-2 text-center" role="alert"><div class="w-14 h-14 rounded-full bg-red-100 flex items-center justify-center">${ic('info',24,'#E02424')}</div><div class="text-base font-semibold text-grey-1000">Couldn't load ${t.toLowerCase()}</div><div class="text-sm text-grey-600">Check your connection and try again.</div><button class="btn btn-p h-10 px-4 mt-2" data-act="saRetry">Try again</button></div></div>`;
 {const _t=pgSaTrack,_s=pgSaApps;pgSaTrack=function(){return S.saErr?errPage('Tracker'):_t.apply(this,arguments)};pgSaApps=function(){return S.saErr?errPage('Applications'):_s.apply(this,arguments)};ROUTES['sa/tracker']=pgSaTrack;ROUTES['sa/applications']=pgSaApps}
+})();
+</script>
+<script>
+/* ===== 14 Dec 2026 (Saeed, 18:46–19:01): Study Abroad — module 4.
+   Apply = a lead from an outside survey who pressed Apply; the agency reviews each university application on its own
+   ("Approve & start application" / "Reject"), or all of the student's waiting ones at once. Switch between a student's
+   universities from the side profile and the full profile (tags, priority order). ===== */
+(()=>{
+const A=__sa,STU=r=>S.T.saApps.find(a=>a.name===r.name&&a.program===r.program);
+const mine=r=>S.T.saSch.filter(x=>x.name===r.name&&x.program===r.program).sort((a,b)=>(a.prio||0)-(b.prio||0));
+const waiting=r=>mine(r).filter(x=>x._await&&x.pst==='Active');
+const lbl=u=>`${u.major} · ${u.school.replace(/^(The )?University of /,'').replace(/ University$/,'')}`;
+const onProfile=()=>/profile/.test(location.hash);
+/* tags: one per university, priority order; dot = waiting for review, red = exited, green = completed */
+window.saUniTags=r=>{const L=mine(r);if(L.length<2)return '';
+ return `<div class="flex flex-wrap gap-2 mb-3" role="tablist" aria-label="${esc(r.name)}'s university applications">${L.map(u=>{const on=u.id===r.id,dot=u._await?'bg-secondary-1000':u.pst==='Exited'?'bg-red-600':u.pst==='Completed'?'bg-green-500':'bg-primary-1000';
+  return `<button type="button" role="tab" aria-selected="${on}" class="h-8 max-w-full px-3 rounded-full border text-sm inline-flex items-center gap-1.5 ${on?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-700 hover:bg-primary-50'}" data-act="saUniSw" data-id="${u.id}" data-tip="${esc('Priority '+u.prio+' · '+u.major+' · '+u.school)}"><span class="text-xs tabular-nums ${on?'':'text-grey-500'}">${u.prio}</span><span class="truncate max-w-[180px]">${esc(lbl(u))}</span><span class="w-1.5 h-1.5 rounded-full ${dot} shrink-0" aria-hidden="true"></span></button>`}).join('')}</div>`};
+window.saRevBtns=r=>`<div class="flex gap-2"><button class="btn btn-w h-10 px-4 !text-red-600" data-act="saRejU" data-id="${r.id}">Reject</button><button class="btn btn-gr h-10 px-4 flex-1 whitespace-nowrap" data-act="saApU" data-id="${r.id}">${ic('tickCircle',18,'#00B637')}Approve &amp; start application</button></div>`;
+/* student's own review status follows its applications */
+function stuSync(r,why){const a=STU(r);if(!a)return;if(waiting(r).length)return;const any=mine(r).some(u=>u.pst!=='Exited');
+ Object.assign(a,{status:any?'Approved':'Rejected',reviewBy:'Saeed Gamal',reviewAt:daysAgo(0)});if(!any)a.rejWhy=why||a.rejWhy}
+function after(r){render();if(S.pv?.open)pvRender();if(S.peek){const w=waiting(r);S.peekU=(w[0]||r).id;S.peekKeep=1;saPeek(S.peek)}}
+function snap(r){const L=mine(r),a=STU(r);return {L:L.map(u=>[u,{...u}]),a:a&&[a,{...a}]}}
+function back(s,r){s.L.forEach(([u,c])=>{for(const k in u)delete u[k];Object.assign(u,c)});if(s.a){const[a,c]=s.a;for(const k in a)delete a[k];Object.assign(a,c)}after(r)}
+const scopeF=(r,W,verb)=>W.length>1?uaF(`${verb} *`,uaOpts('sc',[`Only ${lbl(r)}`,`All ${W.length} waiting applications`],'')):'';
+const needPick=(g,msg)=>{if(uaV(g))return;const el=$(`#layer [data-ug="${g}"]`);if(el&&!el.parentElement.querySelector('.ua-err')){const m=document.createElement('span');m.className='ua-err text-xs text-red-600';m.setAttribute('role','alert');m.textContent=msg;el.after(m)}throw 'keep'};
+function doApprove(r,L){const s=snap(r);L.forEach(u=>{delete u._await;Object.assign(u,{stg:'Application',status:'Preparing',detail:'Collecting documents'})});stuSync(r);after(r);
+ undoToast(L.length>1?`${r.name}: ${L.length} applications can start`:`${r.name}: ${lbl(L[0])} can start`,()=>back(s,r))}
+function apU(r){const W=waiting(r);if(W.length<2)return doApprove(r,[r]);
+ modal({wide:1,title:'Approve & start application',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} has ${W.length} applications waiting for review.`)}${scopeF(r,W,'Approve')}</div>`,
+  actions:[{label:'Cancel'},{label:'Approve & start',cls:'btn-p',fn:()=>{needPick('sc','Choose which applications');doApprove(r,uaV('sc').startsWith('All')?W:[r])}}]})}
+function rejU(r){const W=waiting(r);
+ modal({wide:1,title:'Reject application',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.major)} · ${esc(r.school)}. Rejected applications move to <b>Exited</b>.`)}${scopeF(r,W,'Reject')}${uaF('Reason *',uaOpts('rx',A.EXR8,''))}${uaF('Note (optional)','<textarea class="w-full rounded-xl border border-primary-200 px-3 py-2 text-sm" rows="2" data-uf="rn"></textarea>')}</div>`,
+  actions:[{label:'Cancel'},{label:'Reject',cls:'btn-p !bg-red-600 hover:!bg-red-800',fn:()=>{if(W.length>1)needPick('sc','Choose which applications');needPick('rx','Pick a reason');
+   const L=W.length>1&&uaV('sc').startsWith('All')?W:[r],why=uaV('rx'),s=snap(r);
+   L.forEach(u=>{delete u._await;Object.assign(u,{was:u.status,status:'Closed',detail:why,pst:'Exited',xr:why,xs:'Apply',xn:uaVal('rn'),closedOn:uaAdd(0),closedBy:'Saeed Gamal'})});stuSync(r,why);after(r);
+   undoToast(L.length>1?`${r.name}: ${L.length} applications rejected`:`${r.name}: ${lbl(r)} rejected`,()=>back(s,r))}}]})}
+const rec=id=>S.T.saSch.find(x=>x.id===id);
+Object.assign(H,{saApU:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)apU(r)},saRejU:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)rejU(r)},
+ saUniSw:(t,e)=>{e?.stopPropagation?.();const u=rec(t.dataset.id);if(!u)return;if(onProfile()){S.profUni=u.id;render();return}const a=STU(u);H.saSubOpen({dataset:{id:u.id,stu:a?.id||''}})}});
+/* review drawer ("Review lead"): its footer acts on the university that is open, the chips switch between them */
+{const _p=saPeek;saPeek=function(id){_p.apply(this,arguments);const l=$('#peek-layer'),a=S.T.saApps.find(x=>x.id===id);if(!l||!a)return;
+ const L=saAppsOf(a),U=L.find(u=>u.id===S.peekU)||L[0],f=l.querySelector('[data-pk="approve"]')?.parentElement;
+ if(f&&U){f.innerHTML=U._await&&U.pst==='Active'?window.saRevBtns(U):`<div class="text-sm text-grey-600 py-2">This application is reviewed · ${esc(U.pst==='Exited'?'Rejected':'Approved')}. Switch to a waiting one above.</div>`}
+ if(!l._apU){l._apU=1;l.addEventListener('click',e=>{const b=e.target.closest('[data-act="saApU"],[data-act="saRejU"]');if(!b)return;e.stopPropagation();H[b.dataset.act](b,e)},true)}}}
+/* full profile → Universities Applications: the student's applications, switchable, same card as the side profile */
+window.saUniTab=()=>{const a=S.ppId&&saStuOf(S.ppId);if(!a)return '';A.seed();const L=saAppsOf(a).slice().sort((x,y)=>(x.prio||0)-(y.prio||0));if(!L.length)return '';
+ const u=L.find(x=>x.id===S.profUni)||L[0];
+ return `<div class="card !rounded-xl p-4"><div class="flex items-center justify-between mb-3"><h2 class="text-xl font-medium text-grey-1000">Universities Applications (${L.length})</h2></div>${L.length<2?'':''}<div class="max-w-[560px]">${__sa2.panelBody(u)}</div></div>`};
 })();
 </script>
 </body>
