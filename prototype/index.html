@@ -7821,7 +7821,9 @@ const onProfile=()=>/profile/.test(location.hash);
 window.saUniTags=r=>{const L=mine(r);if(L.length<2)return '';
  return `<div class="flex flex-wrap gap-2 mb-3" role="tablist" aria-label="${esc(r.name)}'s university applications">${L.map(u=>{const on=u.id===r.id,dot=u._await?'bg-secondary-1000':u.pst==='Exited'?'bg-red-600':u.pst==='Completed'?'bg-green-500':'bg-primary-1000';
   return `<button type="button" role="tab" aria-selected="${on}" class="h-8 max-w-full px-3 rounded-full border text-sm inline-flex items-center gap-1.5 ${on?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-700 hover:bg-primary-50'}" data-act="saUniSw" data-id="${u.id}" data-tip="${esc('Priority '+u.prio+' · '+u.major+' · '+u.school)}"><span class="text-xs tabular-nums ${on?'':'text-grey-500'}">${u.prio}</span><span class="truncate max-w-[180px]">${esc(lbl(u))}</span><span class="w-1.5 h-1.5 rounded-full ${dot} shrink-0" aria-hidden="true"></span></button>`}).join('')}</div>`};
-window.saRevBtns=r=>`<div class="flex gap-2"><button class="btn btn-w h-10 px-4 !text-red-600" data-act="saRejU" data-id="${r.id}">Reject</button><button class="btn btn-gr h-10 px-4 flex-1 whitespace-nowrap" data-act="saApU" data-id="${r.id}">${ic('tickCircle',18,'#00B637')}Approve &amp; start application</button></div>`;
+/* 14 Dec 19:11: one row, same 40 px box for both buttons, approve fills the rest (no nested wrapper) */
+const revInner=r=>`<button class="btn btn-w !h-10 px-4 shrink-0 !text-red-600" data-act="saRejU" data-id="${r.id}">Reject</button><button class="btn btn-gr !h-10 px-4 flex-1 min-w-0 whitespace-nowrap" data-act="saApU" data-id="${r.id}">${ic('tickCircle',18,'#00B637')}Approve &amp; start application</button>`;
+window.saRevBtns=r=>`<div class="flex items-center gap-2 w-full">${revInner(r)}</div>`;
 /* student's own review status follows its applications */
 function stuSync(r,why){const a=STU(r);if(!a)return;if(waiting(r).length)return;const any=mine(r).some(u=>u.pst!=='Exited');
  Object.assign(a,{status:any?'Approved':'Rejected',reviewBy:'Saeed Gamal',reviewAt:daysAgo(0)});if(!any)a.rejWhy=why||a.rejWhy}
@@ -7847,7 +7849,7 @@ Object.assign(H,{saApU:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);
 /* review drawer ("Review lead"): its footer acts on the university that is open, the chips switch between them */
 {const _p=saPeek;saPeek=function(id){_p.apply(this,arguments);const l=$('#peek-layer'),a=S.T.saApps.find(x=>x.id===id);if(!l||!a)return;
  const L=saAppsOf(a),U=L.find(u=>u.id===S.peekU)||L[0],f=l.querySelector('[data-pk="approve"]')?.parentElement;
- if(f&&U){f.innerHTML=U._await&&U.pst==='Active'?window.saRevBtns(U):`<div class="text-sm text-grey-600 py-2">This application is reviewed · ${esc(U.pst==='Exited'?'Rejected':'Approved')}. Switch to a waiting one above.</div>`}
+ if(f&&U){f.className='flex items-center gap-2 w-full';f.innerHTML=U._await&&U.pst==='Active'?revInner(U):`<div class="text-sm text-grey-600 py-2">This application is reviewed · ${esc(U.pst==='Exited'?'Rejected':'Approved')}. Switch to a waiting one above.</div>`}
  if(!l._apU){l._apU=1;l.addEventListener('click',e=>{const b=e.target.closest('[data-act="saApU"],[data-act="saRejU"]');if(!b)return;e.stopPropagation();H[b.dataset.act](b,e)},true)}}}
 /* full profile → Universities Applications: the student's applications, switchable, same card as the side profile */
 window.saUniTab=()=>{const a=S.ppId&&saStuOf(S.ppId);if(!a)return '';A.seed();const L=saAppsOf(a).slice().sort((x,y)=>(x.prio||0)-(y.prio||0));if(!L.length)return '';
