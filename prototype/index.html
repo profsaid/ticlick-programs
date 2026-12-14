@@ -7684,5 +7684,82 @@ window.__sa={STG,EXR8,seed,step,exitDlg,rejoin,move,comLbl};
 })();
 </script>
 
+<script>
+/* ===== 14 Dec 2026 (Saeed): Study Abroad — Applications page + application side panel on the fixed 7 stages.
+   Module 2 (after the Tracker module). Student row → one sub-row per university application; tabs = the 7 stages + Completed + Exited.
+   The Side Profile card is extended by a wrapper around pvCard (the frozen declaration is not edited). ===== */
+(()=>{
+const A=window.__sa,STG=A.STG,step=A.step,comLbl=A.comLbl;
+const hid=r=>S.saHide[r.program]||[];
+const stgsOf=r=>STG.filter(s=>!hid(r).includes(s));
+const inTab=(u,t)=>t==='Completed'?u.pst==='Completed':t==='Exited'?u.pst==='Exited':u.pst==='Active'&&u.stg===t;
+const aTabs=()=>{const L=S.sa.prog!=='All programs'?STG.filter(s=>!(S.saHide[S.sa.prog]||[]).includes(s)):STG;return ['All','Pending review',...L,'Completed','Exited']};
+const kb=r=>`<button class="iconbtn !w-9 !h-9 !rounded-lg" data-act="uaMenu" data-id="${r.id}" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${ic('kebab',18)}</button>`;
+const nx=r=>{const s=step(r);return `<span class="inline-flex items-center gap-1">${s?`<button class="btn ${s.d||s.w?'btn-w':'btn-p'} h-9 px-3 text-sm whitespace-nowrap" data-act="saStep" data-id="${r.id}">${s.l}</button>`:'<span class="text-sm text-grey-600">Completed</span>'}${kb(r)}</span>`};
+const PST={Active:'bg-primary-100 text-primary-1000',Completed:'bg-green-100 text-green-700',Exited:'bg-red-100 text-red-600'};
+const stgCell=u=>`<div class="leading-tight min-w-0"><span class="pill !h-6 !text-[12px] ${PST[u.pst]}">${u.pst==='Exited'?'Exited':u.pst==='Completed'?'Completed':esc(u.stg)}</span><span class="sub2 mt-0.5 truncate ${u.pst==='Exited'?'text-red-600':''}">${u.pst==='Exited'?esc(u.xr||'Other')+' · left at '+esc(u.xs||u.stg):u.pst==='Completed'?'Joined '+esc(uaDate(u.enr)):'Stage '+(stgsOf(u).indexOf(u.stg)+1)+' of '+stgsOf(u).length}</span></div>`;
+const comC=u=>{const l=comLbl(u);return `<span class="pill !h-6 !text-[12px] ${{'Paid':'bg-green-100 text-green-700','Invoice created':'bg-blue-100 text-blue-700','Not invoiced':'bg-secondary-100 text-secondary-1100'}[l]||'bg-grey-100 text-grey-700'}">${l}</span>`};
+function subRows(r,span){const tab=S.saA?.tab||'All';if(!S.saOpen.has(r.id)&&tab==='All')return '';
+ let L=saAppsOf(r);if(tab!=='All'&&tab!=='Pending review')L=L.filter(u=>inTab(u,tab));if(!L.length)return '';
+ const C=[['School program',300,u=>`<div class="sa-pn min-w-0" data-act="saSubOpen" data-id="${u.id}" data-stu="${r.id}" role="button" tabindex="0" aria-label="Open ${esc(u.major)} at ${esc(u.school)}">${uaPrg(u)}</div>`],['Intake',120,u=>txtC(u.intake)],
+  ['Stage',210,u=>u._await?`<div class="leading-tight"><span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">Apply</span><span class="sub2 mt-0.5">Awaiting agency review</span></div>`:stgCell(u)],
+  ['School status',230,u=>u._await?dashC:uaStC(u)],['Next deadline',190,u=>u._await||u.pst!=='Active'?dashC:uaDl(u)],['Offer',170,u=>u._await?dashC:UA_C.offer.r(u)],['Deposit',130,u=>u._await?dashC:uaDep(u)],
+  ['Priority',110,u=>u.of>1?`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${u.prio} of ${u.of}</span>`:'<span class="text-grey-500">Only one</span>'],['Commission',160,u=>u._await||!u.com?'<span class="text-grey-500">—</span>':comC(u)],['Documents',150,u=>saDocC(r)],['Counsellor',190,u=>saCnsC(r)],['Submitted',140,u=>txtC(uaDate(u.sub))],['Last activity',130,u=>txtC(u.upd)],
+  ['Next action',230,u=>u._await?`<button class="btn btn-sor h-9 px-3 text-sm whitespace-nowrap" data-act="saReview" data-id="${r.id}" data-u="${u.id}">Review application</button>`:nx(u)]];
+ const w=C.reduce((a,c)=>a+c[1],0);
+ return `<tr data-for="${r.id}" class="sa-sub ${S.pv.open===r.id||L.some(u=>u.id===S.pv.open||u.id===S.saSel)?'sa-on':''}"><td colspan="${span}"><div class="sa-sub-in"><div class="sa-sub-card"><div class="sa-sub-scroll"><table class="sa-st" style="min-width:${w}px"><colgroup>${C.map(c=>`<col style="width:${c[1]}px">`).join('')}</colgroup><thead><tr>${C.map(c=>`<th>${c[0]}</th>`).join('')}</tr></thead><tbody>${L.map(u=>`<tr data-ua="${u.id}" data-act="saSubOpen" data-id="${u.id}" data-stu="${r.id}" class="${S.pv.open===u.id||S.saSel===u.id?'on':''}" aria-selected="${S.pv.open===u.id}">${C.map(c=>`<td>${c[2](u)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div></div></td></tr>`}
+/* student summary line, on the 7-stage model */
+uaSum=function(r){const L=uaOf(r),n=L.length;A.seed();if(!n)return{t:'No schools yet',c:'text-grey-600'};
+ const won=L.find(u=>u.pst==='Completed');if(won)return{t:'🎓 Joined '+won.school,c:'text-green-700'};
+ const act=L.filter(u=>u.pst==='Active');if(!act.length)return{t:`All ${n} exited`,c:'text-grey-600'};
+ const far=act.slice().sort((a,b)=>STG.indexOf(b.stg)-STG.indexOf(a.stg))[0];
+ return {t:`${n} school${n>1?'s':''} · up to ${far.stg}`,c:far.stg==='Offer'?'text-green-700':'text-grey-700'}};
+pgSaApps=function(){
+ uaSeed();S.saOpen??=new Set();A.seed();S.saA??={tab:'All'};const TL=aTabs();if(!TL.includes(S.saA.tab))S.saA.tab='All';const tab=S.saA.tab;
+ const has=(r,t)=>t==='All'||(t==='Pending review'?r.status==='Pending':uaList(r).some(u=>inTab(u,t)));
+ const pre=r=>saProg(r)&&has(r,tab);
+ let rows=tRows('saApps',pre);if(tab==='Pending review'&&!S.sort.saApps?.k)rows=[...rows].sort((a,b)=>Date.parse(a.enrolled)-Date.parse(b.enrolled));LIST.saApps=()=>tRows('saApps',pre);const all=S.T.saApps.filter(saProg),sch=S.T.saSch.filter(saProg);
+ const APP_ST={Pending:'bg-yellow-100 text-yellow-800',Approved:'bg-green-100 text-green-700',Rejected:'bg-red-100 text-red-600'};
+ const cols=[{k:'name',label:'Student',sort:1,w:200,r:nmC},{k:'status',label:'Application status',sort:1,w:160,r:r=>r.status==='Pending'?`<button type="button" class="pill !h-7 ${APP_ST.Pending} hover:ring-2 hover:ring-yellow-300 gap-1" data-act="saReview" data-id="${r.id}" data-tip="Preview the application to review it">Pending review ${ic('chevR',12)}</button>`:`<span class="pill !h-7 ${APP_ST[r.status]}" data-tip="${r.status==='Approved'?'Approved once for this program — every school application under it is approved too':'Rejected — all school applications are closed'}">${r.status}</span>`},{k:'schools',label:'School applications',sort:1,w:240,r:saSumC,fspec:{get:r=>[...new Set(uaOf(r).map(u=>u.status))],vals:()=>SCH_ST,none:1}},{k:'email',label:'Email',sort:1,w:230,r:r=>fc(r,'email')},{k:'phone',label:'Phone Number',sort:1,w:220,r:r=>fc(r,'phone')},...(S.sa.prog==='All programs'?[{k:'program',label:'Program',sort:1,w:200,r:r=>txtC(r.program)}]:[]),{k:'assigned',label:'Assigned to',sort:1,w:190,r:asgC},{k:'partner',label:'Partner',sort:1,w:190,r:prtC},{k:'n',label:'Notes',w:120,r:noteC},{k:'enrolled',label:'Applied on',sort:1,w:150,r:r=>txtC(r.enrolled)},{k:'l',label:'Labels',w:170,r:lblC},{k:'nat',label:'Nationality',sort:1,w:180,r:r=>fc(r,'nat')},{k:'act',label:'Actions',w:200,r:r=>`<div class="flex items-center gap-2">${r.status==='Pending'?`<button class="btn btn-sor h-8 px-3 !text-sm" data-act="saReview" data-id="${r.id}">Review</button>`:''}${actDV(r.id,'saOpenReview')}</div>`}];
+ ROW_AFTER.saApps=subRows;
+ const TC={};all.forEach(r=>{if(r.status==='Pending')TC['Pending review']=(TC['Pending review']||0)+1;const seen=new Set();uaList(r).forEach(u=>{TL.forEach(t=>{if(t!=='All'&&t!=='Pending review'&&inTab(u,t)&&!seen.has(t)){seen.add(t);TC[t]=(TC[t]||0)+1}})})});
+ const tabs=TL.map(t=>[t,t==='All'?all.length:TC[t]||0]);
+ const allOpen=rows.length&&tab==='All'&&rows.slice(0,PS.saApps||25).every(r=>S.saOpen.has(r.id));
+ return `<div class="p-6 pb-8 tbl-page">${crumbHead('Study Abroad','Applications',SA_PROGS,S.sa.prog,'saProg','saApps')}
+  ${S.collapsed.saApps?'':statCards([['Pending review',all.filter(r=>r.status==='Pending').length,'STUDENTS'],['Active applications',sch.filter(u=>u.pst==='Active').length,'APPLICATIONS'],['In Offer',sch.filter(u=>u.pst==='Active'&&u.stg==='Offer').length,'APPLICATIONS'],['Joined',sch.filter(u=>u.pst==='Completed').length,'STUDENTS']])}
+  <div class="card mt-6 overflow-hidden">${tabsRow(tabs,tab,'saaTab')}
+   ${tbar('saApps',{saved:1,filter:false,reminder:1,export:1,add:'Add',addAct:'addPart'})}
+   ${tab==='All'?'':`<div class="px-6 pb-2 -mt-1 text-sm text-grey-600">${tab==='Pending review'?'Students waiting for the agency to review their application · oldest first':`Showing students with an application in <b class="font-medium text-grey-900">${esc(tab)}</b> · only those applications are listed`}</div>`}
+   ${!rows.length&&!S.q.saApps&&tab!=='All'?emptyT('Nothing in '+tab,tab==='Exited'?'Applications that exit show here with their reason.':tab==='Completed'?'Students who joined show here.':'No application is in this stage right now.'):table('saApps',cols,rows,'clickable')}</div></div>`};
+
+/* ---- side panel: the Application card of a university application (kind 'sch') */
+const row=(l,v)=>`<div class="flex items-center justify-between gap-3 text-sm py-1"><span class="text-grey-600 shrink-0">${l}</span><span class="text-grey-1000 font-medium text-right truncate min-w-0">${v}</span></div>`;
+const sec=(t,b)=>`<div class="mt-3 pt-3 border-t border-primary-100"><div class="text-xs font-semibold text-grey-600 uppercase tracking-wide mb-1">${t}</div>${b}</div>`;
+function stepper(r){const L=stgsOf(r),at=r.pst==='Exited'?(r.xs||r.stg):r.stg,cur=L.indexOf(at);
+ return `<ol class="flex flex-col" aria-label="Stages">${L.map((s,i)=>{const done=r.pst==='Completed'||i<cur,on=i===cur&&r.pst!=='Completed',ex=on&&r.pst==='Exited';
+  const dot=ex?`<span class="w-6 h-6 rounded-full bg-red-100 text-red-600 grid place-items-center shrink-0 text-xs font-semibold">!</span>`:done?`<span class="w-6 h-6 rounded-full bg-primary-1000 grid place-items-center shrink-0">${ic('check',14,'#fff')}</span>`:on?`<span class="w-6 h-6 rounded-full border-2 border-primary-1000 bg-white grid place-items-center shrink-0"><span class="w-2 h-2 rounded-full bg-primary-1000"></span></span>`:`<span class="w-6 h-6 rounded-full border border-primary-200 bg-white text-grey-500 grid place-items-center shrink-0 text-xs">${i+1}</span>`;
+  const sub=ex?`Exited · ${esc(r.xr||'Other')}`:on?esc(r.detail||''):'';
+  return `<li class="flex items-start gap-3 ${i<L.length-1?'pb-2':''} relative" ${on?'aria-current="step"':''}>${i<L.length-1?`<span class="absolute left-3 top-6 bottom-0 w-px ${done?'bg-primary-1000':'bg-primary-200'}" aria-hidden="true"></span>`:''}${dot}<div class="min-w-0 leading-tight pt-0.5"><div class="text-sm ${on?'font-semibold text-grey-1000':done?'text-grey-900':'text-grey-600'}">${s}</div>${sub?`<div class="text-xs ${ex?'text-red-600':'text-grey-600'} truncate">${sub}</div>`:''}</div></li>`}).join('')}</ol>`}
+function panelBody(r){A.seed();
+ const head=`<div class="flex items-center gap-2 flex-wrap mb-3"><span class="pill !h-6 ${PST[r.pst]}">${r.pst}</span>${r.of>1?`<span class="pill !h-6 bg-grey-100 text-grey-700" data-tip="Order the student applied">Priority ${r.prio} of ${r.of}</span>`:''}</div>`;
+ const base=row('Program',esc(r.major))+row('Intake',esc(r.intake));
+ const dl=r.pst==='Active'?`<div class="py-1">${uaDl(r)}</div>`:'';
+ const past=i=>STG.indexOf(r.stg)>=i||r.pst==='Completed'; /* record has reached the stage */
+ const offer=r.offer&&past(2)?sec('School decision',row('Offer',esc(r.offer))+(r.met?row('Conditions',esc(r.met)):'')+(r.acceptBy?row('Student must accept by',esc(uaDate(r.acceptBy))):'')):'';
+ const dep=r.dep&&past(2)?sec('Deposit',row('Amount',uaMoney(r,r.dep))+row('Status',r.depPaid?'Paid':r.depDue&&uaDays(r.depDue)<0?'Overdue':'Due')+(r.depDue&&!r.depPaid?row('Due date',esc(uaDate(r.depDue))):'')):'';
+ const visa=past(3)&&!(hid(r).includes('Visa'))?sec('Visa',row('Confirmation document',r.doc?esc(r.doc):'<span class="text-grey-500">Not added</span>')+(r.docNo?row('Reference',esc(r.docNo)):'')):'';
+ const com=r.com&&(r.stg==='Join'||r.pst==='Completed')?sec('Commission',row('Status',comC(r))):'';
+ const ex=r.pst==='Exited'?sec('Exit',row('Reason',esc(r.xr||'Other'))+row('Left at stage',esc(r.xs||r.stg))+row('Exited on',esc(uaDate(r.closedOn)))+(r.xn?row('Note',esc(r.xn)):'')):'';
+ return head+base+dl+sec('Stages',stepper(r))+offer+dep+visa+com+ex+`<div class="mt-3">${nx(r)}</div>`}
+{const _pc=pvCard;pvCard=function(name,r){const out=_pc.apply(this,arguments);
+ if(S.pv.kind==='sch'&&name==='Application'&&!S.pv.setup){try{const old=pvSec(name,r,'sch');if(old&&out.includes(old))return out.replace(old,()=>panelBody(r))}catch(e){console.warn('sa panel',e)}}
+ return out}}
+/* ---- tabs on the Applications page (the Tracker has its own saTab) */
+Object.assign(H,{saaTab:t=>{S.saA.tab=t.dataset.v;PG.saApps=1;render()}});
+ROUTES['sa/applications']=pgSaApps;
+window.__sa2={aTabs,stgsOf,panelBody};
+})();
+</script>
+
 </body>
 </html>
