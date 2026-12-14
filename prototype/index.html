@@ -7602,7 +7602,7 @@ function seed(){uaSeed();prioOnce();S.T.saSch.forEach((r,i)=>{if(r.stg)return no
   const n=+String(r.id).replace(/\D/g,'')||i;
   if(r.status==='Closed'){const w=STOF[r.was]||'Application';Object.assign(r,{stg:w,pst:'Exited',xr:MAPX[r.detail]||MAPX[r.reason]||'Other',xs:w})}
   else if(r.status==='Enrolled')Object.assign(r,{stg:'Join',pst:'Completed'});
-  else{let s=STOF[r.status];if(r.status==='Preparing'&&r._await)s='Apply';if(r.status==='Confirmed')s=r.doc?['Flight','Join'][n%2]:['Deposit','Accommodation','Visa'][n%3];r.stg=s;r.pst='Active';ssSeed(r,n)}
+  else{let s=STOF[r.status];if(r.status==='Preparing'&&r._await)s='Apply';if(r.status==='Confirmed')s=r.doc?['Flight','Join'][n%2]:['Accommodation','Visa','Visa'][n%3];r.stg=s;r.pst='Active';ssSeed(r,n)}
   if(!stgsOf(r).includes(r.stg)&&r.pst==='Active')r.stg=stgsOf(r)[0];norm(r)})}
 /* 14 Dec review: a record closed by any dialog (school rejected, student declined, other offers withdrawn, agency rejected) goes to Exited with its reason; Enrolled = Completed; no deferral data (Defer = Exit) */
 /* stage statuses (ss), 14 Dec 19:20 / 19:39 (Saeed): Application = In progress · Pending review · Fixing (→ Approved & submitted = Offer);
@@ -7922,14 +7922,21 @@ window.saStudentDec=r=>{const O=others(r);
   actions:[{label:'Cancel'},{label:'Save',cls:'btn-p',fn:()=>{pick('sd3','Choose the student decision');const v=uaV('sd3'),ex=v==='Accept'&&uaV('oo')==='Exit them'?O:[],s=snap([r,...ex]);
    if(v==='Decline'){Object.assign(r,{was:r.status,status:'Closed',detail:'Declined by student',closedOn:uaAdd(0),closedBy:'You',upd:'Just now'});redraw();undoToast(`${r.name}: declined the offer → Exited`,()=>back(s));return}
    ex.forEach(o=>Object.assign(o,{was:o.status,status:'Closed',detail:'Accepted another offer',closedOn:uaAdd(0),closedBy:'You'}));
-   Object.assign(r,{ss:'Offer accepted',status:'Offer accepted',detail:'Student accepted',accepted:uaAdd(0),upd:'Just now'});redraw();undoToast(`${r.name}: accepted the offer${ex.length?` · ${ex.length} other${ex.length>1?'s':''} exited`:''}`,()=>back(s))}}]})};
+   Object.assign(r,{ss:'',status:'Offer accepted',detail:'Student accepted',accepted:uaAdd(0),upd:'Just now'});r.stg=A.nextOf(r)||r.stg;redraw();undoToast(`${r.name}: accepted the offer → ${r.stg}${ex.length?` · ${ex.length} other${ex.length>1?'s':''} exited`:''}`,()=>back(s))}}]})};
 /* Deposit · Deposit due */
 window.saDepDlg=r=>modal({wide:1,title:'Record deposit',body:`<div class="flex flex-col gap-4">${uaNote(`Deposit paid by ${esc(r.name)} to ${esc(r.school)}.`)}${uaGrid(uaF('Amount *',uaIn('number',r.dep||'','data-uf="da2" min="0"')),uaF('Paid on *',uaIn('date',uaAdd(0),'data-uf="dp2"')))}${uaF('Receipt (optional)',uaFile('Attach receipt'))}</div>`,
- actions:[{label:'Cancel'},{label:'Save',cls:'btn-p',fn:()=>{uaReq([['[data-uf=da2]','Enter the amount'],['[data-uf=dp2]','Enter the payment date']]);const s=snap([r]);Object.assign(r,{ss:'Deposit paid',dep:+uaVal('da2'),depPaid:1,depOn:uaVal('dp2'),status:'Confirmed',detail:'Deposit paid',upd:'Just now'});redraw();undoToast(`${r.name}: deposit recorded`,()=>back(s))}}]});
+ actions:[{label:'Cancel'},{label:'Save',cls:'btn-p',fn:()=>{uaReq([['[data-uf=da2]','Enter the amount'],['[data-uf=dp2]','Enter the payment date']]);const s=snap([r]);Object.assign(r,{ss:'',dep:+uaVal('da2'),depPaid:1,depOn:uaVal('dp2'),status:'Confirmed',detail:'Deposit paid',upd:'Just now'});r.stg=A.nextOf(r)||r.stg;redraw();undoToast(`${r.name}: deposit recorded → ${r.stg}`,()=>back(s))}}]});
 /* Application · In progress / Fixing: the admin can push it on from the profile only */
 window.saForceBtn=r=>r.pst==='Active'&&r.stg==='Application'&&r.ss!=='Pending review'?`<button type="button" class="mt-2 text-sm font-medium text-primary-1000 hover:underline" data-act="saForce" data-id="${r.id}">Move to ${esc(A.nextOf(r)||'Offer')} without review</button>`:'';
 H.saForce=(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)return;const n=A.nextOf(r)||'Offer';
  modal({title:`Move to ${n} without review?`,body:uaNote(`${esc(r.name)}'s application is <b>${esc(r.ss)}</b>. It moves to ${esc(n)} as submitted to the school.`),actions:[{label:'Cancel'},{label:`Move to ${n}`,cls:'btn-p',fn:()=>{const s=snap([r]);Object.assign(r,{stg:n,status:'Submitted',ss:'',detail:'Waiting for school',upd:'Just now'});redraw();undoToast(`${r.name}: moved to ${n}`,()=>back(s))}}]})};
+})();
+</script>
+<script>
+/* ===== 14 Dec 2026 (Saeed 19:55): a stage's final decision moves the application to the next stage.
+   Visa: adding the confirmation document (existing dialog) moves it on. Undo of that dialog restores the stage. ===== */
+(()=>{const A=__sa;
+{const _s=uaSave;uaSave=function(r,patch,msg){const go=r.pst==='Active'&&r.stg==='Visa'&&patch&&patch.doc?A.nextOf(r):null;const res=_s.call(this,r,patch,go?msg+' → '+go:msg);if(go&&r.stg==='Visa'){r.stg=go;render()}return res}}
 })();
 </script>
 </body>
