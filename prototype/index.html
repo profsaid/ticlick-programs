@@ -7689,7 +7689,6 @@ pgSaTrack=function(){seed();if(S.sa.prog==='All programs'||!SA_PROGS.includes(S.
  return `<div class="p-6 pb-8 tbl-page">${crumbHead('Study Abroad','Tracker',SA_PROGS.filter(p=>p!=='All programs'),S.sa.prog,'saProg','saSch')}
   <div class="card mt-6 overflow-hidden">${icoTabs(tabsRow(tabs,tab,'saTab'))}
    ${tab==='Completed'?`<div class="px-4 pt-3 flex items-center gap-2 text-sm text-grey-600">Commission ${['All','Paid','Not paid'].map(chip).join('')}</div>`:''}
-   <div class="px-6 pt-3 text-sm text-grey-600">One row per university application · tab counts are applications</div>
    ${tbar('saSch',{saved:1,export:1,add:'Add application',addAct:'uaAdd'})}${empty?emptyT('Nothing in '+tab,tab==='Exited'?'Applications that exit show here with their reason.':tab==='Completed'?'Students who joined show here.':'No application is in this stage right now.'):table('saSch',cols,rows,'clickable')}</div></div>`};
 ROUTES['sa/tracker']=pgSaTrack;
 Object.assign(H,{saTab:t=>{S.saT.tab=t.dataset.v;PG.saSch=1;render()},saCf:t=>{S.saT.cf=t.dataset.v;PG.saSch=1;render()},
