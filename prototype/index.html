@@ -7641,7 +7641,7 @@ const nx=r=>{const s=step(r);if(!s)return `<span class="inline-flex items-center
  return `<span class="inline-flex items-center gap-1"><button class="btn ${s.d||s.w?'btn-w':'btn-p'} h-9 px-3 text-sm whitespace-nowrap" data-act="saStep" data-id="${r.id}">${s.l}</button><button class="iconbtn !w-9 !h-9 !rounded-lg" data-act="uaMenu" data-id="${r.id}" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${ic('kebab',18)}</button></span>`};
 const COM={k:'com',label:'Commission',w:170,r:r=>{const l=comLbl(r);return `<span class="pill !h-7 ${comCls(l)}">${l}</span>`}};
 const XC={k:'xr',label:'Exit reason',sort:1,w:230,r:r=>`<div class="leading-tight"><span class="pill !h-7 bg-red-100 text-red-600">${esc(r.xr||'Other')}</span>${r.xn?`<span class="sub2 mt-1 truncate">${esc(r.xn)}</span>`:''}</div>`};
-const EXTRA={Apply:['adl','tuit','fee','ch'],Application:['ans','sub','ref','fee','ch'],Offer:['offer','od','dep','dl'],Visa:['doc','offer','upd'],Accommodation:['upd'],Flight:['upd'],Join:['doc','dep','upd'],Completed:['enr','doc'],Exited:[]};
+const EXTRA={Apply:['adl','tuit','fee','ch'],Application:['ans','sub','ref','fee','ch'],Offer:['offer','od','dep','dl'],Visa:['doc','offer','upd'],Accommodation:['upd'],Flight:[],Join:['doc','dep','upd'],Completed:['enr','doc'],Exited:[]};
 const prioC={k:'prio',label:'Priority',sort:1,w:110,r:r=>r.of>1?`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${r.prio} of ${r.of}</span>`:'<span class="text-grey-500">Only one</span>'};
 const stgC={k:'stg',label:'Stage',w:150,r:r=>`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${esc(r.stg)}</span>`};
 const xsC={k:'xs',label:'Left at stage',w:150,r:r=>txtC(r.xs)},xdC={k:'closedOn',label:'Exited on',sort:1,w:140,r:r=>txtC(uaDate(r.closedOn))};
@@ -7650,7 +7650,7 @@ pgSaTrack=function(){seed();const T=S.saT;if(!TABS().includes(T.tab))T.tab='Appl
  if(tab!=='Completed'&&tab!=='Exited'&&!L.includes(tab)){T.tab=L[0];return pgSaTrack()}
  const pre=r=>saProg(r)&&inTab(r,tab)&&(tab!=='Completed'||T.cf==='All'||(T.cf==='Paid'?comLbl(r)==='Paid':comLbl(r)!=='Paid'&&comLbl(r)!=='Without commission'));
  let rows=tRows('saSch',pre,['name','school','major','intake','status']);LIST.saSch=()=>tRows('saSch',pre,['name','school','major','intake','status']);
- const cols=[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[stgC.k&&tab==='Completed'?stgC:null].filter(Boolean)),...(tab==='Apply'||tab==='Application'?[prioC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:240,r:nx}].filter(Boolean);
+ const cols=[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[stgC.k&&tab==='Completed'?stgC:null].filter(Boolean)),...(tab==='Apply'||tab==='Application'?[prioC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Flight'?[...flCols(),UA_C.upd]:[]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:240,r:nx}].filter(Boolean);
  const tabs=[...L,'Completed','Exited'].map(t=>[t,base.filter(r=>inTab(r,t)).length]);
  const empty=!rows.length&&!S.q.saSch;
  const chip=l=>`<button class="h-8 px-3 rounded-full border text-sm ${T.cf===l?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-700 hover:bg-primary-50'}" data-act="saCf" data-v="${l}" aria-pressed="${T.cf===l}">${l}</button>`;
@@ -7748,9 +7748,10 @@ function panelBody(r){A.seed();
  const offer=r.offer&&past(2)?sec('School decision',row('Offer',esc(r.offer))+(r.met?row('Conditions',esc(r.met)):'')+(r.acceptBy?row('Student must accept by',esc(uaDate(r.acceptBy))):'')):'';
  const dep=r.dep&&past(2)?sec('Deposit',row('Amount',uaMoney(r,r.dep))+row('Status',r.depPaid?'Paid':r.depDue&&uaDays(r.depDue)<0?'Overdue':'Due')+(r.depDue&&!r.depPaid?row('Due date',esc(uaDate(r.depDue))):'')):'';
  const visa=past(3)&&!(hid(r).includes('Visa'))?sec('Visa',row('Confirmation document',r.doc?esc(r.doc):'<span class="text-grey-500">Not added</span>')+(r.docNo?row('Reference',esc(r.docNo)):'')):'';
+ const fl=past(5)&&!hid(r).includes('Flight')?sec('Flight',['arr','ret'].map(w=>{const f=flOf(r)[w];return row(FL_DEF[w].label,f?.date?`<button type="button" class="text-primary-1000 hover:underline" data-act="flEdit" data-id="${r.id}" data-w="${w}">${esc(fcFmtDate(f.date))}${f.time?' · '+esc(t12(f.time)):''}${f.no?' · '+esc(f.no):''}</button>`:`<button type="button" class="text-primary-1000 hover:underline" data-act="flEdit" data-id="${r.id}" data-w="${w}">+ Add</button>`)}).join('')):'';
  const com=r.com&&(r.stg==='Join'||r.pst==='Completed')?sec('Commission',row('Status',comC(r))):'';
  const ex=r.pst==='Exited'?sec('Exit',row('Reason',esc(r.xr||'Other'))+row('Left at stage',esc(r.xs||r.stg))+row('Exited on',esc(uaDate(r.closedOn)))+(r.xn?row('Note',esc(r.xn)):'')):'';
- return head+base+dl+sec('Stages',stepper(r))+offer+dep+visa+com+ex+`<div class="mt-3">${nx(r)}</div>`}
+ return head+base+dl+sec('Stages',stepper(r))+offer+dep+visa+fl+com+ex+`<div class="mt-3">${nx(r)}</div>`}
 {const _pc=pvCard;pvCard=function(name,r){const out=_pc.apply(this,arguments);
  if(S.pv.kind==='sch'&&name==='Application'&&!S.pv.setup){try{const old=pvSec(name,r,'sch');if(old&&out.includes(old))return out.replace(old,()=>panelBody(r))}catch(e){console.warn('sa panel',e)}}
  return out}}
