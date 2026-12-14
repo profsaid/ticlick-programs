@@ -7579,5 +7579,110 @@ const leadTag=on=>`<button type="button" role="tab" aria-selected="${on}" class=
 })();
 </script>
 
+<script>
+/* ===== 14 Dec 2026 (Saeed): Study Abroad — fixed 7-stage model (Apply → Application → Offer → Visa → Accommodation → Flight → Join).
+   Built as a module at the end of the file: nothing above is edited, the frozen Table and Side Profile are untouched.
+   Record = one university application (a saSch row), handled like a separate account. Menu: Tracker · Documents · Applications.
+   Exit = 8 reasons · Rejoin = back to the stage it was in · Defer = Exit for now · Hide Visa / Accommodation / Flight only at program creation. ===== */
+(()=>{
+const STG=['Apply','Application','Offer','Visa','Accommodation','Flight','Join'],HIDABLE=['Visa','Accommodation','Flight'];
+const EXR8=['Rejected by school','Declined by student','Withdrawn by student','Accepted another offer','Deadline passed','Not eligible','Visa refused','Other'];
+S.saHide=S.saHide||{};S.saT=S.saT||{tab:'Apply',cf:'All'};
+const hidden=r=>S.saHide[r.program]||[];
+const stgsOf=r=>STG.filter(s=>!hidden(r).includes(s));
+const nextOf=r=>{const L=stgsOf(r),i=L.indexOf(r.stg);return i>=0&&i<L.length-1?L[i+1]:null};
+/* ---- menu: Schools applications merged into Applications */
+GROUPS.sa.subs=[['track','Tracker','sa/tracker'],['docs','Documents','sa/documents'],['apps','Applications','sa/applications']];
+REDIR['sa/school-applications']='sa/applications';
+/* ---- seeding: stage + participant status from the current school-application status */
+const MAPX={'Rejected by agency':'Not eligible','Rejected by school':'Rejected by school','Declined by student':'Declined by student','Withdrawn by student':'Withdrawn by student','Accepted another offer':'Accepted another offer','Deadline passed':'Deadline passed','Not eligible':'Not eligible','Visa refused':'Visa refused'};
+const STOF={Shortlisted:'Apply',Preparing:'Application',Submitted:'Application','Offer received':'Offer','Offer accepted':'Offer',Confirmed:'Visa',Enrolled:'Join',Closed:'Apply'};
+function seed(){uaSeed();S.T.saSch.forEach((r,i)=>{if(r.stg)return;
+  const n=+String(r.id).replace(/\D/g,'')||i;
+  if(r.status==='Closed'){const w=STOF[r.was]||'Application';Object.assign(r,{stg:w,pst:'Exited',xr:MAPX[r.detail]||MAPX[r.reason]||'Other',xs:w})}
+  else if(r.status==='Enrolled')Object.assign(r,{stg:'Join',pst:'Completed'});
+  else{let s=STOF[r.status];if(r.status==='Preparing'&&r._await)s='Apply';if(r.status==='Confirmed'&&r.doc)s=['Accommodation','Flight','Join'][n%3];r.stg=s;r.pst='Active'}
+  if(!stgsOf(r).includes(r.stg)&&r.pst==='Active')r.stg=stgsOf(r)[0]})}
+const comLbl=r=>!r.com?'Without commission':r.comSt==='Received'?'Paid':r.comSt==='Invoice sent'?'Invoice created':r.pst==='Completed'||r.comSt==='Can be claimed'?'Not invoiced':'After join';
+const comCls=l=>({'Paid':'bg-green-100 text-green-700','Invoice created':'bg-blue-100 text-blue-700','Not invoiced':'bg-secondary-100 text-secondary-1100','Without commission':'bg-grey-100 text-grey-700','After join':'bg-grey-100 text-grey-700'}[l]);
+/* ---- what the primary button does on a record */
+function step(r){
+ if(r.pst==='Exited')return {l:'Rejoin',f:()=>rejoin(r),w:1};
+ if(r.pst==='Completed')return null;
+ const s=r.stg,st=r.status;
+ if(s==='Apply')return {l:'Accept for Application',f:()=>move(r,'Application',st==='Shortlisted'?{status:'Preparing',detail:'Collecting documents'}:{})};
+ if(s==='Application'){if(st==='Shortlisted'||st==='Preparing')return {l:'Mark as submitted',f:()=>uaNext(r),d:1};}
+ if(s==='Offer'){if(st==='Submitted')return {l:'Record school decision',f:()=>uaNext(r),d:1};if(st==='Offer received')return {l:'Student decision',f:()=>uaNext(r),d:1};if(st==='Offer accepted')return {l:'Record deposit',f:()=>uaNext(r),d:1}}
+ if(s==='Visa'&&st==='Confirmed'&&!r.doc)return {l:'Add confirmation document',f:()=>uaNext(r),d:1};
+ if(s==='Join')return {l:'Confirm join',f:()=>joinDlg(r)};
+ const n=nextOf(r);return n?{l:'Move to '+n,f:()=>move(r,n)}:null}
+function move(r,to,patch={}){const prev={...r};Object.assign(r,patch,{stg:to,upd:'Just now'});render();undoToast(`${r.name}: moved to ${to}`,()=>{for(const k in r)delete r[k];Object.assign(r,prev);render()})}
+function joinDlg(r){modal({wide:1,title:'Confirm join',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} joined ${esc(r.school)}. The record becomes <b>Completed</b>${r.com?' and the commission can be invoiced':''}.`)}${uaGrid(uaF('Join date',uaIn('date',uaAdd(0),'data-uf="jd"')),uaF('Student number (optional)',uaIn('text')))}${uaF('Proof (optional)',uaFile('Attach proof'))}</div>`,
+  actions:[{label:'Cancel'},{label:'Confirm join',cls:'btn-p',fn:()=>{uaReq([['[data-uf=jd]','Enter the join date']]);const prev={...r};Object.assign(r,{status:'Enrolled',detail:'Enrolment confirmed',enr:uaVal('jd'),pst:'Completed',comSt:r.com?'Can be claimed':r.comSt,upd:'Just now'});render();undoToast(`${r.name}: joined — Completed`,()=>{for(const k in r)delete r[k];Object.assign(r,prev);render()})}}]})}
+function exitDlg(r){modal({wide:1,title:'Exit application',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.major)} · ${esc(r.school)}. Exit is allowed at any stage. <b>Rejoin</b> brings the record back to <b>${esc(r.stg)}</b>.`)}${uaF('Reason *',uaOpts('xr',EXR8,'Withdrawn by student'))}${uaF('Note (optional)','<textarea class="w-full rounded-xl border border-primary-200 px-3 py-2 text-sm" rows="2" data-uf="xn"></textarea>')}</div>`,
+  actions:[{label:'Cancel'},{label:'Exit application',cls:'btn-p !bg-red-600 hover:!bg-red-700',fn:()=>{const prev={...r},x=uaV('xr');Object.assign(r,{pst:'Exited',xr:x,xs:r.stg,xn:uaVal('xn'),was:r.status,status:'Closed',detail:x,closedOn:uaAdd(0),closedBy:'You',upd:'Just now'});render();undoToast(`${r.name}: exited — ${x}`,()=>{for(const k in r)delete r[k];Object.assign(r,prev);render()})}}]})}
+function rejoin(r){const prev={...r};Object.assign(r,{pst:'Active',status:r.was&&r.was!=='Closed'?r.was:'Submitted',stg:r.xs||r.stg,xr:'',closedOn:'',upd:'Just now'});r.detail=(UA_DET[r.status]||[''])[0];render();undoToast(`${r.name}: back in ${r.stg}`,()=>{for(const k in r)delete r[k];Object.assign(r,prev);render()})}
+/* ---- keep the existing dialogs; add the WhatsApp notice on submission and remember the last decision (for "Change decision") */
+{const _s=uaSave;uaSave=function(r,patch,msg){r._hist={...r};delete r._hist._hist;if(patch&&patch.status==='Submitted')msg+=' · student notified on WhatsApp';return _s.call(this,r,patch,msg)}}
+function changeDecision(r){const h=r._hist;if(!h)return toast('No decision to change');const cur={...r};for(const k in r)delete r[k];Object.assign(r,h);delete r._hist;render();undoToast(`${r.name}: last decision undone`,()=>{for(const k in r)delete r[k];Object.assign(r,cur);render()})}
+/* ---- ⋮ menu (replaces the old one: Close → Exit with 8 reasons, Rejoin, no deferral) */
+uaMenu=function(anchor,r){seed();const act=r.pst==='Active',n=nextOf(r);
+ const items=[...(act&&n&&step(r)?.d?[{label:'Move to '+n,icon:'chevR'}]:[]),...(r.pst==='Exited'?[{label:'Rejoin',icon:'chevR'}]:[]),...(r._hist?[{label:'Change decision',icon:'edit'}]:[]),...(r.of>1?[{label:'Change priority',icon:'sort'}]:[]),{label:'Edit details',icon:'edit'},{label:'Send reminder',icon:'bell'},{label:'Open documents',icon:'note'},...(act?[{label:'Exit',icon:'x',danger:1}]:[])];
+ openMenu(anchor,items,v=>{
+  if(v.startsWith('Move to'))move(r,n);else if(v==='Rejoin')rejoin(r);else if(v==='Exit')exitDlg(r);else if(v==='Change decision')changeDecision(r);
+  else if(v==='Change priority'){const grp=S.T.saSch.filter(a=>a.name===r.name).sort((a,b)=>a.prio-b.prio);modal({wide:1,title:'Change priority',body:`<div class="flex flex-col gap-3">${uaNote(`${esc(r.name)} has ${grp.length} applications. Priority 1 is the first applied.`)}${uaF('New priority for '+esc(r.major),uaOpts('np',grp.map((_,i)=>String(i+1)),String(r.prio)))}</div>`,actions:[{label:'Cancel'},{label:'Save',cls:'btn-p',fn:()=>{const k=+uaV('np'),prev=grp.map(a=>[a,{prio:a.prio}]),rest=grp.filter(a=>a!==r);rest.splice(k-1,0,r);rest.forEach((a,i)=>a.prio=i+1);render();undoToast(`${r.name}: ${r.major} is now priority ${k}`,()=>{prev.forEach(([a,p])=>Object.assign(a,p));render()})}}]})}
+  else if(v==='Send reminder')toast(`Reminder sent to ${r.name} on WhatsApp`);
+  else if(v==='Open documents')navigate('sa/documents');
+  else toast('Edit details opens the full application page — not in this prototype')})};
+/* ---- Tracker page */
+const TABS=()=>[...STG,'Completed','Exited'];
+const inTab=(r,t)=>t==='Completed'?r.pst==='Completed':t==='Exited'?r.pst==='Exited':r.pst==='Active'&&r.stg===t;
+const nx=r=>{const s=step(r);if(!s)return `<span class="inline-flex items-center gap-1"><span class="text-sm text-grey-600">Completed</span><button class="iconbtn !w-9 !h-9 !rounded-lg" data-act="uaMenu" data-id="${r.id}" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${ic('kebab',18)}</button></span>`;
+ return `<span class="inline-flex items-center gap-1"><button class="btn ${s.d||s.w?'btn-w':'btn-p'} h-9 px-3 text-sm whitespace-nowrap" data-act="saStep" data-id="${r.id}">${s.l}</button><button class="iconbtn !w-9 !h-9 !rounded-lg" data-act="uaMenu" data-id="${r.id}" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${ic('kebab',18)}</button></span>`};
+const COM={k:'com',label:'Commission',w:170,r:r=>{const l=comLbl(r);return `<span class="pill !h-7 ${comCls(l)}">${l}</span>`}};
+const XC={k:'xr',label:'Exit reason',sort:1,w:230,r:r=>`<div class="leading-tight"><span class="pill !h-7 bg-red-100 text-red-600">${esc(r.xr||'Other')}</span>${r.xn?`<span class="sub2 mt-1 truncate">${esc(r.xn)}</span>`:''}</div>`};
+const EXTRA={Apply:['adl','tuit','fee','ch'],Application:['ans','sub','ref','fee','ch'],Offer:['offer','od','dep','dl'],Visa:['doc','offer','upd'],Accommodation:['upd'],Flight:['upd'],Join:['doc','dep','upd'],Completed:['enr','doc'],Exited:[]};
+const prioC={k:'prio',label:'Priority',sort:1,w:110,r:r=>r.of>1?`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${r.prio} of ${r.of}</span>`:'<span class="text-grey-500">Only one</span>'};
+const stgC={k:'stg',label:'Stage',w:150,r:r=>`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${esc(r.stg)}</span>`};
+const xsC={k:'xs',label:'Left at stage',w:150,r:r=>txtC(r.xs)},xdC={k:'closedOn',label:'Exited on',sort:1,w:140,r:r=>txtC(uaDate(r.closedOn))};
+pgSaTrack=function(){seed();const T=S.saT;if(!TABS().includes(T.tab))T.tab='Apply';const tab=T.tab,base=S.T.saSch.filter(saProg);
+ const prog=S.sa.prog!=='All programs',L=prog?STG.filter(s=>!(S.saHide[S.sa.prog]||[]).includes(s)):STG;
+ if(tab!=='Completed'&&tab!=='Exited'&&!L.includes(tab)){T.tab=L[0];return pgSaTrack()}
+ const pre=r=>saProg(r)&&inTab(r,tab)&&(tab!=='Completed'||T.cf==='All'||(T.cf==='Paid'?comLbl(r)==='Paid':comLbl(r)!=='Paid'&&comLbl(r)!=='Without commission'));
+ let rows=tRows('saSch',pre,['name','school','major','intake','status']);LIST.saSch=()=>tRows('saSch',pre,['name','school','major','intake','status']);
+ const cols=[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[stgC.k&&tab==='Completed'?stgC:null].filter(Boolean)),...(tab==='Apply'||tab==='Application'?[prioC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:240,r:nx}].filter(Boolean);
+ const tabs=[...L,'Completed','Exited'].map(t=>[t,base.filter(r=>inTab(r,t)).length]);
+ const empty=!rows.length&&!S.q.saSch;
+ const chip=l=>`<button class="h-8 px-3 rounded-full border text-sm ${T.cf===l?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-700 hover:bg-primary-50'}" data-act="saCf" data-v="${l}" aria-pressed="${T.cf===l}">${l}</button>`;
+ return `<div class="p-6 pb-8 tbl-page">${crumbHead('Study Abroad','Tracker',SA_PROGS,S.sa.prog,'saProg','saSch')}
+  <div class="card mt-6 overflow-hidden">${tabsRow(tabs,tab,'saTab')}
+   ${tab==='Completed'?`<div class="px-4 pt-3 flex items-center gap-2 text-sm text-grey-600">Commission ${['All','Paid','Not paid'].map(chip).join('')}</div>`:''}
+   ${tbar('saSch',{saved:1,export:1,add:'Add application',addAct:'uaAdd'})}${empty?emptyT('Nothing in '+tab,tab==='Exited'?'Applications that exit show here with their reason.':tab==='Completed'?'Students who joined show here.':'No application is in this stage right now.'):table('saSch',cols,rows,'clickable')}</div></div>`};
+ROUTES['sa/tracker']=pgSaTrack;
+Object.assign(H,{saTab:t=>{S.saT.tab=t.dataset.v;PG.saSch=1;render()},saCf:t=>{S.saT.cf=t.dataset.v;PG.saSch=1;render()},
+ saStep:(t,e)=>{e?.stopPropagation?.();const r=S.T.saSch.find(x=>x.id===t.dataset.id);if(r)step(r)?.f()}});
+/* ---- Create program (Study Abroad): the 7 stages are fixed; Visa, Accommodation and Flight can be hidden here, and only here */
+function wizSeed(){const w=S.wiz;if(w.saFixed)return;w.saFixed=1;w.stages=STG.map(n=>({id:n==='Visa'?'st-visa':uid(),name:n,fixedSt:1,hidden:0,desc:'',docName:'',videoName:'',items:[]}));w.stageIdx=0;
+ /* [OUT OF SCOPE – suggestion] no default rules or reminders: Saeed will supply them */}
+const _stepStages=stepStages;
+function stepStagesSA(){wizSeed();const w=S.wiz,st=w.stages[w.stageIdx];
+ const rules=st?.items.map((it,k)=>ruleCard(it,k)).join('')||'';
+ const body=`<div class="p-4 pt-4 flex gap-4 items-start"><div class="flex-1 min-w-0">
+   <div class="h-12 rounded-xl bg-primary-100 flex items-center justify-between px-3 mb-3"><button class="p-1" data-act="stageNav" data-d="-1" aria-label="Previous stage">${ic('chevL',18,'#5B31AA')}</button><span class="text-sm font-semibold text-grey-1000 px-2 flex items-center gap-2" data-slidet aria-label="Stage name">${esc(st.name)}${st.hidden?'<span class="pill !h-6 !px-2 !text-[11px] bg-grey-100 text-grey-700">Hidden</span>':''}</span><button class="p-1" data-act="stageNav" data-d="1" aria-label="Next stage">${ic('chevR',18,'#5B31AA')}</button></div>
+   ${st.hidden?`<div class="wcard py-12 flex flex-col items-center gap-2 text-center"><div class="w-14 h-14 rounded-full bg-primary-100 flex items-center justify-center">${ic('eyeOff',24,'#5B31AA')}</div><div class="font-semibold text-grey-1000">${esc(st.name)} is hidden in this program</div><div class="text-sm text-grey-600 max-w-[420px]">Students and admins will not see this stage. Show it again to edit its rules and reminders.</div><button class="btn btn-w h-10 px-4 mt-2" data-act="saHideSt" data-i="${w.stageIdx}">${ic('eye',16)}Show stage</button></div>`:rules||`<div class="wcard py-12 flex flex-col items-center gap-2 text-center"><div class="w-14 h-14 rounded-full bg-primary-100 flex items-center justify-center">${ic('layers',24,'#5B31AA')}</div><div class="font-semibold text-grey-1000">No rules or reminders in ${esc(st.name)}</div><div class="text-sm text-grey-600 max-w-[420px]">Add a rule or a reminder from the panel on the right.</div></div>`}
+  </div><div class="w-[400px] shrink-0">
+   ${panel('Content',addRow('ruleF','Add Rule','addRule','',!!st.hidden)+addRow('remF','Add Reminder','addReminder','',!!st.hidden),0,0,!!st.hidden)}
+   ${panel('Stages',`<div class="rounded-xl bg-primary-50 px-3 py-2.5 text-xs text-grey-700 mb-3">The stages are fixed. You can hide ${HIDABLE.join(', ').replace(/, ([^,]*)$/,' or $1')} for this program, only now while creating it. The admin moves the student to the next stage manually.</div><div class="flex flex-col gap-3">${w.stages.map((s,i)=>`<div class="h-11 rounded-xl border ${i===w.stageIdx?'border-secondary-1000 ring-1 ring-secondary-1000/20':'border-primary-200 hover:bg-primary-50'} bg-white flex items-center px-3 gap-2 text-sm cursor-pointer transition ${s.hidden?'opacity-60':''}" data-act="selStage" data-i="${i}"><span class="w-5 text-xs text-grey-500 tnum">${i+1}</span><span class="flex-1 truncate text-grey-800">${esc(s.name)}</span>${HIDABLE.includes(s.name)?`<button class="inline-flex items-center gap-1 h-8 px-2 rounded-lg text-xs font-medium ${s.hidden?'bg-grey-100 text-grey-700':'text-primary-1000 hover:bg-primary-100'}" data-act="saHideSt" data-i="${i}" aria-pressed="${!!s.hidden}" aria-label="${s.hidden?'Show':'Hide'} ${esc(s.name)}">${ic(s.hidden?'eyeOff':'eye',16)}${s.hidden?'Hidden':'Hide'}</button>`:fixedTagS}</div>`).join('')}</div>`)}
+  </div></div>`;
+ return wizFrame(wizTitle(),'wizBack',wstepper(1),body,`${fPrev('wprev')}${fRight(0,'wnext')}`)}
+stepStages=function(){return isSA()?stepStagesSA():_stepStages.apply(this,arguments)};
+ROUTES['create/stages']=stepStages;ROUTES['sa/create/stages']=stepStages;
+Object.assign(H,{saHideSt:(t,e)=>{e?.stopPropagation?.();const w=S.wiz,s=w.stages[+t.dataset.i];if(!s||!HIDABLE.includes(s.name))return;s.hidden=s.hidden?0:1;render();toast(`${s.name} ${s.hidden?'hidden':'shown'} in this program`)}});
+{const _p=H.wpublish;H.wpublish=function(){if(isSA()&&S.wiz.saFixed){const nm=(S.wiz.info.name||'').trim();if(nm)S.saHide[nm]=S.wiz.stages.filter(s=>s.hidden).map(s=>s.name)}return _p.apply(this,arguments)}}
+{const _r=resetWiz;resetWiz=function(){const x=_r.apply(this,arguments);S.wiz.saFixed=0;return x}}
+window.__sa={STG,EXR8,seed,step,exitDlg,rejoin,move,comLbl};
+})();
+</script>
+
 </body>
 </html>
