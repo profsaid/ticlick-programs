@@ -7855,5 +7855,22 @@ window.saUniTab=()=>{const a=S.ppId&&saStuOf(S.ppId);if(!a)return '';A.seed();co
  return `<div class="card !rounded-xl p-4"><div class="flex items-center justify-between mb-3"><h2 class="text-xl font-medium text-grey-1000">Universities Applications (${L.length})</h2></div>${L.length<2?'':''}<div class="max-w-[560px]">${__sa2.panelBody(u)}</div></div>`};
 })();
 </script>
+<script>
+/* ===== 14 Dec 2026 (Saeed 19:06): side profile — a student's universities as tags, same component as the lead side profile's program tags
+   (pv-ptags: up to 4 + "+n more" with search). Shown under the program / Lead tags when there are any. ===== */
+(()=>{
+const mine=r=>S.T.saSch.filter(x=>x.name===r.name&&x.program===r.program).sort((a,b)=>(a.prio||0)-(b.prio||0));
+const short=s=>s.replace(/^(The )?University of /,'').replace(/ University$/,'');
+{const _t=pvTabs;pvTabs=function(){const h=_t.apply(this,arguments)||'';if(S.pv.kind!=='sch')return h;const r=S.T.saSch.find(x=>x.id===S.pv.open);if(!r)return h;const L=mine(r);if(L.length<2)return h;
+ const dup=new Set(L.map(u=>short(u.school)).filter((s,i,a)=>a.indexOf(s)!==i));
+ const T=L.map(u=>({id:u.id,lab:`${u.prio}. ${short(u.school)}${dup.has(short(u.school))?' · '+u.major:''}`,tip:`Priority ${u.prio} · ${u.major} · ${u.school}`}));
+ const MAX=4,isOn=x=>x.id===r.id;let vis=T.slice(0,MAX),rest=T.slice(MAX);const sel=rest.find(isOn);if(sel){rest=[...rest.filter(x=>x!==sel),vis[MAX-1]];vis=[...vis.slice(0,MAX-1),sel]}
+ S.pv._uMore=rest;
+ return h+`<div class="pv-ptags" role="tablist" aria-label="University applications">${vis.map(x=>{const on=isOn(x);return `<button type="button" role="tab" aria-selected="${on}" class="pv-ptag ${on?'on':''}" data-act="saUniSw" data-tico="1" data-id="${x.id}" data-tip="${esc(x.tip)}"><span class="truncate">${esc(x.lab)}</span></button>`}).join('')}${rest.length?`<button type="button" class="pv-ptag more" data-act="saUniMore" data-tico="1" aria-haspopup="menu" aria-expanded="false">+${rest.length} more${ic('chevD',14)}</button>`:''}</div>`}}
+H.saUniMore=(t,e)=>{e?.stopPropagation?.();const R=S.pv._uMore||[];openMenu(t,R.map(x=>({label:x.lab,id:x.id})),v=>{const x=R.find(y=>y.lab===v);if(x)H.saUniSw({dataset:{id:x.id}})},{search:1})};
+/* the card keeps its own tags only on the full profile */
+{const _u=window.saUniTags;window.saUniTags=r=>/profile/.test(location.hash)?_u(r):''}
+})();
+</script>
 </body>
 </html>
