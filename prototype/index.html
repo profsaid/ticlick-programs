@@ -7656,7 +7656,7 @@ const inTab=(r,t)=>t==='Completed'?r.pst==='Completed':t==='Exited'?r.pst==='Exi
 const kebab=r=>`<button class="iconbtn !w-9 !h-9 !rounded-lg shrink-0" data-act="uaMenu" data-id="${r.id}" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${ic('kebab',18)}</button>`;
 /* 14 Dec 19:59: fixed-width action (button or text) + ⋮, so every row lines up */
 const nx=r=>{const s=step(r);const main=!s?`<span class="flex-1 min-w-0 text-sm text-grey-600 px-1">Completed</span>`:s.none?`<span class="flex-1 min-w-0 text-sm text-grey-600 px-1 truncate">${s.none}</span>`:`<button class="btn ${s.d||s.w?'btn-w':'btn-p'} !h-9 px-3 text-sm flex-1 min-w-0 justify-center" data-act="saStep" data-id="${r.id}"><span class="truncate">${s.l}</span></button>`;
- return `<span class="flex items-center gap-1.5 w-[226px]">${main}${kebab(r)}</span>`};
+ return `<span class="flex items-center gap-1.5 w-[248px]">${main}${kebab(r)}</span>`};
 const COM={k:'com',label:'Commission',w:230,r:r=>window.saComCell(r)};
 const XC={k:'xr',label:'Exit reason',sort:1,w:230,r:r=>`<div class="leading-tight"><span class="pill !h-7 bg-red-100 text-red-600">${esc(r.xr||'Other')}</span>${r.xn?`<span class="sub2 mt-1 truncate">${esc(r.xn)}</span>`:''}</div>`};
 const EXTRA={Apply:['adl','tuit','fee','ch'],Application:['adl','upd'],Offer:['sub','ref','offer','dl'],Deposit:['dep','upd'],Accommodation:['upd'],Visa:['doc','upd'],Flight:[],Join:['doc','dep','upd'],Completed:['enr','doc'],Exited:[]};
@@ -7682,7 +7682,7 @@ pgSaTrack=function(){seed();if(S.sa.prog==='All programs'||!SA_PROGS.includes(S.
  if(tab!=='Completed'&&tab!=='Exited'&&!L.includes(tab)){T.tab=L[0];return pgSaTrack()}
  const pre=r=>saProg(r)&&inTab(r,tab)&&(tab!=='Completed'||T.cf==='All'||(T.cf==='Paid'?comLbl(r)==='Paid':comLbl(r)!=='Paid'&&comLbl(r)!=='Without commission'));
  let rows=byStu(tRows('saSch',pre,['name','school','major','intake','status']));LIST.saSch=()=>byStu(tRows('saSch',pre,['name','school','major','intake','status']));
- const cols=[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[]),...(['Application','Offer','Deposit'].includes(tab)?[SSC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Flight'?[...flCols(),UA_C.upd]:[]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:270,r:nx}].filter(Boolean);
+ const cols=[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[]),...(['Application','Offer','Deposit'].includes(tab)?[SSC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Flight'?[...flCols(),UA_C.upd]:[]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:290,r:nx}].filter(Boolean);
  const tabs=[...L,'Completed','Exited'].map(t=>[t,base.filter(r=>inTab(r,t)).length]);
  const empty=!rows.length&&!S.q.saSch;
  const chip=l=>`<button class="h-8 px-3 rounded-full border text-sm ${T.cf===l?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-700 hover:bg-primary-50'}" data-act="saCf" data-v="${l}" aria-pressed="${T.cf===l}">${l}</button>`;
