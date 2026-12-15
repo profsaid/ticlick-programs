@@ -7936,7 +7936,9 @@ window.saSchoolDec=r=>{const nx=A.nextOf(r)||'the next stage',lbl=v=>v==='Reject
   if(v==='Rejected'){Object.assign(r,{pst:'Exited',xr:'Rejected by school',xs:r.stg,xn:uaVal('rn'),decFile:file,was:r.status,status:'Closed',detail:'Rejected by school',closedOn:uaAdd(0),closedBy:'You',ss:'',upd:'Just now'});redraw();undoToast(`${r.name}: rejected by ${r.school} → Exited`,()=>back(s));return}
   Object.assign(r,{ss:'',status:'Offer accepted',detail:'Accepted by school',offerOn:uaAdd(0),offerNote:uaVal('rn'),decFile:file,upd:'Just now'});r.stg=A.nextOf(r)||r.stg;if(r.stg==='Deposit'){r.ss='Deposit due';r.dep=r.dep||1500}redraw();undoToast(`${r.name}: accepted by ${r.school} → ${r.stg}`,()=>back(s))}}]});
  const L=$('#layer'),g=L.querySelector('[data-ug="sd2"]'),btn=L.querySelector('[data-act="modalBtn"][data-i="1"]');
- g?.addEventListener('click',()=>setTimeout(()=>{if(btn)btn.textContent=lbl(g.dataset.v)},0))};
+ /* 15 Dec 17:38 (Saeed): Accepted = primary "Confirm and move to › <stage>"; Rejected = exit icon + "Confirm and mark as exit" (red) */
+ const paintB=v=>{if(!btn)return;btn.classList.add('inline-flex','items-center','gap-1.5');if(v==='Rejected'){btn.classList.remove('btn-p');btn.classList.add('btn-red');btn.innerHTML=`${vx('logout',18,'currentColor')}<span>Confirm and mark as exit</span>`}else{btn.classList.remove('btn-red');btn.classList.add('btn-p');btn.innerHTML=`<span>Confirm and move to</span>${ic('chevR',16)}<span>${esc(nx)}</span>`}};
+ paintB('Accepted');g?.addEventListener('click',()=>setTimeout(()=>paintB(g.dataset.v),0))};
 /* Offer · Accepted → the student's decision (the student can also answer in the portal) */
 window.saStudentDec=r=>{const O=others(r);
  modal({wide:1,title:'Student decision',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} · offer from ${esc(r.school)}. The student can also answer from the Student Portal.`)}${uaF('What did the student decide? *',uaOpts('sd3',['Accept','Decline'],''))}${O.length?uaF(`If accepted: ${O.length} other open application${O.length>1?'s':''}`,uaOpts('oo',['Keep them','Exit them'],'Keep them')):''}</div>`,
