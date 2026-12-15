@@ -7982,10 +7982,14 @@ H.saPst=(t,e)=>{e?.stopPropagation?.();if(t.getAttribute('aria-expanded')==='tru
 
 /* b) popup closes drawers, Cancel reopens them */
 const layer=()=>$('#layer');
+/* 15 Dec 13:01 (Saeed): a drawer leaves with the reverse of the motion it came in with — a copy plays it under the popup */
+function ghost(el,cls){if(!el||RM())return;const r=el.getBoundingClientRect(),cs=getComputedStyle(el),g=el.cloneNode(true);g.style.background=cs.backgroundColor;g.style.boxShadow=cs.boxShadow;g.style.borderLeft=cs.borderLeft;g.classList.remove('pv-still','drawer-in','pv-out','drawer-out');g.removeAttribute('id');
+ g.style.cssText+=`;position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;right:auto;bottom:auto;margin:0;z-index:65;pointer-events:none`;g.setAttribute('aria-hidden','true');g.classList.add(cls);document.body.appendChild(g);setTimeout(()=>g.remove(),260)}
+window.saGhost=ghost;
 function grab(){const R=[];
- if(S.pv?.open){const snap={...S.pv};S.pv.open=null;pvRender();R.push(()=>{Object.assign(S.pv,snap);pvRender()})}
+ if(S.pv?.open){const snap={...S.pv};ghost($('#pv-layer .pv-drawer'),'pv-out');S.pv.open=null;pvRender();const l=$('#pv-layer');if(l)l.innerHTML='';R.push(()=>{Object.assign(S.pv,snap);pvRender()})}
  if(S.peek){const id=S.peek,u=S.peekU;saPeekClose(true);R.push(()=>{S.peekU=u;S.peekKeep=1;saPeek(id)})}
- const L=layer(),dr=L&&L.querySelector('.mdrawer');if(dr&&L._lastDrawer){const o=L._lastDrawer,vals=[...dr.querySelectorAll('input,textarea')].map(i=>i.type==='checkbox'||i.type==='radio'?i.checked:i.value);
+ const L=layer(),dr=L&&L.querySelector('.mdrawer');if(dr)ghost(dr,'drawer-out');if(dr&&L._lastDrawer){const o=L._lastDrawer,vals=[...dr.querySelectorAll('input,textarea')].map(i=>i.type==='checkbox'||i.type==='radio'?i.checked:i.value);
   R.push(()=>{modal(o);const nd=layer().querySelector('.mdrawer');if(nd)[...nd.querySelectorAll('input,textarea')].forEach((i,k)=>{if(k<vals.length){if(i.type==='checkbox'||i.type==='radio')i.checked=vals[k];else i.value=vals[k]}})})}
  return R}
 {const _m=modal;modal=function(o){const L=layer();if(o&&o.drawer){const res=_m.apply(this,arguments);L._lastDrawer=o;return res}
@@ -7993,6 +7997,10 @@ function grab(){const R=[];
  const res=_m.call(this,{...o,actions:acts});L._lastDrawer=null;if(R.length){L._restore=R;L._saved=0}return res}}
 new MutationObserver(()=>{const L=layer();if(!L||L.childElementCount||!L._restore)return;const R=L._restore,saved=L._saved;L._restore=null;L._saved=0;if(!saved)setTimeout(()=>R.forEach(f=>f()),0)}).observe(document.getElementById('layer')||document.body,{childList:true});
 })();
+</script>
+<script>
+/* 15 Dec 13:01: the review drawer also slides out on every close (it used to vanish) */
+{const _c=saPeekClose;saPeekClose=function(){window.saGhost?.($('#peek-layer .pv-drawer'),'pv-out');return _c.apply(this,arguments)}}
 </script>
 </body>
 </html>
