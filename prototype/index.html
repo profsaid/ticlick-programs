@@ -7611,7 +7611,9 @@ function ssSeed(r,n){if(r.stg==='Application')r.ss=n%7===3?'Fixing':['In progres
  else if(r.stg==='Offer')r.ss=r.status==='Submitted'?(n%6===0?'Rejected':'Waiting school decision'):'Accepted';
  else if(r.stg==='Deposit'){if(r.status==='Confirmed'){r.dep=r.dep||1500;r.depPaid=1}r.ss=r.depPaid?'Deposit paid':'Deposit due';if(!r.dep)r.dep=1500}}
 function norm(r){if(r.pst==='Active'&&r.stg==='Application'&&r.status==='Submitted')Object.assign(r,{stg:'Offer',ss:'Waiting school decision'});
- {const OK={Application:['In progress','Pending review','Fixing'],Offer:['Waiting school decision','Accepted','Offer accepted','Rejected'],Deposit:['Deposit due','Deposit paid']}[r.stg];if(r.pst==='Active'&&OK&&!OK.includes(r.ss))r.ss=r.stg==='Deposit'&&r.depPaid?'Deposit paid':OK[0]}
+ /* 15 Dec 17:01 (Saeed): Offer has no student decision — school accepts → next stage; school rejects → Exited · Rejected by school */
+ if(r.pst==='Active'&&r.stg==='Offer'){if(r.ss==='Rejected')Object.assign(r,{pst:'Exited',xr:'Rejected by school',xs:'Offer',was:r.status,status:'Closed',detail:'Rejected by school',closedOn:r.closedOn||uaAdd(0)});else if(['Accepted','Offer accepted'].includes(r.ss)){Object.assign(r,{ss:'',status:'Offer accepted',detail:'Accepted by school'});r.stg=nextOf(r)||r.stg;ssSeed(r,0)}}
+ {const OK={Application:['In progress','Pending review','Fixing'],Offer:['Waiting school decision'],Deposit:['Deposit due','Deposit paid']}[r.stg];if(r.pst==='Active'&&OK&&!OK.includes(r.ss))r.ss=r.stg==='Deposit'&&r.depPaid?'Deposit paid':OK[0]}
  if(r.status==='Closed'&&r.pst==='Active')Object.assign(r,{pst:'Exited',xr:MAPX[r.detail]||MAPX[r.reason]||'Other',xs:r.stg,closedOn:r.closedOn||uaAdd(0)});
  else if(r.status==='Enrolled'&&r.pst==='Active')Object.assign(r,{stg:'Join',pst:'Completed'});
  if(r.deferTo||r.detail==='Deferral requested'||r.detail==='Deferred by school'){r.deferTo='';r.detail=r.detail==='Deferral requested'?'Waiting for student':r.detail==='Deferred by school'?'Waiting for school':r.detail}}
@@ -7627,7 +7629,7 @@ function step(r){
  if(s==='Apply'&&r._await)return {l:'Review lead',f:()=>{const a=S.T.saApps.find(x=>x.name===r.name&&x.program===r.program);if(a){S.peekU=r.id;S.peekKeep=1;saPeek(a.id)}},o:1,soft:'p'};
  if(s==='Apply')return {l:'Accept for Application',f:()=>move(r,'Application',{status:'Preparing',detail:'Collecting documents',ss:'In progress'})};
  if(s==='Application'){const ss=r.ss||'In progress';if(ss==='Pending review')return {l:'Review Application',f:()=>window.saReview(r),d:1,soft:'o'};return {none:ss,tone:ss==='Fixing'?'r':'b'}} /* 15 Dec 14:10: the status is the action */
- if(s==='Offer'){const ss=r.ss||'Waiting school decision';if(ss==='Waiting school decision')return {l:'Record decision',f:()=>window.saSchoolDec(r),d:1};if(ss==='Accepted')return {l:'Record student decision',f:()=>window.saStudentDec(r),d:1};if(ss==='Rejected')return {l:'Mark as exited',f:()=>exitDlg(r,'Rejected by school'),d:1}}
+ if(s==='Offer'){const ss=r.ss||'Waiting school decision';if(ss==='Waiting school decision')return {l:'Record decision',f:()=>window.saSchoolDec(r),d:1};}
  if(s==='Deposit'&&r.ss!=='Deposit paid')return {l:'Record deposit',f:()=>window.saDepDlg(r),d:1};
  if(s==='Visa'&&!r.doc)return {l:'Add confirmation document',f:()=>{if(r.status!=='Confirmed')Object.assign(r,{status:'Confirmed',detail:'Waiting for confirmation document'});uaNext(r)},d:1};
  if(s==='Join')return {l:'Confirm join',f:()=>joinDlg(r)};
@@ -7906,7 +7908,7 @@ H.saUniMore=(t,e)=>{e?.stopPropagation?.();const R=S.pv._uMore||[];openMenu(t,R.
 <script>
 /* ===== 14 Dec 2026 (Saeed 19:15–19:43): Study Abroad — module 5. Stage statuses and their dialogs.
    Application: In progress (no action; force-move from the profile) · Pending review (Review → Approve & submit / Request changes) · Fixing → Pending review.
-   Offer: Waiting school decision (Record decision) · Accepted (Record student decision — admin or the student in the portal) · Rejected (Mark as exited).
+   Offer: Waiting school decision (Record decision: Accepted → next stage · Rejected → Exited · Rejected by school; 15 Dec 17:01 no student decision).
    Deposit: Deposit due (Record deposit) · Deposit paid. ===== */
 (()=>{
 const A=__sa,rec=id=>S.T.saSch.find(x=>x.id===id);
@@ -7925,11 +7927,12 @@ window.saAppReview=r=>{const stu=S.T.saApps.find(a=>a.name===r.name&&a.program==
    if(r.status!=='Preparing')Object.assign(r,{status:'Preparing'});setTimeout(()=>uaNext(r),60)}}]})};
 H.saOpenFull=(t,e)=>{e?.stopPropagation?.();closeModal();saOpenReview(t.dataset.id)};
 /* Offer · Waiting school decision */
-window.saSchoolDec=r=>modal({wide:1,title:'School decision',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.major)} · ${esc(r.school)}.`)}${uaF('What did the school decide? *',uaOpts('sd2',['Accepted','Rejected'],''))}
-  <div class="rounded-xl border border-primary-200 p-3 flex flex-col gap-3"><div class="text-xs font-semibold text-grey-600 uppercase tracking-wide">If accepted</div>${uaF('Offer type',uaOpts('ot',['Unconditional','Conditional'],'Unconditional'))}${uaF('Conditions, one per line (conditional offer)',ta('cn'))}${uaGrid(uaF('Offer date',uaIn('date',uaAdd(0),'data-uf="od2"')),uaF('Student must accept by',uaIn('date',uaAdd(14),'data-uf="ab2"')))}</div></div>`,
+window.saSchoolDec=r=>modal({wide:1,title:'School decision',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.major)} · ${esc(r.school)}. Accepted moves the application to <b>${esc(A.nextOf(r)||'the next stage')}</b>. Rejected moves it to <b>Exited · Rejected by school</b>.`)}${uaF('What did the school decide? *',uaOpts('sd2',['Accepted','Rejected'],''))}
+  <div class="rounded-xl border border-primary-200 p-3 flex flex-col gap-3"><div class="text-xs font-semibold text-grey-600 uppercase tracking-wide">If accepted</div>${uaF('Offer type',uaOpts('ot',['Unconditional','Conditional'],'Unconditional'))}${uaF('Conditions, one per line (conditional offer)',ta('cn'))}${uaF('Offer date',uaIn('date',uaAdd(0),'data-uf="od2"'))}</div>
+  ${uaF('Note (optional)',ta('rn','e.g. the reason the school gave'))}</div>`,
  actions:[{label:'Cancel'},{label:'Save',cls:'btn-p',fn:()=>{pick('sd2','Choose the school decision');const v=uaV('sd2'),s=snap([r]);
-  if(v==='Rejected'){Object.assign(r,{ss:'Rejected',detail:'Rejected by school',upd:'Just now'});redraw();undoToast(`${r.name}: rejected by ${r.school} · mark as exited when ready`,()=>back(s));return}
-  const t=uaV('ot'),nc=uaVal('cn').split('\n').filter(x=>x.trim()).length;Object.assign(r,{ss:'Accepted',status:'Offer received',detail:'Waiting for student',offer:t,met:t==='Conditional'?`0 of ${nc||1} met`:'',offerOn:uaVal('od2'),acceptBy:uaVal('ab2'),upd:'Just now'});redraw();undoToast(`${r.name}: accepted by ${r.school} · waiting for the student`,()=>back(s))}}]});
+  if(v==='Rejected'){Object.assign(r,{pst:'Exited',xr:'Rejected by school',xs:r.stg,xn:uaVal('rn'),was:r.status,status:'Closed',detail:'Rejected by school',closedOn:uaAdd(0),closedBy:'You',ss:'',upd:'Just now'});redraw();undoToast(`${r.name}: rejected by ${r.school} → Exited`,()=>back(s));return}
+  const t=uaV('ot'),nc=uaVal('cn').split('\n').filter(x=>x.trim()).length;Object.assign(r,{ss:'',status:'Offer accepted',detail:'Accepted by school',offer:t,met:t==='Conditional'?`0 of ${nc||1} met`:'',offerOn:uaVal('od2'),offerNote:uaVal('rn'),upd:'Just now'});r.stg=A.nextOf(r)||r.stg;if(r.stg==='Deposit'){r.ss='Deposit due';r.dep=r.dep||1500}redraw();undoToast(`${r.name}: accepted by ${r.school} → ${r.stg}`,()=>back(s))}}]});
 /* Offer · Accepted → the student's decision (the student can also answer in the portal) */
 window.saStudentDec=r=>{const O=others(r);
  modal({wide:1,title:'Student decision',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} · offer from ${esc(r.school)}. The student can also answer from the Student Portal.`)}${uaF('What did the student decide? *',uaOpts('sd3',['Accept','Decline'],''))}${O.length?uaF(`If accepted: ${O.length} other open application${O.length>1?'s':''}`,uaOpts('oo',['Keep them','Exit them'],'Keep them')):''}</div>`,
