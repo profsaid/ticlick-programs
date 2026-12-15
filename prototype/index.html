@@ -7669,9 +7669,9 @@ const SS_HEX={'In progress':APP_HEX['In progress'],'Pending review':APP_HEX['Und
 const ssWord=r=>{const c=SS_HEX[r.ss]||'#827599';return `<span class="inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap" style="color:${c}"><span class="w-2 h-2 rounded-full shrink-0" style="background:${c}" aria-hidden="true"></span>${esc(r.ss)}</span>`};
 const ssCell=r=>{const s2=SS_2(r);return `<div class="flex flex-col items-start justify-center gap-0.5 min-w-0">${ssWord(r)}${s2?`<span class="text-xs text-grey-600 truncate max-w-full" title="${esc(s2)}">${esc(s2)}</span>`:''}</div>`};
 const SSC={k:'ss',label:'Status',sort:1,w:230,r:r=>r.ss?ssCell(r):dashC};
-const TAB_IC={Apply:'tc-lead',Application:'tc-application',Offer:'tc-offer-letter',Deposit:'tc-tuition-fee',Accommodation:'tc-accommodation',Visa:'tc-visa',Flight:'tc-flight-info',Join:'tc-enrolled',Completed:'tick-square'};
+const TAB_IC={Apply:'tc-lead',Application:'tc-application',Offer:'tc-offer-letter',Deposit:'money',Accommodation:'tc-accommodation',Visa:'tc-visa',Flight:'tc-flight-info',Join:'tc-enrolled',Completed:'tick-square'};
 /* 14 Dec 19:23/19:43 (Saeed): icons on every Study Abroad Tracker tab — fixed stages only; T-010 (no icons) stays for the CE Tracker */
-const icoTabs=h=>h.replace(/<button role="tab" aria-selected="(true|false)" class="([^"]*)" data-act="saTab" data-v="([^"]+)">/g,(m,a,c,v)=>`<button role="tab" aria-selected="${a}" class="${c} has-tico" data-act="saTab" data-v="${v}" data-tico="1"><span class="tico">${v==='Exited'?ic('closeC',18):vx(TAB_IC[v]||'',18)}</span>`);
+const icoTabs=h=>h.replace(/<button role="tab" aria-selected="(true|false)" class="([^"]*)" data-act="saTab" data-v="([^"]+)">/g,(m,a,c,v)=>`<button role="tab" aria-selected="${a}" class="${c} has-tico" data-act="saTab" data-v="${v}" data-tico="1"><span class="tico">${vx(v==='Exited'?'logout':TAB_IC[v]||'',18)}</span>`);
 const prioC={k:'prio',label:'Priority',sort:1,w:110,r:r=>r.of>1?`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${r.prio} of ${r.of}</span>`:'<span class="text-grey-500">Only one</span>'};
 const stgC={k:'stg',label:'Stage',w:150,r:r=>`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${esc(r.stg)}</span>`};
 const xsC={k:'xs',label:'Left at stage',w:150,r:r=>txtC(r.xs)},xdC={k:'closedOn',label:'Exited on',sort:1,w:140,r:r=>txtC(uaDate(r.closedOn))};
@@ -7712,7 +7712,7 @@ ROUTES['create/stages']=stepStages;ROUTES['sa/create/stages']=stepStages;
 Object.assign(H,{saHideSt:(t,e)=>{e?.stopPropagation?.();const w=S.wiz,s=w.stages[+t.dataset.i];if(!s||!HIDABLE.includes(s.name))return;s.hidden=s.hidden?0:1;render();toast(`${s.name} ${s.hidden?'hidden':'shown'} in this program`)}});
 {const _p=H.wpublish;H.wpublish=function(){if(isSA()&&S.wiz.saFixed){const nm=(S.wiz.info.name||'').trim();if(nm)S.saHide[nm]=S.wiz.stages.filter(s=>s.hidden).map(s=>s.name)}return _p.apply(this,arguments)}}
 {const _r=resetWiz;resetWiz=function(){const x=_r.apply(this,arguments);S.wiz.saFixed=0;return x}}
-window.__sa={STG,EXR8,seed,step,exitDlg,rejoin,move,comLbl,nextOf,SS_CLS,SS_SUB,ssCell,ssWord,nx};
+window.__sa={STG,EXR8,seed,step,exitDlg,rejoin,move,comLbl,nextOf,SS_CLS,SS_SUB,ssCell,ssWord,nx,joinDlg};
 })();
 </script>
 
@@ -7773,7 +7773,7 @@ function stepper(r){const L=stgsOf(r),at=r.pst==='Exited'?(r.xs||r.stg):r.stg,cu
   const sub=ex?`Exited · ${esc(r.xr||'Other')}`:on?esc(r.detail||''):'';
   return `<li class="flex items-start gap-3 ${i<L.length-1?'pb-2':''} relative" ${on?'aria-current="step"':''}>${i<L.length-1?`<span class="absolute left-3 top-6 bottom-0 w-px ${done?'bg-primary-1000':'bg-primary-200'}" aria-hidden="true"></span>`:''}${dot}<div class="min-w-0 leading-tight pt-0.5"><div class="text-sm ${on?'font-semibold text-grey-1000':done?'text-grey-900':'text-grey-600'}">${s}</div>${sub?`<div class="text-xs ${ex?'text-red-600':'text-grey-600'} truncate">${sub}</div>`:''}</div></li>`}).join('')}</ol>`}
 function panelBody(r){A.seed();
- const head=`<div class="flex items-center gap-2 flex-wrap mb-3"><span class="pill !h-6 ${PST[r.pst]}">${r.pst}</span>${r.of>1?`<span class="pill !h-6 bg-grey-100 text-grey-700" data-tip="Order the student applied">Priority ${r.prio} of ${r.of}</span>`:''}</div>`;
+ const head=`<div class="flex items-center gap-2 flex-wrap mb-3 empty:hidden">${r.of>1?`<span class="pill !h-6 bg-grey-100 text-grey-700" data-tip="Order the student applied">Priority ${r.prio} of ${r.of}</span>`:''}</div>`;
  const base=row('Program',esc(r.major))+row('Intake',esc(r.intake))+(r.pst==='Active'&&r.ss&&['Application','Offer','Deposit'].includes(r.stg)?row('Status',A.ssWord(r)):'')+(r.ss==='Fixing'&&r.fixNote?row('Your comment',esc(r.fixNote)):'');
  const dl=r.pst==='Active'?`<div class="py-1">${uaDl(r)}</div>`:'';
  const past=i=>STG.indexOf(r.stg)>=i||r.pst==='Completed'; /* record has reached the stage */
@@ -7944,6 +7944,54 @@ H.saForce=(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)return;
    Visa: adding the confirmation document (existing dialog) moves it on. Undo of that dialog restores the stage. ===== */
 (()=>{const A=__sa;
 {const _s=uaSave;uaSave=function(r,patch,msg){const go=r.pst==='Active'&&r.stg==='Visa'&&patch&&patch.doc?A.nextOf(r):null;const res=_s.call(this,r,patch,go?msg+' → '+go:msg);if(go&&r.stg==='Visa'){r.stg=go;render()}return res}}
+})();
+</script>
+<script>
+/* ===== 15 Dec 2026 (Saeed 12:46–12:53) — module 6.
+   a) Study Abroad side profile takes the CE side profile decisions: status tag with chevron next to the name (per university application:
+      Active → Mark as complete / Mark as exit · Completed / Exited → Move back to active), "Current stage <stage>" instead of the school line
+      (the school is in the tags), the lead's Status • Rank (editable) when the student came from a lead, email and phone from the student.
+   b) Any popup closes every open drawer (side profile, review drawer, drawer forms); Cancel / close of the popup reopens it as it was;
+      a saved popup does not reopen it. ===== */
+(()=>{
+const A=__sa,rec=id=>S.T.saSch.find(x=>x.id===id),STU=r=>S.T.saApps.find(a=>a.name===r.name&&a.program===r.program);
+const leadOf=r=>{if(r.leadId)return pvLeadOf(r);const l=S.leads.find(x=>x.progs?.includes(r.program)&&x.name===r.name);if(l)r.leadId=l.id;return l||null};
+const pstCls={Active:'is-g',Completed:'is-b',Exited:'is-r'};
+const tag=r=>`<button type="button" class="pst-tag ${pstCls[r.pst]||'is-g'}" data-act="saPst" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Application status: ${esc(r.pst)}${r.pst==='Exited'?', '+esc(r.xr||'Other'):''}. Change status" title="Status of the ${esc(r.school)} application"><i aria-hidden="true"></i><span>${esc(r.pst)}</span>${r.pst==='Exited'?`<span class="pst-r">· ${esc(r.xr||'Other')}</span>`:''}${ic('chevD',14)}</button>`;
+function deco(){if(S.pv.kind!=='sch'||!S.pv.open)return;const r=rec(S.pv.open);const d=$('#pv-layer .pv-drawer');if(!r||!d)return;
+ const card=d.querySelector('[data-pvbody] .card');if(!card||card._sa===r.id+r.pst+r.stg)return;card._sa=r.id+r.pst+r.stg;
+ const nm=card.querySelector('.cp-row > span.flex');if(nm&&!nm.querySelector('[data-act="saPst"]'))nm.insertAdjacentHTML('beforeend',tag(r));
+ const line=card.querySelector('.pv-tags.mt-1\\.5');
+ if(line)line.innerHTML=r.pst==='Exited'?`<span class="text-grey-600">Left at</span><span class="font-medium text-grey-1000">${esc(r.xs||r.stg)}</span>`:r.pst==='Completed'?`<span class="text-grey-600">Joined</span><span class="font-medium text-grey-1000">${esc(uaDate(r.enr)||'—')}</span>`:`<span class="text-grey-600">Current stage</span><span class="font-medium text-grey-1000">${esc(r.stg)}</span>`;
+ const l=leadOf(r);if(l&&line&&!card.querySelector('[data-tip="Lead status and rank"]'))line.insertAdjacentHTML('afterend',`<div class="pv-tags mt-1 text-sm min-w-0" data-tip="Lead status and rank"><span class="pv-fc">${fcL(l,'status')}</span><span class="text-grey-400">•</span><span class="pv-fc">${fcL(l,'rank')}</span></div>`);
+ const s=STU(r);if(s){const cells=[...card.querySelectorAll('.grid > div')];cells.forEach(c=>{const k=c.querySelector('.text-xs')?.textContent.trim(),v=c.querySelector('.text-sm');if(!v||v.textContent.trim()!=='—')return;if(k==='Email'&&s.email)v.textContent=s.email;if(k==='Phone'&&s.phone)v.textContent=s.phone});
+  const cp=card.querySelector('.cp-btn');if(cp)cp.dataset.copy=[r.name,s.phone,s.email].filter(Boolean).join('\n')}}
+{const _r=pvRender;pvRender=function(){const x=_r.apply(this,arguments);try{deco()}catch(e){console.warn('sa pv',e)}return x}}
+function pop(anchor,r){closePop();anchor.setAttribute('aria-expanded','true');
+ const L=r.pst==='Active'?[{id:'done',icon:'tick-circle',c:'#0E9F6E',label:'Mark as complete',help:'The student joined this school. Commission follows the program setup.'},{id:'exit',icon:'logout',c:'#E02424',tone:'r',label:'Mark as exit',help:'This application stops. You’ll pick a reason.'}]
+  :[{id:'back',icon:'rotate-left',c:'#584777',label:'Move back to active',help:'If the status was set by mistake. The application goes back to the same stage.'}];
+ const p=document.createElement('div');p.className='popover pst-pop';p.setAttribute('role','menu');p.setAttribute('aria-label','Application status');
+ p.innerHTML=`<div class="pst-h">Status of <b>${esc(r.school)}</b> only</div>${r.pst!=='Active'?`<div class="pst-now">${r.pst==='Exited'?`Exited · ${esc(r.xr||'Other')} · left at ${esc(r.xs||r.stg)}${r.closedOn?' · '+esc(uaDate(r.closedOn)):''}`:`Joined ${esc(uaDate(r.enr)||'')}`}</div>`:''}
+  <div class="pst-l">${L.map(x=>`<button type="button" role="menuitem" class="pst-o ${x.tone==='r'?'is-r':''}" data-pk="${x.id}">${vx(x.icon,20,x.c)}<span class="min-w-0 flex-1"><span class="pst-t">${x.label}</span><span class="pst-d">${x.help}</span></span></button>`).join('')}</div>`;
+ document.body.appendChild(p);const R=anchor.getBoundingClientRect();let left=Math.max(8,Math.min(R.left,innerWidth-p.offsetWidth-8)),top=R.bottom+6;if(top+p.offsetHeight>innerHeight-8)top=Math.max(8,R.top-p.offsetHeight-6);p.style.left=left+'px';p.style.top=top+'px';
+ p.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button[data-pk]');if(!b)return;closePop();const k=b.dataset.pk;
+  if(k==='done')A.joinDlg(r);else if(k==='exit')A.exitDlg(r);else if(r.pst==='Exited')A.rejoin(r);else{const prev={...r};Object.assign(r,{pst:'Active',stg:'Join',status:'Confirmed',detail:'Waiting for join confirmation'});render();if(S.pv.open)pvRender();undoToast(`${r.name}: back to active · Join`,()=>{Object.assign(r,prev);render();if(S.pv.open)pvRender()})}});
+ p.addEventListener('keydown',e=>{const I=[...p.querySelectorAll('button')];let i=I.indexOf(document.activeElement);if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();i=(i+(e.key==='ArrowDown'?1:-1)+I.length)%I.length;I[i].focus()}else if(e.key==='Escape'){closePop();anchor.focus()}});
+ p.querySelector('.pst-o')?.focus({preventScroll:true})}
+H.saPst=(t,e)=>{e?.stopPropagation?.();if(t.getAttribute('aria-expanded')==='true'){closePop();return}const r=rec(t.dataset.id);if(r)pop(t,r)};
+
+/* b) popup closes drawers, Cancel reopens them */
+const layer=()=>$('#layer');
+function grab(){const R=[];
+ if(S.pv?.open){const snap={...S.pv};S.pv.open=null;pvRender();R.push(()=>{Object.assign(S.pv,snap);pvRender()})}
+ if(S.peek){const id=S.peek,u=S.peekU;saPeekClose(true);R.push(()=>{S.peekU=u;S.peekKeep=1;saPeek(id)})}
+ const L=layer(),dr=L&&L.querySelector('.mdrawer');if(dr&&L._lastDrawer){const o=L._lastDrawer,vals=[...dr.querySelectorAll('input,textarea')].map(i=>i.type==='checkbox'||i.type==='radio'?i.checked:i.value);
+  R.push(()=>{modal(o);const nd=layer().querySelector('.mdrawer');if(nd)[...nd.querySelectorAll('input,textarea')].forEach((i,k)=>{if(k<vals.length){if(i.type==='checkbox'||i.type==='radio')i.checked=vals[k];else i.value=vals[k]}})})}
+ return R}
+{const _m=modal;modal=function(o){const L=layer();if(o&&o.drawer){const res=_m.apply(this,arguments);L._lastDrawer=o;return res}
+ const R=grab();const acts=(o.actions||[]).map(a=>a.fn?{...a,fn:function(){const x=a.fn.apply(this,arguments);L._saved=1;return x}}:a);
+ const res=_m.call(this,{...o,actions:acts});L._lastDrawer=null;if(R.length){L._restore=R;L._saved=0}return res}}
+new MutationObserver(()=>{const L=layer();if(!L||L.childElementCount||!L._restore)return;const R=L._restore,saved=L._saved;L._restore=null;L._saved=0;if(!saved)setTimeout(()=>R.forEach(f=>f()),0)}).observe(document.getElementById('layer')||document.body,{childList:true});
 })();
 </script>
 </body>
