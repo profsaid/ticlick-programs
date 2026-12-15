@@ -8060,5 +8060,21 @@ H.saUniPick=(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)retur
  openMenu(t,L.map(u=>({label:`${u.prio}. ${short(u.school)} · ${u.major}`,id:u.id,on:u.id===r.id})),v=>{const u=L.find(x=>`${x.prio}. ${short(x.school)} · ${x.major}`===v);if(u)H.saUniSw({dataset:{id:u.id}})})};
 })();
 </script>
+<script>
+/* ===== 15 Dec 2026 (Saeed 13:15): the program is already chosen from the table — the side profile's one tag row is the student's
+   universities in this program (school + major, priority order, up to 4 + "+n more"), Lead tag first when the student came from a lead.
+   Replaces the program tags and the header dropdown of 13:14. ===== */
+(()=>{
+const rec=id=>S.T.saSch.find(x=>x.id===id),short=s=>s.replace(/^(The )?University of /,'').replace(/ University$/,'');
+const mine=r=>S.T.saSch.filter(x=>x.name===r.name&&x.program===r.program).sort((a,b)=>(a.prio||0)-(b.prio||0));
+{const _t=pvTabs;pvTabs=function(){const h=_t.apply(this,arguments)||'';if(S.pv.kind!=='sch')return h;const r=rec(S.pv.open);if(!r)return h;
+ const lead=/data-act="pvLead"/.test(h)?(h.match(/<button[^>]*data-act="pvLead"[\s\S]*?<\/button>/)||[''])[0]:'';
+ const T=mine(r).map(u=>({id:u.id,lab:`${short(u.school)} · ${u.major}`,tip:`Priority ${u.prio} · ${u.major} · ${u.school}`}));
+ const MAX=4,on=x=>x.id===r.id;let vis=T.slice(0,MAX),rest=T.slice(MAX);const sel=rest.find(on);if(sel){rest=[...rest.filter(x=>x!==sel),vis[MAX-1]];vis=[...vis.slice(0,MAX-1),sel]}S.pv._uMore=rest;
+ return `<div class="pv-ptags" role="tablist" aria-label="University applications">${lead}${vis.map(x=>`<button type="button" role="tab" aria-selected="${on(x)}" class="pv-ptag ${on(x)?'on':''}" data-act="saUniSw" data-tico="1" data-id="${x.id}" data-tip="${esc(x.tip)}"><span class="truncate max-w-[220px]">${esc(x.lab)}</span></button>`).join('')}${rest.length?`<button type="button" class="pv-ptag more" data-act="saUniMore" data-tico="1" aria-haspopup="menu" aria-expanded="false">+${rest.length} more${ic('chevD',14)}</button>`:''}</div>`}}
+/* no header dropdown any more */
+{const _r=pvRender;pvRender=function(){const x=_r.apply(this,arguments);try{$$('#pv-layer [data-act="saUniPick"]').forEach(b=>{const p=b.previousElementSibling;if(p&&p.textContent.trim()==='•')p.remove();b.remove()})}catch(e){}return x}}
+})();
+</script>
 </body>
 </html>
