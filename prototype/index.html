@@ -7633,8 +7633,16 @@ function step(r){
  if(s==='Deposit'&&r.ss!=='Deposit paid')return {l:'Record deposit',f:()=>window.saDepDlg(r),d:1};
  if(s==='Visa'&&!r.doc)return {l:'Add visa document',f:()=>{if(r.status!=='Confirmed')Object.assign(r,{status:'Confirmed',detail:'Waiting for confirmation document'});uaNext(r)},d:1};
  if(s==='Join'){if(r.ss==='Waiting commission')return {l:'Commission received',f:()=>comRecvDlg(r)};return {l:'Confirm join',f:()=>joinDlg(r)}}
+ if(s==='Flight'&&nextOf(r))return {l:'Add flight info',f:()=>flDlg(r)};
  const n=nextOf(r);return n?{l:'Move to '+n,f:()=>move(r,n)}:null}
 function move(r,to,patch={}){const prev={...r};Object.assign(r,patch,{stg:to,upd:'Just now'});render();undoToast(`${r.name}: moved to ${to}`,()=>{for(const k in r)delete r[k];Object.assign(r,prev);render()})}
+/* 15 Dec 18:08 (Saeed): Flight stage action = Add flight info (arrival required, return optional — same data as the CE flight info) → next stage */
+function flDlg(r){const F=flOf(r),a=F.arr||{},b=F.ret||{},nx=nextOf(r);
+ const box=(w,f,req)=>`<div class="rounded-xl border border-primary-200 p-3 flex flex-col gap-3"><div class="text-sm font-semibold text-grey-1000">${esc(FL_DEF[w].label)}${req?'':' <span class="font-normal text-grey-600">(optional)</span>'}</div>${uaGrid(uaF('Flight Number',uaIn('text',f.no||'',`data-uf="${w}no" placeholder="e.g. TK 1453"`)),uaF(FL_DEF[w].air,uaIn('text',f.air||'',`data-uf="${w}air"`)))}${uaGrid(uaF(FL_DEF[w].date+(req?' *':''),uaIn('date',f.date||'',`data-uf="${w}d"`)),uaF(FL_DEF[w].time,uaIn('time',f.time||'',`data-uf="${w}t"`)))}</div>`;
+ modal({wide:1,title:'Add flight info',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}`)}${box('arr',a,1)}${box('ret',b,0)}</div>`,
+  actions:[{label:'Confirm',cls:'btn-p',fn:()=>{uaReq([['[data-uf=arrd]','Enter the arrival date']]);const g=w=>({no:uaVal(w+'no'),air:uaVal(w+'air'),date:uaVal(w+'d'),time:uaVal(w+'t')}),ar=g('arr'),re=g('ret');const prev={...r,fl:r.fl};
+   r.fl={arr:ar,...(re.date||re.no?{ret:re}:{})};Object.assign(r,{stg:nx||r.stg,upd:'Just now'});render();if(S.pv?.open)pvRender();undoToast(`${r.name}: flight info added → ${r.stg}`,()=>{for(const k in r)delete r[k];Object.assign(r,prev);render();if(S.pv?.open)pvRender()})}}]});
+ window.saMoveBtn?.(r)}
 /* 15 Dec 17:49 (Saeed): in Join, one step = confirm the join and create the commission invoice (programs with commission); one full-width button */
 function joinDlg(r){const amt=r.com?uaMoney(r,r.com):'';
  modal({wide:1,title:r.com?'Confirm join and create invoice':'Confirm join',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} joined ${esc(r.major)} at ${esc(r.school)}. The application becomes <b>Completed</b>${r.com?` and the commission invoice of <b>${esc(amt)}</b> is created`:''}.`)}${uaGrid(uaF('Join date *',uaIn('date',uaAdd(0),'data-uf="jd"')),uaF('Student number (optional)',uaIn('text','','data-uf="jsn"')))}${uaF('Proof (optional)',uaFile('Attach proof'))}
