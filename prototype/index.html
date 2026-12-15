@@ -7645,7 +7645,7 @@ function flDlg(r){const F=flOf(r),a=F.arr||{},b=F.ret||{},nx=nextOf(r);
  window.saMoveBtn?.(r)}
 /* 15 Dec 17:49 (Saeed): in Join, one step = confirm the join and create the commission invoice (programs with commission); one full-width button */
 function joinDlg(r){const amt=r.com?uaMoney(r,r.com):'';
- modal({wide:1,title:r.com?'Confirm join and create invoice':'Confirm join',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} joined ${esc(r.major)} at ${esc(r.school)}. The application becomes <b>Completed</b>${r.com?` and the commission invoice of <b>${esc(amt)}</b> is created`:''}.`)}${uaGrid(uaF('Join date *',uaIn('date',uaAdd(0),'data-uf="jd"')),uaF('Student number (optional)',uaIn('text','','data-uf="jsn"')))}${uaF('Proof (optional)',uaFile('Attach proof'))}
+ modal({wide:1,title:r.com?'Confirm join and create invoice':'Confirm join',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} joined ${esc(r.major)} at ${esc(r.school)}. ${r.com?`The commission invoice of <b>${esc(amt)}</b> is created and the application waits in Join until the commission is received.`:'The application becomes <b>Completed</b>.'}`)}${uaGrid(uaF('Join date *',uaIn('date',uaAdd(0),'data-uf="jd"')),uaF('Student number (optional)',uaIn('text','','data-uf="jsn"')))}${uaF('Proof (optional)',uaFile('Attach proof'))}
   ${r.com?`<div class="rounded-xl border border-primary-200 p-3 flex flex-col gap-3"><div class="text-sm font-semibold text-grey-1000">Commission invoice</div>${uaGrid(uaF('Amount',uaIn('text',amt,'data-uf="ia" disabled')),uaF('Invoice date *',uaIn('date',uaAdd(0),'data-uf="jid"')))}${uaF('Due date',uaIn('date',uaAdd(30),'data-uf="jidd"'))}</div>`:''}</div>`,
   actions:[{label:r.com?'Confirm join and create invoice':'Confirm join',cls:'btn-p',fn:()=>{uaReq([['[data-uf=jd]','Enter the join date'],...(r.com?[['[data-uf=jid]','Enter the invoice date']]:[])]);const prev={...r};
    Object.assign(r,{status:'Enrolled',detail:'Enrolment confirmed',enr:uaVal('jd'),stuNo:uaVal('jsn'),pst:r.com?'Active':'Completed',ss:r.com?'Waiting commission':'',comSt:r.com?'Invoice sent':r.comSt,invOn:r.com?uaVal('jid'):r.invOn,invDue:r.com?uaVal('jidd'):r.invDue,upd:'Just now'});render();if(S.pv?.open)pvRender();
@@ -7952,7 +7952,7 @@ H.saOpenFull=(t,e)=>{e?.stopPropagation?.();closeModal();saOpenReview(t.dataset.
 window.saSchoolDec=r=>{const nx=A.nextOf(r)||'the next stage',lbl=v=>v==='Rejected'?'Confirm and mark as exited':`Confirm and move to ${nx}`;
  modal({wide:1,title:'School decision',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}`)}${uaF('What did the school decide? *',uaOpts('sd2',['Accepted','Rejected'],''))}
   ${uaF('School decision letter (optional)',uaFile('Attach the decision letter','sdf'))}${uaF('Note (optional)',ta('rn','e.g. what the school said'))}</div>`,
- actions:[{label:lbl('Accepted'),cls:'btn-p',fn:()=>{pick('sd2','Choose the school decision');const v=uaV('sd2'),s=snap([r]),f=$('#layer [data-ff="sdf"] span')?.textContent,file=f&&f!=='Attach the decision letter'?f:'';
+ actions:[{label:lbl('Accepted'),cls:'btn-p',fn:()=>{pick('sd2','Choose the school decision');const v=uaV('sd2'),s=snap([r]),file=window.uaFileName?uaFileName('[data-ff="sdf"]'):'';
   if(v==='Rejected'){Object.assign(r,{pst:'Exited',xr:'Rejected by school',xs:r.stg,xn:uaVal('rn'),decFile:file,was:r.status,status:'Closed',detail:'Rejected by school',closedOn:uaAdd(0),closedBy:'You',ss:'',upd:'Just now'});redraw();undoToast(`${r.name}: rejected by ${r.school} → Exited`,()=>back(s));return}
   Object.assign(r,{ss:'',status:'Offer accepted',detail:'Accepted by school',offerOn:uaAdd(0),offerNote:uaVal('rn'),decFile:file,upd:'Just now'});r.stg=A.nextOf(r)||r.stg;if(r.stg==='Deposit'){r.ss='Deposit due';r.dep=r.dep||1500}redraw();undoToast(`${r.name}: accepted by ${r.school} → ${r.stg}`,()=>back(s))}}]});
  const L=$('#layer'),g=L.querySelector('[data-ug="sd2"]'),btn=L.querySelector('[data-act="modalBtn"][data-i="0"]');
@@ -8309,6 +8309,28 @@ function ban(){if(S.pv.kind!=='sch'||!S.pv.open)return;const r=rec(S.pv.open),d=
 {const _b=bellWd;bellWd=function(){wdSeed();return [..._b.apply(this,arguments),...S.T.saSch.filter(r=>r.pst==='Active'&&r.wreq&&r.assigned===ME).map(r=>({...r,program:`${r.program} · ${r.school}`,_sa:r.id}))]}}
 document.addEventListener('click',e=>{const b=e.target.closest('.ntf [data-ntf^="wd"]');if(!b)return;const r=rec(b.dataset.id);if(!r)return;e.stopPropagation();e.preventDefault();closePop();
  const a=b.dataset.ntf;if(a==='wdOpen'){S.saT.tab='Exited';S.saT.wp=true;S.sa.prog=r.program;location.hash='#sa/tracker';setTimeout(()=>H.saSubOpen?H.saSubOpen({dataset:{id:r.id}}):null,300);return}if(a==='wdAcc')accept(r);else reject(r)},true);
+})();
+</script>
+<script>
+/* ===== 15 Dec 2026 18:37 (Saeed: "the attachment is just a toy, make it real"): every attach field (uaFile) opens the real file picker
+   or takes a dropped file; shows the file name and size, View (opens the file) and Remove; replacing = click again.
+   Accepts PDF, images, Word; up to 10 MB [OUT OF SCOPE – suggestion: limits]. The dialogs read the attached file name. ===== */
+(()=>{
+const MAX=10*1024*1024,ACC='.pdf,.png,.jpg,.jpeg,.doc,.docx',OK=/\.(pdf|png|jpe?g|docx?)$/i;
+const kb=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function err(t,m){t.parentElement.querySelector('.ua-err')?.remove();if(!m)return;const s=document.createElement('span');s.className='ua-err text-xs text-red-600';s.setAttribute('role','alert');s.textContent=m;t.after(s);t.classList.add('!border-red-500')}
+function clear(t){if(t._url)URL.revokeObjectURL(t._url);t._url=null;t._file=null;t.dataset.on='';t.dataset.fname='';t.classList.remove('!border-primary-1000');t.innerHTML=`${ic('paperclip',16)}<span>${esc(t.dataset.t)}</span>`;t.parentElement.querySelector('[data-uaf-row]')?.remove()}
+function set(t,f){if(!f)return;if(!OK.test(f.name))return err(t,'Use a PDF, image or Word file.');if(f.size>MAX)return err(t,`The file is ${kb(f.size)} — the limit is 10 MB.`);
+ err(t,'');t.classList.remove('!border-red-500');clear(t);t._file=f;t._url=URL.createObjectURL(f);t.dataset.on='1';t.dataset.fname=f.name;t.classList.add('!border-primary-1000');
+ t.innerHTML=`${vx('document-text',18,'#5B31AA')}<span class="truncate text-grey-1000 font-medium" title="${esc(f.name)}">${esc(f.name)}</span><span class="text-xs text-grey-600 shrink-0">${kb(f.size)}</span><span class="ml-auto text-xs text-primary-1000 shrink-0">Replace</span>`;
+ t.insertAdjacentHTML('afterend',`<div class="flex items-center gap-4 mt-1.5 text-xs" data-uaf-row><a class="font-medium text-primary-1000 hover:underline" href="${t._url}" target="_blank" rel="noopener">View file</a><button type="button" class="font-medium text-red-600 hover:underline" data-uaf-rm>Remove</button></div>`);
+ t.parentElement.querySelector('[data-uaf-rm]').addEventListener('click',e=>{e.stopPropagation();clear(t);t.focus()})}
+function pick(t){const i=document.createElement('input');i.type='file';i.accept=ACC;i.style.display='none';document.body.appendChild(i);i.addEventListener('change',()=>{set(t,i.files[0]);i.remove()});i.click()}
+H.uaFileT=t=>pick(t);
+document.addEventListener('dragover',e=>{const t=e.target.closest?.('[data-act="uaFileT"]');if(!t)return;e.preventDefault();t.classList.add('!bg-primary-100')});
+document.addEventListener('dragleave',e=>{const t=e.target.closest?.('[data-act="uaFileT"]');if(t)t.classList.remove('!bg-primary-100')});
+document.addEventListener('drop',e=>{const t=e.target.closest?.('[data-act="uaFileT"]');if(!t)return;e.preventDefault();t.classList.remove('!bg-primary-100');set(t,e.dataTransfer?.files?.[0])});
+window.uaFileName=sel=>$('#layer '+sel)?.dataset.fname||'';
 })();
 </script>
 </body>
