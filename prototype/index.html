@@ -8104,5 +8104,17 @@ function cards(){if(S.pv.kind!=='sch'||!S.pv.open||S.pv.setup)return;const r=rec
 {const _r=pvRender;pvRender=function(){try{if(S.pv.kind==='sch'&&S.pv.open){const r=rec(S.pv.open);if(r)leadFor(r)}}catch(e){}const x=_r.apply(this,arguments);try{cards()}catch(e){console.warn('sa lead cards',e)}return x}}
 })();
 </script>
+<script>
+/* ===== 15 Dec 2026 (Saeed 13:41): in the lead view the tags after "Lead" are the student's universities (school · major) for a
+   Study Abroad program, not the program. Cultural Exchange program tags stay as they are. ===== */
+(()=>{
+const short=s=>s.replace(/^(The )?University of /,'').replace(/ University$/,'');
+{const _t=pvTabs;pvTabs=function(){let h=_t.apply(this,arguments)||'';if(S.pv.kind==='sch'||!/data-act="pvProg"/.test(h))return h;
+ const l=pvRec();if(!l)return h;
+ return h.replace(/<button[^>]*data-act="pvProg"[^>]*data-id="([^"]+)"[\s\S]*?<\/button>/g,(btn,id)=>{const f=findRow(id).row;const prog=f&&f.program;
+  const U=prog?S.T.saSch.filter(x=>x.name===l.name&&x.program===prog).sort((a,b)=>(a.prio||0)-(b.prio||0)):[];if(!U.length)return btn;
+  return U.map(u=>`<button type="button" role="tab" aria-selected="false" class="pv-ptag" data-act="saUniSw" data-tico="1" data-id="${u.id}" data-tip="${esc('Priority '+u.prio+' · '+u.major+' · '+u.school)}"><span class="truncate max-w-[220px]">${esc(short(u.school)+' · '+u.major)}</span></button>`).join('')})}}
+})();
+</script>
 </body>
 </html>
