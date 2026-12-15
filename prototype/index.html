@@ -8045,5 +8045,20 @@ function foot(){if(S.pv.kind!=='sch'||!S.pv.open)return;const r=rec(S.pv.open),d
 {const _r=pvRender;pvRender=function(){const x=_r.apply(this,arguments);try{foot()}catch(e){console.warn('sa foot',e)}return x}}
 })();
 </script>
+<script>
+/* ===== 15 Dec 2026 (Saeed 13:13): one tag row only (programs, like CE). The university tags row is removed; the university switch is a
+   small dropdown in the header, next to the stage line ("1. Bonn ▾", lists the student's universities in this program by priority). ===== */
+(()=>{
+const rec=id=>S.T.saSch.find(x=>x.id===id),short=s=>s.replace(/^(The )?University of /,'').replace(/ University$/,'');
+const mine=r=>S.T.saSch.filter(x=>x.name===r.name&&x.program===r.program).sort((a,b)=>(a.prio||0)-(b.prio||0));
+{const _t=pvTabs;pvTabs=function(){const h=_t.apply(this,arguments)||'';if(S.pv.kind!=='sch')return h;return h.replace(/<div class="pv-ptags !pt-0" role="tablist" aria-label="University applications">[\s\S]*?<\/div>/,'')}}
+function deco(){if(S.pv.kind!=='sch'||!S.pv.open)return;const r=rec(S.pv.open),d=$('#pv-layer .pv-drawer');if(!r||!d)return;const L=mine(r);
+ const line=d.querySelector('[data-pvbody] .card .pv-tags.mt-1\\.5');if(!line||line.querySelector('[data-act="saUniPick"]'))return;
+ line.insertAdjacentHTML('beforeend',`<span class="text-grey-400">•</span><button type="button" class="inline-flex items-center gap-1 min-w-0 max-w-[200px] font-medium text-primary-1000 hover:underline" data-act="saUniPick" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" title="${esc(r.major+' · '+r.school)}"><span class="truncate">${r.prio}. ${esc(short(r.school))}</span>${L.length>1?ic('chevD',14):''}</button>`)}
+{const _r=pvRender;pvRender=function(){const x=_r.apply(this,arguments);try{deco()}catch(e){}return x}}
+H.saUniPick=(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)return;const L=mine(r);if(L.length<2)return;
+ openMenu(t,L.map(u=>({label:`${u.prio}. ${short(u.school)} · ${u.major}`,id:u.id,on:u.id===r.id})),v=>{const u=L.find(x=>`${x.prio}. ${short(x.school)} · ${x.major}`===v);if(u)H.saUniSw({dataset:{id:u.id}})})};
+})();
+</script>
 </body>
 </html>
