@@ -7689,14 +7689,14 @@ const byStu=rows=>{if(S.sort.saSch?.k)return rows;const o={};rows.forEach((r,i)=
 pgSaTrack=function(){seed();if(S.sa.prog==='All programs'||!SA_PROGS.includes(S.sa.prog))S.sa.prog=DEFP.sa&&DEFP.sa!=='All programs'&&SA_PROGS.includes(DEFP.sa)?DEFP.sa:SA_PROGS.find(p=>p!=='All programs');const T=S.saT;if(!TABS().includes(T.tab))T.tab='Apply';const tab=T.tab,base=S.T.saSch.filter(saProg);
  const prog=S.sa.prog!=='All programs',L=prog?STG.filter(s=>!(S.saHide[S.sa.prog]||[]).includes(s)):STG;
  if(tab!=='Completed'&&tab!=='Exited'&&!L.includes(tab)){T.tab=L[0];return pgSaTrack()}
- const pre=r=>saProg(r)&&inTab(r,tab)&&(tab!=='Completed'||T.cf==='All'||(T.cf==='Paid'?comLbl(r)==='Paid':comLbl(r)!=='Paid'&&comLbl(r)!=='Without commission'));
+ const wp=tab==='Exited'&&T.wp,pre=r=>saProg(r)&&(wp?r.pst==='Active'&&!!r.wreq:inTab(r,tab))&&(tab!=='Completed'||T.cf==='All'||(T.cf==='Paid'?comLbl(r)==='Paid':comLbl(r)!=='Paid'&&comLbl(r)!=='Without commission'));
  let rows=byStu(tRows('saSch',pre,['name','school','major','intake','status']));LIST.saSch=()=>byStu(tRows('saSch',pre,['name','school','major','intake','status']));
- const cols=[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Flight'?[...flCols(),UA_C.upd]:[]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,...(['Offer','Deposit'].includes(tab)?[SSC]:[]),{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:Math.max(150,nxW(['Completed'].includes(tab)?'':tab)+42+40),r:nx}].filter(Boolean);
+ const cols=wp&&window.__saWd?window.__saWd.cols():[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Flight'?[...flCols(),UA_C.upd]:[]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,...(['Offer','Deposit'].includes(tab)?[SSC]:[]),{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:Math.max(150,nxW(['Completed'].includes(tab)?'':tab)+42+40),r:nx}].filter(Boolean);
  const tabs=[...L,'Completed','Exited'].map(t=>[t,base.filter(r=>inTab(r,t)).length]);
  const empty=!rows.length&&!S.q.saSch;
  const chip=l=>`<button class="h-8 px-3 rounded-full border text-sm ${T.cf===l?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-700 hover:bg-primary-50'}" data-act="saCf" data-v="${l}" aria-pressed="${T.cf===l}">${l}</button>`;
  return `<div class="p-6 pb-8 tbl-page">${crumbHead('Study Abroad','Tracker',SA_PROGS.filter(p=>p!=='All programs'),S.sa.prog,'saProg','saSch')}
-  <div class="card mt-6 overflow-hidden">${icoTabs(tabsRow(tabs,tab,'saTab'))}
+  <div class="card mt-6 overflow-hidden">${window.__saWd?window.__saWd.tabs(icoTabs(tabsRow(tabs,tab,'saTab')),base,tab):icoTabs(tabsRow(tabs,tab,'saTab'))}
    ${tab==='Completed'?`<div class="px-4 pt-3 flex items-center gap-2 text-sm text-grey-600">Commission ${['All','Paid','Not paid'].map(chip).join('')}</div>`:''}
    ${tbar('saSch',{saved:1,export:1,add:'Add application',addAct:'uaAdd'})}${empty?emptyT('Nothing in '+tab,tab==='Exited'?'Applications that exit show here with their reason.':tab==='Completed'?'Students who joined show here.':'No application is in this stage right now.'):table('saSch',cols,rows,'clickable')}</div></div>`};
 ROUTES['sa/tracker']=pgSaTrack;
@@ -7967,7 +7967,7 @@ H.saForce=(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)return;
 const A=__sa,rec=id=>S.T.saSch.find(x=>x.id===id),STU=r=>S.T.saApps.find(a=>a.name===r.name&&a.program===r.program);
 const leadOf=r=>{if(r.leadId)return pvLeadOf(r);const l=S.leads.find(x=>x.progs?.includes(r.program)&&x.name===r.name);if(l)r.leadId=l.id;return l||null};
 const pstCls={Active:'is-g',Completed:'is-b',Exited:'is-r'};
-const tag=r=>`<button type="button" class="pst-tag ${pstCls[r.pst]||'is-g'}" data-act="saPst" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Application status: ${esc(r.pst)}${r.pst==='Exited'?', '+esc(r.xr||'Other'):''}. Change status" title="Status of the ${esc(r.school)} application"><i aria-hidden="true"></i><span>${esc(r.pst)}</span>${r.pst==='Exited'?`<span class="pst-r">· ${esc(r.xr||'Other')}</span>`:''}${ic('chevD',14)}</button>`;
+const tag=r=>`<button type="button" class="pst-tag ${r.pst==='Active'&&r.wreq?'is-o':pstCls[r.pst]||'is-g'}" data-act="saPst" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Application status: ${esc(r.pst==='Active'&&r.wreq?'Withdrawal requested':r.pst)}${r.pst==='Exited'?', '+esc(r.xr||'Other'):''}. Change status" title="Status of the ${esc(r.school)} application"><i aria-hidden="true"></i><span>${esc(r.pst==='Active'&&r.wreq?'Withdrawal requested':r.pst)}</span>${r.pst==='Exited'?`<span class="pst-r">· ${esc(r.xr||'Other')}</span>`:''}${ic('chevD',14)}</button>`;
 function deco(){if(S.pv.kind!=='sch'||!S.pv.open)return;const r=rec(S.pv.open);const d=$('#pv-layer .pv-drawer');if(!r||!d)return;
  const card=d.querySelector('[data-pvbody] .card');if(!card||card._sa===r.id+r.pst+r.stg)return;card._sa=r.id+r.pst+r.stg;
  const nm=card.querySelector('.cp-row > span.flex');if(nm&&!nm.querySelector('[data-act="saPst"]'))nm.insertAdjacentHTML('beforeend',tag(r));
@@ -8246,6 +8246,41 @@ function foot(){if(S.pv.kind!=='sch'||!S.pv.open)return;const r=rec(S.pv.open),d
  d.insertAdjacentHTML('beforeend',`<div class="shrink-0 bg-white border-t border-primary-200 px-4 py-3 flex items-center gap-2" data-sa-foot><button class="btn btn-w !h-10 px-3 !text-red-600 shrink-0" data-act="saRvReject" data-id="${r.id}">Reject</button><button class="btn btn-w !h-10 px-3 flex-1 min-w-0 justify-center" data-act="saRvOpen" data-id="${r.id}">${vx('document-text',18,'#5B31AA')}<span class="truncate">Review Application</span></button><button class="btn btn-gr !h-10 px-3 shrink-0" data-act="saRvApprove" data-id="${r.id}">Approve</button><button class="iconbtn !w-10 !h-10 !rounded-lg shrink-0" data-act="uaMenu" data-id="${r.id}" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${ic('kebab',18)}</button></div>`)}
 {const _r=pvRender;pvRender=function(){const x=_r.apply(this,arguments);try{foot()}catch(e){console.warn('sa app foot',e)}return x}}
 Object.assign(H,{saRvReject:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)A.exitDlg(r)},saRvApprove:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)return;if(r.status!=='Preparing')r.status='Preparing';uaNext(r)}});
+})();
+</script>
+<script>
+/* ===== 15 Dec 2026 (Saeed 16:40 / 17:26): Study Abroad — withdrawal requests, like Cultural Exchange.
+   The student asks to withdraw ONE university application from the Student Portal. Tracker › Exited tab: red count of pending
+   requests and the Pending / Confirmed chips; the side profile shows the request banner and an orange status tag; the bell
+   Withdrawals tab lists them too. Review and accept → Exit with "Withdrawn by student"; Reject → reason required. ===== */
+(()=>{
+const A=__sa,rec=id=>S.T.saSch.find(x=>x.id===id);
+const WHY=['I got a better offer from another university','I can’t afford the tuition this year','I want to apply next intake instead','Family reasons'];
+let seeded=0;
+function wdSeed(){if(seeded)return;A.seed();seeded=1;let k=0;S.T.saSch.forEach((r,i)=>{if(r.pst==='Active'&&r.stg!=='Apply'&&i%53===7){r.wreq={at:['Today','Yesterday','2 days ago','3 days ago'][k%4],why:WHY[k%4]};if(k%2===0)r.assigned=ME;k++}})}
+const redraw=()=>{render();if(S.pv?.open)pvRender()};
+function accept(r){const was=r.wreq;r._wdAcc=1;A.exitDlg(r,'Withdrawn by student');setTimeout(()=>{const n=$('#layer [data-uf=xn]');if(n&&!n.value)n.value=`Request from the Student Portal: “${was.why}”`},30)}
+function reject(r){const q=r.wreq;modal({title:'Reject withdrawal request',body:`<p class="text-grey-700">${esc(r.name)} · ${esc(r.school)} · ${esc(r.major)}</p><p class="text-sm text-grey-600 mt-2">Request from the Student Portal · ${esc(q.at)}</p><p class="text-sm text-grey-800 mt-1">“${esc(q.why)}”</p><label class="block mt-4 text-sm font-medium text-grey-800">Reason <span class="text-red-600" aria-hidden="true">*</span><textarea data-swrj rows="3" dir="auto" aria-required="true" class="w-full mt-1.5 rounded-xl border border-primary-200 px-3 py-2 text-sm font-normal focus:border-primary-1000 focus:ring-0" placeholder="Why is the request rejected?"></textarea></label><p class="text-xs text-red-600 mt-1 hidden" data-swrj-e role="alert">Enter a reason.</p>`,
+ actions:[{label:'Cancel'},{label:'Reject request',cls:'btn-p',fn:()=>{const ta=$('#layer [data-swrj]'),why=(ta?.value||'').trim();if(!why){$('#layer [data-swrj-e]').classList.remove('hidden');ta.classList.add('!border-red-600');ta.focus();throw 'keep'}
+  const prev={wreq:r.wreq,wrej:r.wrej};r.wrej={why,at:'Today',by:ME,req:r.wreq};r.wreq=null;redraw();undoToast(`Withdrawal request rejected · ${r.name} stays active at ${r.school}`,()=>{Object.assign(r,prev);redraw()})}}]})}
+Object.assign(H,{saWdAcc:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r?.wreq)accept(r)},saWdRej:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r?.wreq)reject(r)},
+ saWdP:t=>{S.saT.wp=t.dataset.v==='1';PG.saSch=1;render()}});
+/* Tracker tabs: count on Exited + Pending / Confirmed chips */
+function tabs(h,base,tab){wdSeed();const q=base.filter(r=>r.pst==='Active'&&r.wreq).length,ex=base.filter(r=>r.pst==='Exited').length;if(tab!=='Exited')S.saT.wp=false;
+ h=h.replace(/(data-act="saTab" data-v="Exited"[^>]*>[\s\S]*?)(<\/button>)/,(m,a,b)=>a+(q?`<span class="pst-q" data-tip="${q} pending withdrawal request${q>1?'s':''}" aria-label="${q} pending">${q}</span>`:'')+b+(tab==='Exited'?`<span class="fu-chips pst-subs"><span class="w-px h-6 bg-primary-200 mr-1"></span>${[[1,'Pending',q,'is-o'],[0,'Confirmed',ex,'']].map(([v,l,c,x])=>`<span role="button" tabindex="0" aria-pressed="${!!v===!!S.saT.wp}" class="fu-chip ${x}${!!v===!!S.saT.wp?' on':''}" data-act="saWdP" data-v="${v}">${l}<span class="text-xs pst-sn">${c}</span></span>`).join('')}</span>`:''));
+ return h}
+const btns=(r,sm)=>`<span class="flex items-center gap-1.5"><button type="button" class="btn ${sm?'!h-9 px-3 text-sm':'h-9 px-3 !text-sm'} !bg-red-100 !text-red-700 !border-red-100 hover:!bg-red-200 whitespace-nowrap" data-act="saWdAcc" data-id="${r.id}">Review and accept</button><button type="button" class="btn ${sm?'!h-9 px-3 text-sm':'h-9 px-3 !text-sm'} !bg-grey-100 !text-grey-800 !border-grey-100 hover:!bg-grey-200" data-act="saWdRej" data-id="${r.id}">Reject</button></span>`;
+const cols=()=>[UA_C.st,UA_C.prog,{k:'stg',label:'Current stage',w:150,r:r=>`<span class="text-sm text-grey-900">${esc(r.stg)}</span>`},{k:'wq',label:'Request',w:320,r:r=>`<div class="leading-tight min-w-0 max-w-[288px] overflow-hidden"><span class="cell text-grey-900 truncate block" title="${esc(r.wreq.why)}">“${esc(r.wreq.why)}”</span><span class="sub2">From the Student Portal · ${esc(r.wreq.at)}</span></div>`},UA_C.asg,{k:'act',label:'Action',w:270,r:r=>btns(r,1)}];
+window.__saWd={tabs,cols};
+/* side profile: request banner under the header card (same as CE) */
+function ban(){if(S.pv.kind!=='sch'||!S.pv.open)return;const r=rec(S.pv.open),d=$('#pv-layer .pv-drawer');if(!d)return;d.querySelectorAll('.wd-ban').forEach(x=>x.remove());if(!r||r.pst!=='Active'||!r.wreq)return;
+ const h=`<div class="wd-ban is-side" role="region" aria-label="Withdrawal request"><span class="wd-ban-i">${vx('logout',20,'#C81E1E')}</span><div class="min-w-0 flex-1"><div class="wd-ban-t">Withdrawal requested · ${esc(r.school)}</div><div class="wd-ban-s">From the Student Portal · ${esc(r.wreq.at)}</div><p class="wd-ban-q">“${esc(r.wreq.why)}”</p></div><div class="wd-ban-a"><button type="button" class="btn btn-w h-9 px-3 !text-sm" data-act="saWdRej" data-id="${r.id}">Reject</button><button type="button" class="btn btn-red h-9 px-3 !text-sm" data-act="saWdAcc" data-id="${r.id}">Review and accept</button></div></div>`;
+ const card=d.querySelector('.overflow-y-auto>.card');if(card)card.insertAdjacentHTML('afterend',h)}
+{const _p=pvRender;pvRender=function(){wdSeed();const x=_p.apply(this,arguments);try{ban()}catch(e){console.warn('sa wd',e)}return x}}
+/* bell Withdrawals: Study Abroad requests assigned to you, after the CE ones */
+{const _b=bellWd;bellWd=function(){wdSeed();return [..._b.apply(this,arguments),...S.T.saSch.filter(r=>r.pst==='Active'&&r.wreq&&r.assigned===ME).map(r=>({...r,program:`${r.program} · ${r.school}`,_sa:r.id}))]}}
+document.addEventListener('click',e=>{const b=e.target.closest('.ntf [data-ntf^="wd"]');if(!b)return;const r=rec(b.dataset.id);if(!r)return;e.stopPropagation();e.preventDefault();closePop();
+ const a=b.dataset.ntf;if(a==='wdOpen'){S.saT.tab='Exited';S.saT.wp=true;S.sa.prog=r.program;location.hash='#sa/tracker';setTimeout(()=>H.saSubOpen?H.saSubOpen({dataset:{id:r.id}}):null,300);return}if(a==='wdAcc')accept(r);else reject(r)},true);
 })();
 </script>
 </body>
