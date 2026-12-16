@@ -8622,5 +8622,28 @@ const _u=undoToast;undoToast=function(msg,undo,label){if(!before||!S.T?.saSch)re
 /* 16 Dec: a required field's error clears as soon as you type in it (stage dialogs) */
 document.addEventListener('input',e=>{const el=e.target;if(!el.closest?.('#layer')||!el.matches('[data-uf]')||!el.value)return;el.classList.remove('!border-red-500');const m=el.parentElement.querySelector('.ua-err');if(m)m.remove()});
 </script>
+<script>
+/* 16 Dec 10:20 (Saeed): every date / time field opens its picker on click, not only typing (all dialogs, drawers and forms) */
+(()=>{const MO=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+let pop=null,inp=null;const close=()=>{pop?.remove();pop=null;inp=null};
+const draw=(y,m)=>{const v=inp.value,today=iso(new Date()),mn=inp.min||'',mx=inp.max||'';const first=new Date(y,m,1),start=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ let cells='';for(let i=0;i<start;i++)cells+='<span></span>';for(let d=1;d<=days;d++){const s=iso(new Date(y,m,d)),off=(mn&&s<mn)||(mx&&s>mx),on=s===v;cells+=`<button type="button" data-dp="${s}" ${off?'disabled':''} class="h-9 rounded-lg text-sm tnum ${on?'bg-primary-1000 text-white font-semibold':off?'text-grey-400 cursor-not-allowed':s===today?'text-primary-1000 font-semibold ring-1 ring-inset ring-primary-300 hover:bg-primary-100':'text-grey-900 hover:bg-primary-100'}">${d}</button>`}
+ pop.innerHTML=`<div class="flex items-center justify-between mb-2"><button type="button" class="iconbtn !w-8 !h-8 !rounded-lg" data-dpm="-1" aria-label="Previous month">${ic('chevL',16)}</button><span class="text-sm font-semibold text-grey-1000">${MO[m]} ${y}</span><button type="button" class="iconbtn !w-8 !h-8 !rounded-lg" data-dpm="1" aria-label="Next month">${ic('chevR',16)}</button></div>
+  <div class="grid grid-cols-7 gap-1 text-center text-xs text-grey-500 mb-1">${['Mo','Tu','We','Th','Fr','Sa','Su'].map(x=>`<span>${x}</span>`).join('')}</div><div class="grid grid-cols-7 gap-1">${cells}</div>
+  <div class="flex items-center justify-between mt-2 pt-2 border-t border-primary-100"><button type="button" class="text-sm font-medium text-grey-600 hover:underline" data-dpx>Clear</button><button type="button" class="text-sm font-medium text-primary-1000 hover:underline" data-dp="${today}" ${(mn&&today<mn)||(mx&&today>mx)?'disabled':''}>Today</button></div>`;pop.dataset.y=y;pop.dataset.m=m};
+const set=v=>{inp.value=v;inp.dispatchEvent(new Event('input',{bubbles:true}));inp.dispatchEvent(new Event('change',{bubbles:true}));const i=inp;close();i.focus()};
+const open=i=>{close();inp=i;pop=document.createElement('div');pop.className='fixed z-[400] w-[288px] rounded-xl border border-primary-200 bg-white shadow-xl p-3';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Choose date');
+ const d=i.value?new Date(i.value+'T00:00'):new Date();document.body.appendChild(pop);draw(d.getFullYear(),d.getMonth());const r=i.getBoundingClientRect(),h=pop.offsetHeight;
+ pop.style.left=Math.max(8,Math.min(r.left,innerWidth-296))+'px';pop.style.top=(r.bottom+6+h>innerHeight-8?Math.max(8,r.top-6-h):r.bottom+6)+'px';
+ pop.addEventListener('mousedown',e=>e.preventDefault());
+ pop.addEventListener('click',e=>{e.stopPropagation();let x;if(x=e.target.closest('[data-dpm]')){let y=+pop.dataset.y,m=+pop.dataset.m+ +x.dataset.dpm;if(m<0){m=11;y--}if(m>11){m=0;y++}draw(y,m);return}if(x=e.target.closest('[data-dp]'))return x.disabled||set(x.dataset.dp);if(e.target.closest('[data-dpx]'))set('')})};
+document.addEventListener('click',e=>{if(pop&&!pop.contains(e.target)&&e.target!==inp)close();const i=e.target.closest?.('input[type=date],input[type=time],input[type=datetime-local],input[type=month]');if(!i||i.disabled||i.readOnly)return;
+ if(i.type==='date'){e.preventDefault();open(i);return}try{i.showPicker()}catch(_){}},true);
+document.addEventListener('keydown',e=>{if(pop&&e.key==='Escape'){e.stopPropagation();close()}if(e.key==='Enter'||e.key===' '){const i=document.activeElement;if(i?.type==='date'&&!pop&&e.key===' '){e.preventDefault();open(i)}}},true);
+addEventListener('scroll',e=>{if(pop&&!pop.contains(e.target))close()},true);addEventListener('resize',close);
+})();
+{const s=document.createElement('style');s.textContent='input[type=date],input[type=time],input[type=datetime-local],input[type=month]{cursor:pointer}input[type=date]::-webkit-calendar-picker-indicator{pointer-events:none;cursor:pointer;opacity:.75}input[type=time]::-webkit-calendar-picker-indicator,input[type=datetime-local]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.75}';document.head.appendChild(s)}
+</script>
 </body>
 </html>
