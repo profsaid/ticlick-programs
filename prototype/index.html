@@ -7706,7 +7706,7 @@ const SS_2=r=>r.ss==='Fixing'?(r.fixNote||''):r.ss==='Accepted'?'Waiting for stu
 const SS_HEX={'Waiting invoice':'#C27803','Waiting payment':'#1C64F2','Deferred':'#7E3AF2','Waitlisted':'#C27803','Interview requested':'#1C64F2','More info requested':'#D03801','Waiting commission':'#C27803','Joined':'#057A55','In progress':'#1C64F2','Pending review':'#FF5A1F','Fixing':'#E02424','Waiting school decision':APP_HEX['Sent by partner'],'Accepted':APP_HEX['Approved'],'Offer accepted':APP_HEX['Approved'],'Rejected':'#E02424','Deposit due':APP_HEX['Sent by partner'],'Deposit paid':APP_HEX['Approved']};
 const ssWord=r=>{if(!r.ss)return '<span class="text-grey-500">—</span>';const c=SS_HEX[r.ss]||'#827599';return `<span class="inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap" style="color:${c}"><span class="w-2 h-2 rounded-full shrink-0" style="background:${c}" aria-hidden="true"></span>${esc(r.ss)}</span>`};
 const ssCell=r=>{const s2=SS_2(r);return `<div class="flex flex-col items-start justify-center gap-0.5 min-w-0">${ssWord(r)}${s2?`<span class="text-xs text-grey-600 truncate max-w-full" title="${esc(s2)}">${esc(s2)}</span>`:''}</div>`};
-const SSC={k:'ss',label:'Status',sort:1,w:230,r:r=>r.ss?ssCell(r):dashC};
+const SSC={k:'ss',label:'Status',sort:1,w:230,r:r=>r.ss?`<button type="button" class="text-left rounded-md -mx-1 px-1 hover:bg-primary-50" data-act="saSsGo" data-id="${r.id}" data-tip="Open in the side profile">${ssCell(r)}</button>`:dashC};
 const TAB_IC={Shortlist:'tc-lead',Preparing:'tc-application','Uni Application':'document-upload','Final Offer':'medal-star',Offer:'tc-offer-letter',Deposit:'money',Accommodation:'tc-accommodation',Visa:'tc-visa',Flight:'tc-flight-info',Join:'tc-enrolled',Completed:'tick-square'};
 /* 14 Dec 19:23/19:43 (Saeed): icons on every Study Abroad Tracker tab — fixed stages only; T-010 (no icons) stays for the CE Tracker */
 /* 15 Dec 16:10 (Saeed): Completed and Exited tabs look like the CE Tracker ones — divider, green tick / red exit icon, coloured text and count */
@@ -8890,6 +8890,12 @@ const showSubs=()=>{const row=document.querySelector('.tbl-page .tabrow');if(!ro
  if(to!==row.scrollLeft)row.scrollTo({left:to,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});row.addEventListener('scroll',()=>{tabX=row.scrollLeft},{passive:true})};
 {const _r=render;render=function(){const row=document.querySelector('.tbl-page .tabrow');if(row)tabX=row.scrollLeft;const x=_r.apply(this,arguments);try{showSubs()}catch(e){}return x}}
 })();
+</script>
+<script>
+/* 16 Dec 13:34 (Saeed): a status in the table opens the side profile and scrolls to that stage's section */
+(()=>{H.saSsGo=(t,e)=>{e?.stopPropagation?.();e?.preventDefault?.();const r=S.T.saSch.find(x=>x.id===t.dataset.id);if(!r)return;H.saSubOpen({dataset:{id:r.id}});
+ let n=0;const go=()=>{const c=document.querySelector(`#pv-layer [data-card="${r.pst==='Exited'?'Exit':r.pst==='Completed'?'Join':r.stg}"]`);if(!c){if(n++<20)return setTimeout(go,60);return}
+  c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});c.animate([{boxShadow:'0 0 0 3px #FECD99'},{boxShadow:'0 0 0 3px #FECD99',offset:.7},{boxShadow:'0 0 0 0 rgba(254,205,153,0)'}],{duration:1400,easing:'ease-out'})};setTimeout(go,120)};})();
 </script>
 </body>
 </html>
