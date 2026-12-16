@@ -8758,7 +8758,7 @@ window.saFinalDlg=r=>{const nx=A.nextOf(r)||'Visa',c=SA_DATA?.c?.[r.cc]||r.cc||'
  modal({wide:1,title:'Record final offer',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}<br>${esc([c,r.intake?'Starts '+r.intake:''].filter(Boolean).join(' · '))}</p>
   ${uaF('Final approval on *',uaIn('date',uaAdd(0),'data-uf="fo"'))}
   <div class="flex flex-col gap-2"><span class="text-sm font-semibold text-grey-1000">Documents from the school</span>
-   <div class="rounded-xl bg-primary-50 p-3 flex items-center gap-3"><span class="text-sm font-medium text-grey-900 shrink-0">Final approval letter *</span><div class="flex-1 min-w-0">${uaFile('Attach the letter','fol')}</div></div>
+   <div class="rounded-xl bg-primary-50 p-3 flex flex-col gap-2"><span class="text-sm font-medium text-grey-900">Final approval letter *</span><div class="min-w-0">${uaFile('Attach the letter','fol')}</div></div>
    <div class="flex flex-col gap-2" data-fdl>${row(def)}</div>
    <button type="button" class="h-10 self-start px-1 inline-flex items-center gap-2 text-sm font-medium text-primary-1000 hover:underline" data-fda>${ic('plus',16,'#5B31AA')}Add another document</button></div>
   <p class="text-xs text-grey-600">Shown to the student in the portal.</p></div>`,
