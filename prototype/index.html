@@ -1081,10 +1081,10 @@ function toast(m,o={}){document.querySelector('.tst-s')?.remove();const t=docume
  if(o.undo)t.querySelector('button').onclick=()=>{o.undo();t.remove();toast('Undone')};
  clearTimeout(toastT);toastT=setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),180)},o.undo?5000:2600)}
 let bigT=0;
-function bigToast(msg,undo,o={}){document.querySelector('.tst-b')?.remove();const t=document.createElement('div');t.className='tst-b';t.setAttribute('role','status');t.setAttribute('aria-live','polite');const ms=o.ms||6000;
- t.innerHTML=`<span class="tst-i ${o.danger?'dng':''} ${o.tone?'tn-'+o.tone:''}">${o.svg||(o.icon==='archive'?ARCH_ICO:ic(o.icon||'tickCircle',20,o.danger?'#E02424':'#0E9F6E'))}</span><div class="min-w-0 flex-1"><div class="tst-m">${esc(msg)}</div>${o.sub?`<div class="tst-sub">${esc(o.sub)}</div>`:''}</div>${undo?`<button type="button" class="tst-u">${esc(o.label||'Undo')}</button>`:''}<button type="button" class="tst-x" aria-label="Dismiss">${ic('x',14)}</button><span class="tst-bar" style="animation-duration:${ms}ms${o.bar?';background:'+o.bar:''}"></span>`;
+function bigToast(msg,undo,o={}){document.querySelector('.tst-b')?.remove();const t=document.createElement('div');t.className='tst-b'+(o.view?' has-v':'');t.setAttribute('role','status');t.setAttribute('aria-live','polite');const ms=o.ms||6000;
+ t.innerHTML=`<span class="tst-i ${o.danger?'dng':''} ${o.tone?'tn-'+o.tone:''}">${o.svg||(o.icon==='archive'?ARCH_ICO:ic(o.icon||'tickCircle',20,o.danger?'#E02424':'#0E9F6E'))}</span><div class="min-w-0 flex-1"><div class="tst-m">${esc(msg)}</div>${o.sub?`<div class="tst-sub">${esc(o.sub)}</div>`:''}</div>${o.view?`<button type="button" class="tst-u tst-v">${esc(o.view[0])}</button>`:''}${undo?`<button type="button" class="tst-u">${esc(o.label||'Undo')}</button>`:''}<button type="button" class="tst-x" aria-label="Dismiss">${ic('x',14)}</button><span class="tst-bar" style="animation-duration:${ms}ms${o.bar?';background:'+o.bar:''}"></span>`;
  document.body.appendChild(t);const close=()=>{clearTimeout(bigT);t.classList.add('out');setTimeout(()=>t.remove(),200)};
- t.querySelector('.tst-x').onclick=close;if(undo)t.querySelector('.tst-u').onclick=()=>{undo();close();toast('Undone')};
+ t.querySelector('.tst-x').onclick=close;if(o.view)t.querySelector('.tst-v').onclick=()=>{close();o.view[1]()};if(undo)t.querySelector('.tst-u:not(.tst-v)').onclick=()=>{undo();close();toast('Undone')};
  let left=ms,start=Date.now();const arm=()=>{start=Date.now();bigT=setTimeout(close,left)};clearTimeout(bigT);arm();
  t.addEventListener('mouseenter',()=>{clearTimeout(bigT);left-=Date.now()-start;t.classList.add('hold')});t.addEventListener('mouseleave',()=>{t.classList.remove('hold');arm()})}
 function closePop(){$$('.popover,.pop2').forEach(p=>p.remove());$$('[aria-expanded=true]').forEach(b=>b.setAttribute('aria-expanded','false'))}
@@ -8596,6 +8596,26 @@ document.addEventListener('click',e=>{const w=e.target.closest('[data-mp]');if(!
  if(e.target.closest('[data-mpb]')){e.preventDefault();box.innerHTML?box.innerHTML='':draw();return}
  const yb=e.target.closest('[data-mpy]');if(yb&&!yb.disabled){w.dataset.y=yb.dataset.mpy;draw();return}
  const mb=e.target.closest('[data-mpm]');if(mb&&!mb.disabled){w.dataset.v=mb.dataset.mpm;const t=w.querySelector('[data-mpt]');t.textContent=w.dataset.v;t.className='flex-1 text-grey-1000';box.innerHTML='';w.querySelector('.ua-err')?.remove();w.querySelector('[data-mpb]').classList.remove('!border-red-500')}},true);
+})();
+</script>
+<script>
+/* 16 Dec 10:03 (Saeed): every Study Abroad toast that moves an application to another stage (or to Completed / Exited)
+   gets a "View in <stage>" button: opens that Tracker tab and page, scrolls to the row and highlights it for a second */
+(()=>{let before=null;const key=r=>r.stg+'|'+r.pst;
+const snapAll=()=>{if(!S.T?.saSch)return;before=new Map(S.T.saSch.map(r=>[r.id,key(r)]))};
+document.addEventListener('click',snapAll,true);document.addEventListener('keydown',e=>{if(e.key==='Enter')snapAll()},true);
+const tabOf=r=>r.pst==='Active'?r.stg:r.pst;
+window.saViewRec=id=>{const r=S.T.saSch.find(x=>x.id===id);if(!r)return;S.pv.open&&H.pvClose?.();S.sa.prog=r.program;S.saT.tab=tabOf(r);S.saT.wp=0;if(route!=='sa/tracker')navigate('sa/tracker');PG.saSch=1;render();
+ const L=LIST.saSch?LIST.saSch():[],i=L.findIndex(x=>x.id===id),ps=+(PS.saSch||25);if(i>=0){PG.saSch=Math.floor(i/ps)+1;render()}
+ requestAnimationFrame(()=>{const tr=document.querySelector(`tbody tr[data-id="${id}"]`);if(!tr){toast('The application is hidden by the current search or filters');return}
+  tr.scrollIntoView({block:'center',behavior:'smooth'});tr.classList.remove('sa-hl');void tr.offsetWidth;tr.classList.add('sa-hl');setTimeout(()=>tr.classList.remove('sa-hl'),1200)})};
+const st=document.createElement('style');st.textContent=`@keyframes saHl{0%,70%{background:#EDE7F6}100%{background:transparent}}@keyframes saHlb{0%,70%{box-shadow:inset 3px 0 0 #5B31AA}100%{box-shadow:inset 3px 0 0 transparent}}
+ tbody tr.sa-hl>td{animation:saHl 1.2s ease-out}tbody tr.sa-hl>td:first-child{animation:saHl 1.2s ease-out,saHlb 1.2s ease-out}
+ .tst-b.has-v{width:540px}.tst-b .tst-u{white-space:nowrap}.tst-v{margin-right:-4px}@media (prefers-reduced-motion:reduce){tbody tr.sa-hl>td{animation:none;background:#EDE7F6}}`;document.head.appendChild(st);
+const _u=undoToast;undoToast=function(msg,undo,label){if(!before||!S.T?.saSch)return _u.apply(this,arguments);
+ const moved=S.T.saSch.filter(r=>before.has(r.id)&&before.get(r.id)!==key(r));before=null;if(!moved.length)return _u.apply(this,arguments);
+ const r=moved[0],lab=moved.length>1?`View in ${tabOf(r)}`:`View in ${tabOf(r)}`;
+ bigToast(msg,undo,{label:label||'Undo',danger:/Trash|deleted|removed/.test(msg),icon:/archiv/i.test(msg)?'archive':'tickCircle',view:[lab,()=>saViewRec(r.id)]})};
 })();
 </script>
 </body>
