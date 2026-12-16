@@ -8881,8 +8881,10 @@ Object.assign(UA_C,{
 UA_C.by={...UA_C.by,label:'Closed by'};
 
 /* ---------- sub-tabs (Exited: Pending / Confirmed) in their own row under the tabs, always visible */
-const moveSubs=()=>document.querySelectorAll('.tabrow .pst-subs').forEach(s=>{const row=s.closest('.tabrow');s.querySelectorAll(':scope > .w-px').forEach(x=>x.remove());const w=document.createElement('div');w.className='px-4 pt-3 flex items-center gap-2 text-sm text-grey-600 sub-row';w.innerHTML='<span>Show</span>';w.appendChild(s);s.classList.remove('pst-subs');s.style.marginLeft='0';row.insertAdjacentElement('afterend',w)});
-{const _r=render;render=function(){const x=_r.apply(this,arguments);try{moveSubs()}catch(e){}return x}}
+/* sub-tabs stay in the tab row (as designed); the tab row scrolls sideways and brings them into view */
+{const st=document.createElement('style');st.textContent='.tabrow:has(.pst-subs){overflow-x:auto;scrollbar-width:thin}';document.head.appendChild(st)}
+const showSubs=()=>document.querySelectorAll('.tabrow .pst-subs').forEach(s=>{const row=s.closest('.tabrow');row.style.overflowX='auto';const rr=row.getBoundingClientRect(),sr=s.getBoundingClientRect();if(sr.right>rr.right-8||sr.left<rr.left)row.scrollLeft+=sr.right-rr.right+16});
+{const _r=render;render=function(){const x=_r.apply(this,arguments);try{requestAnimationFrame(showSubs)}catch(e){}return x}}
 })();
 </script>
 </body>
