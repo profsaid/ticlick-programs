@@ -7643,7 +7643,7 @@ function step(r){
 function move(r,to,patch={}){const prev={...r};Object.assign(r,patch,{stg:to,upd:'Just now'});render();undoToast(`${r.name}: moved to ${to}`,()=>{for(const k in r)delete r[k];Object.assign(r,prev);render()})}
 /* 15 Dec 18:08 (Saeed): Flight stage action = Add flight info (arrival required, return optional — same data as the CE flight info) → next stage */
 function flDlg(r){const F=flOf(r),a=F.arr||{},b=F.ret||{},nx=nextOf(r),retOn=!!(b.date||b.no||b.air);
- const ico=(ret)=>`<span class="w-11 h-11 rounded-full bg-white grid place-items-center shrink-0 text-primary-1000">${ret?window.FL_TAKEOFF:window.FL_LANDING}</span>`;
+ const ico=(ret)=>`<span class="w-11 h-11 rounded-full bg-white grid place-items-center shrink-0 text-primary-1000">${ret?`<span style="display:inline-flex;transform:scaleX(-1)">${window.FL_LANDING}</span>`:window.FL_TAKEOFF}</span>`;
  const head=(w,t2,s2,tog)=>`<div class="flex items-center gap-3">${ico(w==='ret')}<span class="min-w-0 flex-1"><span class="block text-base font-medium text-grey-1000">${t2}</span><span class="block text-sm text-grey-600">${s2}</span></span>${tog||''}</div>`;
  const fields=(w,f,req)=>`<div class="flex flex-col gap-4 ${w==='ret'&&!retOn?'hidden':''}" data-flw="${w}">${uaF('Flight Number',uaIn('text',f.no||'',`data-uf="${w}no" placeholder="e.g. AF006"`))}${uaF('Arrival Airport',uaIn('text',f.air||'',`data-uf="${w}air" placeholder="e.g. New York JFK"`))}${uaGrid(uaF('Arrival Date'+(req?' *':''),uaIn('date',f.date||'',`data-uf="${w}d"`)),uaF('Arrival Time',uaIn('time',f.time||'',`data-uf="${w}t"`)))}</div>`;
  modal({wide:1,title:'Add flight info',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}</p>
