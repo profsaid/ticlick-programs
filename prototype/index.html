@@ -7608,7 +7608,7 @@ function seed(){uaSeed();prioOnce();S.T.saSch.forEach((r,i)=>{if(r.stg)return no
 /* 14 Dec review: a record closed by any dialog (school rejected, student declined, other offers withdrawn, agency rejected) goes to Exited with its reason; Enrolled = Completed; no deferral data (Defer = Exit) */
 /* stage statuses (ss), 14 Dec 19:20 / 19:39 (Saeed): Application = In progress · Pending review · Fixing (→ Approved & submitted = Offer);
    Offer = Waiting school decision · Accepted (waiting student decision) · Offer accepted · Rejected; Deposit = Deposit due · Deposit paid */
-function ssSeed(r,n){if(r.stg==='Preparing')r.ss=n%7===3?'Fixing':['In progress','Pending review'][n%2];if(r.ss==='Fixing')r.fixNote=r.fixNote||['Passport copy is not clear','Personal statement is missing','Transcript needs a stamp'][n%3];
+function ssSeed(r,n){if(r.stg==='Preparing'){const k=(n>>4)+n%13;r.ss=k%7===3?'Fixing':k%3===0?'Pending review':'In progress'}if(r.ss==='Fixing')r.fixNote=r.fixNote||['Passport copy is not clear','Personal statement is missing','Transcript needs a stamp'][n%3];
  else if(r.stg==='Offer')r.ss=r.status==='Submitted'?(n%6===0?'Rejected':'Waiting school decision'):'Accepted';
  else if(r.stg==='Deposit'){if(r.status==='Confirmed'){r.dep=r.dep||1500;r.depPaid=1}r.ss=r.depPaid?'Deposit paid':'Deposit due';if(!r.dep)r.dep=1500}}
 function norm(r){if(r.pst==='Active'&&r.stg==='Preparing'&&r.status==='Submitted')Object.assign(r,{stg:'Offer',ss:'Waiting school decision'});
