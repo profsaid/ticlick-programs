@@ -8882,7 +8882,7 @@ UA_C.by={...UA_C.by,label:'Closed by'};
 
 /* ---------- sub-tabs (Exited: Pending / Confirmed) in their own row under the tabs, always visible */
 /* sub-tabs stay in the tab row (as designed); the tab row scrolls sideways and brings them into view */
-{const st=document.createElement('style');st.textContent='.tabrow:has(.pst-subs){overflow-x:auto;scrollbar-width:thin}';document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent='.tabrow{overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}.tabrow::-webkit-scrollbar{display:none;width:0;height:0}';document.head.appendChild(st)}
 /* 12:09 (Saeed): smooth sideways move — the row keeps its last position across renders, then glides to the sub-tabs */
 let tabX=0;
 const showSubs=()=>{const row=document.querySelector('.tbl-page .tabrow');if(!row)return;row.style.overflowX='auto';row.style.scrollBehavior='auto';row.scrollLeft=tabX;
