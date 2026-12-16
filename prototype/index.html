@@ -8428,12 +8428,12 @@ window.saDepDlg=r=>{const nx=nextOf(r)||'Final Offer',back2=A.STG.indexOf('Uni A
  const part={
   'Accepts':()=>`<div class="flex flex-col gap-4">${uaGrid(uaF('Deposit amount *',uaIn('text',r.depAmt||(r.dep?uaMoney(r,r.dep):''),'data-uf="dam"')),uaF('Paid on *',uaIn('date',uaAdd(0),'data-uf="dpo"')))}${uaF('Receipt (optional)',uaFile('Attach receipt','drc'))}${uaNote(`After saving, the deposit is sent to the school and the application moves to <b>${esc(nx)}</b>.`)}</div>`,
   'Declines':()=>`<div class="flex flex-col gap-4">${uaF('Note (optional)',ta('dnn','Why the student declined'))}${uaNote('After saving, the application moves to <b>Exited · Declined by student</b>.')}</div>`,
-  'Asks to defer':()=>`<div class="flex flex-col gap-4">${uaF('Which intake does the student want instead? *',radios('di',intakes(r),''))}${uaF('Reason (optional)',uaIn('text','','data-uf="dr" placeholder="For example visa timing or funding"'))}${uaNote(`After saving, the application goes back to <b>${esc(back2)}</b> with the status <b>Deferred</b>. The intake only changes if the school approves.`)}</div>`};
+  'Asks to defer':()=>`<div class="flex flex-col gap-4">${uaF('Which intake does the student want instead? *',window.saMonthPick('di',r.intake))}${uaF('Reason (optional)',uaIn('text','','data-uf="dr" placeholder="For example visa timing or funding"'))}${uaNote(`After saving, the application goes back to <b>${esc(back2)}</b> with the status <b>Deferred</b>. The intake only changes if the school approves.`)}</div>`};
  modal({wide:1,title:'Record student decision',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.major)} · ${esc(r.school)} · ${esc(r.name)}</p>${uaF('What did the student decide? *',radios('sdd',['Accepts','Declines','Asks to defer'],'',{Accepts:'Pays the deposit',Declines:'Closes the application','Asks to defer':'A later intake'}).replace('grid grid-cols-2','grid grid-cols-1'))}<div data-sdp></div></div>`,
   actions:[{label:'Save decision',cls:'btn-p',fn:()=>{const v=uaV('sdd');if(!v){toast('Choose what the student decided');throw 'keep'}const p=snap(r);
    if(v==='Accepts'){uaReq([['[data-uf=dam]','Enter the amount'],['[data-uf=dpo]','Enter the payment date']]);toStage(r,nx,{ss:'',depPaid:1,depAmt:uaVal('dam'),depOn:uaVal('dpo'),depFile:fname('drc'),status:'Confirmed',detail:'Deposit paid'},`${r.name}: deposit recorded → ${nx}`);return}
    if(v==='Declines'){Object.assign(r,{pst:'Exited',xr:'Declined by student',xs:'Deposit',xn:uaVal('dnn'),was:r.status,status:'Closed',detail:'Declined by student',closedOn:uaAdd(0),closedBy:'You',ss:'',upd:'Just now'});redraw();undoToast(`${r.name}: declined → Exited`,()=>back(r,p));return}
-   const to=uaV('di');if(!to){toast('Pick the intake the student wants');throw 'keep'}toStage(r,back2,{ss:'Deferred',deferTo:to,deferWhy:uaVal('dr'),deferOn:uaAdd(0),detail:'Deferral requested'},`${r.name}: asked to defer to ${to} → ${back2} · Deferred`)}}]});
+   const to=$('#layer [data-mp="di"]')?.dataset.v||'';if(!to){const w=$('#layer [data-mp="di"]');if(w&&!w.querySelector('.ua-err')){w.querySelector('[data-mpb]').classList.add('!border-red-500');w.querySelector('[data-mpb]').insertAdjacentHTML('afterend','<span class="ua-err block mt-1 text-xs text-red-600" role="alert">Pick the month and year</span>')}throw 'keep'}toStage(r,back2,{ss:'Deferred',deferTo:to,deferWhy:uaVal('dr'),deferOn:uaAdd(0),detail:'Deferral requested'},`${r.name}: asked to defer to ${to} → ${back2} · Deferred`)}}]});
  const paint=v=>{$('#layer [data-sdp]').innerHTML=v?part[v]():'';oneBtn(v==='Accepts'?moveH(nx):v==='Declines'?exitH:v==='Asks to defer'?moveH(back2):'<span>Save decision</span>',v==='Declines')};
  paint('');onPick('sdd',paint)};
 
@@ -8581,6 +8581,21 @@ window.saWizCom=id=>{const w=S.wiz,nm=(w.info?.name||'').trim()||'New program',s
 ROUTES['sa/create/schools']=stepSchools;
 H.saWizComB=(t,e)=>{e?.stopPropagation?.();e?.preventDefault?.();saWizCom(t.dataset.id)};
 {const _p=H.wpublish;H.wpublish=function(){if(/^sa\//.test(route)){const w=S.wiz,nm=(w.info?.name||'').trim();if(nm&&w.com)Object.entries(w.com).forEach(([id,p])=>{const s=SCH(id);if(s)S.saCom[nm+'|'+s[1]]=JSON.parse(JSON.stringify(p))})}return _p.apply(this,arguments)}}
+})();
+</script>
+<script>
+/* 16 Dec 10:01 (Saeed): deferral intake = month + year from a picker (custom, no native control); only months after the current intake */
+(()=>{const M=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const parse=s=>{const m=/^(\w{3})\w*\s+(\d{4})$/.exec(String(s||'').trim());return m&&M.indexOf(m[1])>-1?{m:M.indexOf(m[1]),y:+m[2]}:null};
+const minOf=cur=>{const c=parse(cur);if(c)return c.m===11?{m:0,y:c.y+1}:{m:c.m+1,y:c.y};const d=new Date();return {m:d.getMonth(),y:d.getFullYear()}};
+const panel=(id,y,min,val)=>`<div class="mt-2 rounded-xl border border-primary-200 bg-white p-3 shadow-sm" data-mpp><div class="flex items-center justify-between mb-2"><button type="button" class="iconbtn !w-8 !h-8 !rounded-lg" data-mpy="${y-1}" ${y-1<min.y?'disabled':''} aria-label="Previous year">${ic('chevL',16)}</button><span class="text-sm font-semibold text-grey-1000 tnum">${y}</span><button type="button" class="iconbtn !w-8 !h-8 !rounded-lg" data-mpy="${y+1}" aria-label="Next year">${ic('chevR',16)}</button></div>
+ <div class="grid grid-cols-4 gap-1.5">${M.map((m,i)=>{const off=y<min.y||(y===min.y&&i<min.m),on=val===`${m} ${y}`;return `<button type="button" class="h-9 rounded-lg text-sm ${on?'bg-primary-1000 text-white font-medium':off?'text-grey-400 cursor-not-allowed':'text-grey-900 hover:bg-primary-100'}" data-mpm="${m} ${y}" ${off?'disabled':''}>${m}</button>`}).join('')}</div></div>`;
+window.saMonthPick=(id,cur)=>{const min=minOf(cur);return `<div data-mp="${id}" data-v="" data-min="${min.m},${min.y}" data-y="${min.y}"><button type="button" data-mpb class="inp w-full h-11 px-3 rounded-xl border border-primary-200 bg-white text-left text-sm inline-flex items-center gap-2"><span data-mpt class="flex-1 text-grey-500">Select month and year</span>${ic('calendar',18,'#6B7280')}</button><div data-mpw></div>${cur?`<div class="mt-1 text-xs text-grey-600">Current intake: ${esc(cur)}</div>`:''}</div>`};
+document.addEventListener('click',e=>{const w=e.target.closest('[data-mp]');if(!w)return;const [mm,my]=w.dataset.min.split(',').map(Number),min={m:mm,y:my},box=w.querySelector('[data-mpw]');
+ const draw=()=>{box.innerHTML=panel(w.dataset.mp,+w.dataset.y,min,w.dataset.v)};
+ if(e.target.closest('[data-mpb]')){e.preventDefault();box.innerHTML?box.innerHTML='':draw();return}
+ const yb=e.target.closest('[data-mpy]');if(yb&&!yb.disabled){w.dataset.y=yb.dataset.mpy;draw();return}
+ const mb=e.target.closest('[data-mpm]');if(mb&&!mb.disabled){w.dataset.v=mb.dataset.mpm;const t=w.querySelector('[data-mpt]');t.textContent=w.dataset.v;t.className='flex-1 text-grey-1000';box.innerHTML='';w.querySelector('.ua-err')?.remove();w.querySelector('[data-mpb]').classList.remove('!border-red-500')}},true);
 })();
 </script>
 </body>
