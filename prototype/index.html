@@ -7706,7 +7706,7 @@ const SS_2=r=>r.ss==='Fixing'?(r.fixNote||''):r.ss==='Accepted'?'Waiting for stu
 const SS_HEX={'Waiting invoice':'#C27803','Waiting payment':'#1C64F2','Deferred':'#7E3AF2','Waitlisted':'#C27803','Interview requested':'#1C64F2','More info requested':'#D03801','Waiting commission':'#C27803','Joined':'#057A55','In progress':'#1C64F2','Pending review':'#FF5A1F','Fixing':'#E02424','Waiting school decision':APP_HEX['Sent by partner'],'Accepted':APP_HEX['Approved'],'Offer accepted':APP_HEX['Approved'],'Rejected':'#E02424','Deposit due':APP_HEX['Sent by partner'],'Deposit paid':APP_HEX['Approved']};
 const ssWord=r=>{if(!r.ss)return '<span class="text-grey-500">—</span>';const c=SS_HEX[r.ss]||'#827599';return `<span class="inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap" style="color:${c}"><span class="w-2 h-2 rounded-full shrink-0" style="background:${c}" aria-hidden="true"></span>${esc(r.ss)}</span>`};
 const ssCell=r=>{const s2=SS_2(r);return `<div class="flex flex-col items-start justify-center gap-0.5 min-w-0">${ssWord(r)}${s2?`<span class="text-xs text-grey-600 truncate max-w-full" title="${esc(s2)}">${esc(s2)}</span>`:''}</div>`};
-const SSC={k:'ss',label:'Status',sort:1,w:230,r:r=>r.ss?`<button type="button" class="text-left rounded-md -mx-1 px-1 hover:bg-primary-50" data-act="saSsGo" data-id="${r.id}" data-tip="Open in the side profile">${ssCell(r)}</button>`:dashC};
+const SSC={k:'ss',label:'Status',sort:1,w:230,r:r=>r.ss?`<button type="button" class="text-left rounded-md -mx-1 px-1 hover:bg-primary-50" data-act="saSsGo" data-id="${r.id}">${ssCell(r)}</button>`:dashC};
 const TAB_IC={Shortlist:'tc-lead',Preparing:'tc-application','Uni Application':'document-upload','Final Offer':'medal-star',Offer:'tc-offer-letter',Deposit:'money',Accommodation:'tc-accommodation',Visa:'tc-visa',Flight:'tc-flight-info',Join:'tc-enrolled',Completed:'tick-square'};
 /* 14 Dec 19:23/19:43 (Saeed): icons on every Study Abroad Tracker tab — fixed stages only; T-010 (no icons) stays for the CE Tracker */
 /* 15 Dec 16:10 (Saeed): Completed and Exited tabs look like the CE Tracker ones — divider, green tick / red exit icon, coloured text and count */
@@ -8896,6 +8896,31 @@ const showSubs=()=>{const row=document.querySelector('.tbl-page .tabrow');if(!ro
 (()=>{H.saSsGo=(t,e)=>{e?.stopPropagation?.();e?.preventDefault?.();const r=S.T.saSch.find(x=>x.id===t.dataset.id);if(!r)return;H.saSubOpen({dataset:{id:r.id}});
  let n=0;const go=()=>{const c=document.querySelector(`#pv-layer [data-card="${r.pst==='Exited'?'Exit':r.pst==='Completed'?'Join':r.stg}"]`);if(!c){if(n++<20)return setTimeout(go,60);return}
   c.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});c.animate([{boxShadow:'0 0 0 3px #FECD99'},{boxShadow:'0 0 0 3px #FECD99',offset:.7},{boxShadow:'0 0 0 0 rgba(254,205,153,0)'}],{duration:1400,easing:'ease-out'})};setTimeout(go,120)};})();
+</script>
+<script>
+/* 16 Dec 13:53 (Saeed): hovering a status shows a card with what happened in it; click still opens the side profile at the section */
+(()=>{let card=null,tm=null,pend=null;const hide=()=>{clearTimeout(tm);pend=null;card?.remove();card=null};
+const row=(l,v)=>v?`<div class="flex items-start justify-between gap-4 text-sm py-1"><span class="text-grey-600 shrink-0">${l}</span><span class="text-grey-1000 font-medium text-right min-w-0 break-words">${v}</span></div>`:'';
+const d=v=>v?esc(uaDate(v)):'';const dt=v=>v?esc(uaDate(v.slice(0,10)))+(v.slice(11)?' · '+esc(t12(v.slice(11,16))):''):'';
+const body=r=>{const s=r.ss,a=r.intAppt||{};switch(s){
+ case 'Deferred':return row('Asked to move to',esc(r.deferTo||''))+row('Current intake',esc(r.intake||''))+row('Requested on',d(r.deferOn))+row('Reason',esc(r.deferWhy||''))+row('Waiting for','The school’s answer');
+ case 'Interview requested':return row('Interview',dt(r.intAt))+row('Title',esc(a.title||''))+row('Meeting',a.link?`${esc(a.platform||'')} · <span class="text-primary-1000">${esc(a.link.replace(/^https?:\/\//,'').slice(0,28))}</span>`:'')+row('Timezone',esc(a.tz||''))+row('Interviewer',esc(a.who?.name||''));
+ case 'Waitlisted':return row('Review date',d(r.waitDate)||'Not given')+row('Submitted',d(r.sub));
+ case 'More info requested':return row('School asked for',esc(r.infoAsk||''))+row('Due',d(r.infoDue)||'No date');
+ case 'Waiting school decision':return row('Submitted',d(r.sub))+row('Channel',esc(r.ch||''))+row('School reference',esc(r.ref||''))+row('Response expected',d(r.respBy)||'Not given')+row('Days waiting',r.sub?String(-uaDays(r.sub)):'');
+ case 'Deposit due':return row('Offer',esc(r.offer||''))+row('Deposit',esc(r.depAmt||(r.dep?uaMoney(r,r.dep):'')))+row('Student must accept by',d(r.acceptBy))+row('Offer letter',esc(r.offerFile||''));
+ case 'Fixing':return row('Your comment',esc(r.fixNote||''))+row('Waiting for','The student to fix and resubmit');
+ case 'Pending review':return row('Submitted by the student',esc(r.upd||''))+row('Next','Review the application');
+ case 'In progress':return row('Student','Filling in the application');
+ case 'Waiting invoice':return row('Joined',d(r.enr))+row('Commission',window.saPlanTxt?esc(saPlanTxt(r)):'');
+ case 'Waiting payment':case 'Waiting commission':return (r.invs||[]).map(x=>row(`Year ${x.y} · ${esc(x.no)}`,x.paid?`<span class="text-green-700">Paid</span>`:`${esc((x.cur||r.cur||'')+Math.round(x.amt-(x.paidAmt||0)).toLocaleString())} due ${d(x.u)}`)).join('');
+ default:return row('Last update',esc(r.upd||''))}};
+document.addEventListener('mouseover',e=>{const b=e.target.closest?.('[data-act="saSsGo"]');if(!b){if(card&&!e.target.closest?.('.ss-hc'))hide();return}if(card&&card.dataset.id===b.dataset.id||pend===b.dataset.id)return;hide();pend=b.dataset.id;
+ tm=setTimeout(()=>{pend=null;const r=S.T.saSch.find(x=>x.id===b.dataset.id);if(!r)return;const h=body(r);card=document.createElement('div');card.className='ss-hc fixed z-[300] w-[300px] rounded-xl border border-primary-200 bg-white shadow-xl p-3.5';card.dataset.id=r.id;card.setAttribute('role','tooltip');
+  card.innerHTML=`<div class="flex items-center justify-between gap-2 mb-1.5"><span class="text-sm font-semibold text-grey-1000">${A_ss(r)}</span><span class="text-xs text-grey-500">${esc(r.stg)}</span></div>${h||'<div class="text-sm text-grey-600">No details yet.</div>'}<div class="mt-2 pt-2 border-t border-primary-100 text-xs text-primary-1000 font-medium">Click to open in the side profile</div>`;
+  document.body.appendChild(card);const rc=b.getBoundingClientRect(),ch=card.offsetHeight;card.style.left=Math.max(8,Math.min(rc.left,innerWidth-308))+'px';card.style.top=(rc.bottom+6+ch>innerHeight-8?rc.top-6-ch:rc.bottom+6)+'px'},250)},true);
+document.addEventListener('scroll',hide,true);document.addEventListener('click',e=>{if(e.target.closest?.('[data-act="saSsGo"]'))hide()},true);
+const A_ss=r=>__sa.ssWord?__sa.ssWord(r):esc(r.ss);})();
 </script>
 </body>
 </html>
