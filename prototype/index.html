@@ -7586,9 +7586,10 @@ const leadTag=on=>`<button type="button" role="tab" aria-selected="${on}" class=
    Exit = 8 reasons · Rejoin = back to the stage it was in · Defer = Exit for now · Hide Visa / Accommodation / Flight only at program creation. ===== */
 (()=>{
 /* 14 Dec 19:39–19:41 (Saeed): Deposit stage after Offer; order Apply · Application · Offer · Deposit · Accommodation · Visa · Flight · Join; Deposit, Accommodation, Visa, Flight can be hidden at creation */
-const STG=['Apply','Application','Offer','Deposit','Accommodation','Visa','Flight','Join'],HIDABLE=['Deposit','Accommodation','Visa','Flight'];
+/* 16 Dec 2026 (Saeed): Shortlist (was Apply) · Preparing (was Application) · Uni Application (new) · Offer · Deposit · Final Offer (new) · Visa · Flight · Accommodation (moved) · Join */
+const STG=['Shortlist','Preparing','Uni Application','Offer','Deposit','Final Offer','Visa','Flight','Accommodation','Join'],HIDABLE=['Deposit','Accommodation','Visa','Flight'];
 const EXR8=['Rejected by school','Declined by student','Withdrawn by student','Accepted another offer','Deadline passed','Not eligible','Visa refused','Other'];
-S.saHide=S.saHide||{};S.saT=S.saT||{tab:'Apply',cf:'All'};
+S.saHide=S.saHide||{};S.saT=S.saT||{tab:'Shortlist',cf:'All'};
 const hidden=r=>S.saHide[r.program]||[];
 const stgsOf=r=>STG.filter(s=>!hidden(r).includes(s));
 const nextOf=r=>{const L=stgsOf(r),i=L.indexOf(r.stg);return i>=0&&i<L.length-1?L[i+1]:null};
@@ -7597,26 +7598,28 @@ GROUPS.sa.subs=[['track','Tracker','sa/tracker'],['docs','Documents','sa/documen
 REDIR['sa/school-applications']='sa/applications';
 /* ---- seeding: stage + participant status from the current school-application status */
 const MAPX={'Rejected by agency':'Not eligible','Rejected by school':'Rejected by school','Declined by student':'Declined by student','Withdrawn by student':'Withdrawn by student','Accepted another offer':'Accepted another offer','Deadline passed':'Deadline passed','Not eligible':'Not eligible','Visa refused':'Visa refused'};
-const STOF={Shortlisted:'Apply',Preparing:'Application',Submitted:'Offer','Offer received':'Offer','Offer accepted':'Deposit',Confirmed:'Visa',Enrolled:'Join',Closed:'Apply'};
+const STOF={Shortlisted:'Shortlist',Preparing:'Preparing',Submitted:'Offer','Offer received':'Offer','Offer accepted':'Deposit',Confirmed:'Visa',Enrolled:'Join',Closed:'Shortlist'};
 function seed(){uaSeed();prioOnce();S.T.saSch.forEach((r,i)=>{if(r.stg)return norm(r);
   const n=+String(r.id).replace(/\D/g,'')||i;
-  if(r.status==='Closed'){const w=STOF[r.was]||'Application';Object.assign(r,{stg:w,pst:'Exited',xr:MAPX[r.detail]||MAPX[r.reason]||'Other',xs:w})}
+  if(r.status==='Closed'){const w=STOF[r.was]||'Preparing';Object.assign(r,{stg:w,pst:'Exited',xr:MAPX[r.detail]||MAPX[r.reason]||'Other',xs:w})}
   else if(r.status==='Enrolled')Object.assign(r,{stg:'Join',pst:'Completed'});
-  else{let s=STOF[r.status];if(r.status==='Preparing'&&r._await)s='Apply';if(r.status==='Confirmed')s=r.doc?['Flight','Join'][n%2]:['Accommodation','Visa','Visa'][n%3];r.stg=s;r.pst='Active';ssSeed(r,n)}
+  else{let s=STOF[r.status];if(r.status==='Preparing'&&r._await)s='Shortlist';if(r.status==='Confirmed')s=r.doc?['Flight','Accommodation','Join'][n%3]:['Final Offer','Visa','Visa'][n%3];if(s==='Preparing'&&n%4===1)s='Uni Application';r.stg=s;r.pst='Active';ssSeed(r,n)}
   if(!stgsOf(r).includes(r.stg)&&r.pst==='Active')r.stg=stgsOf(r)[0];norm(r)})}
 /* 14 Dec review: a record closed by any dialog (school rejected, student declined, other offers withdrawn, agency rejected) goes to Exited with its reason; Enrolled = Completed; no deferral data (Defer = Exit) */
 /* stage statuses (ss), 14 Dec 19:20 / 19:39 (Saeed): Application = In progress · Pending review · Fixing (→ Approved & submitted = Offer);
    Offer = Waiting school decision · Accepted (waiting student decision) · Offer accepted · Rejected; Deposit = Deposit due · Deposit paid */
-function ssSeed(r,n){if(r.stg==='Application')r.ss=n%7===3?'Fixing':['In progress','Pending review'][n%2];if(r.ss==='Fixing')r.fixNote=r.fixNote||['Passport copy is not clear','Personal statement is missing','Transcript needs a stamp'][n%3];
+function ssSeed(r,n){if(r.stg==='Preparing')r.ss=n%7===3?'Fixing':['In progress','Pending review'][n%2];if(r.ss==='Fixing')r.fixNote=r.fixNote||['Passport copy is not clear','Personal statement is missing','Transcript needs a stamp'][n%3];
  else if(r.stg==='Offer')r.ss=r.status==='Submitted'?(n%6===0?'Rejected':'Waiting school decision'):'Accepted';
  else if(r.stg==='Deposit'){if(r.status==='Confirmed'){r.dep=r.dep||1500;r.depPaid=1}r.ss=r.depPaid?'Deposit paid':'Deposit due';if(!r.dep)r.dep=1500}}
-function norm(r){if(r.pst==='Active'&&r.stg==='Application'&&r.status==='Submitted')Object.assign(r,{stg:'Offer',ss:'Waiting school decision'});
+function norm(r){if(r.pst==='Active'&&r.stg==='Preparing'&&r.status==='Submitted')Object.assign(r,{stg:'Offer',ss:'Waiting school decision'});
  /* 15 Dec 17:01 (Saeed): Offer has no student decision — school accepts → next stage; school rejects → Exited · Rejected by school */
  if(r.pst==='Active'&&r.stg==='Offer'){if(r.ss==='Rejected')Object.assign(r,{pst:'Exited',xr:'Rejected by school',xs:'Offer',was:r.status,status:'Closed',detail:'Rejected by school',closedOn:r.closedOn||uaAdd(0)});else if(['Accepted','Offer accepted'].includes(r.ss)){Object.assign(r,{ss:'',status:'Offer accepted',detail:'Accepted by school'});r.stg=nextOf(r)||r.stg;ssSeed(r,0)}}
- {const OK={Application:['In progress','Pending review','Fixing'],Offer:['Waiting school decision'],Deposit:['Deposit due','Deposit paid']}[r.stg];if(r.pst==='Active'&&OK&&!OK.includes(r.ss))r.ss=r.stg==='Deposit'&&r.depPaid?'Deposit paid':OK[0]}
+ if(r.pst==='Active'&&r.stg==='Deposit'&&(r.depPaid||r.ss==='Deposit paid')){r.stg=nextOf(r)||r.stg;r.ss=''}
+ if(r.pst==='Active'&&r.stg==='Uni Application'&&r.ss!=='Deferred')r.ss='';
+ {const OK={Preparing:['In progress','Pending review','Fixing'],Offer:['Waiting school decision','Waitlisted','Interview requested','More info requested'],Deposit:['Deposit due']}[r.stg];if(r.pst==='Active'&&OK&&!OK.includes(r.ss))r.ss=OK[0]}
  if(r.status==='Closed'&&r.pst==='Active')Object.assign(r,{pst:'Exited',xr:MAPX[r.detail]||MAPX[r.reason]||'Other',xs:r.stg,closedOn:r.closedOn||uaAdd(0)});
  else if(r.status==='Enrolled'&&r.pst==='Active'&&r.ss!=='Waiting commission')Object.assign(r,{stg:'Join',pst:'Completed'});
- if(r.deferTo||r.detail==='Deferral requested'||r.detail==='Deferred by school'){r.deferTo='';r.detail=r.detail==='Deferral requested'?'Waiting for student':r.detail==='Deferred by school'?'Waiting for school':r.detail}}
+ if(r.ss!=='Deferred'&&(r.deferTo||r.detail==='Deferral requested'||r.detail==='Deferred by school')){r.deferTo='';r.detail=r.detail==='Deferral requested'?'Waiting for student':r.detail==='Deferred by school'?'Waiting for school':r.detail}}
 /* priority = order applied, inside the same program */
 function prioOnce(){if(S._saPrio)return;S._saPrio=1;const g={};S.T.saSch.forEach(r=>(g[r.name+'|'+r.program]=g[r.name+'|'+r.program]||[]).push(r));Object.values(g).forEach(L=>{L.sort((a,b)=>(a.prio||9)-(b.prio||9)).forEach((r,i)=>{r.prio=i+1;r.of=L.length})})}
 const comLbl=r=>!r.com?'Without commission':r.comSt==='Received'?'Paid':r.comSt==='Invoice sent'?'Invoice created':r.pst==='Completed'||r.comSt==='Can be claimed'?'Not invoiced':'After join';
@@ -7626,11 +7629,13 @@ function step(r){
  if(r.pst==='Exited')return {l:'Rejoin',f:()=>rejoin(r),w:1};
  if(r.pst==='Completed')return null;
  const s=r.stg,st=r.status;
- if(s==='Apply'&&r._await)return {l:'Review lead',f:()=>{const a=S.T.saApps.find(x=>x.name===r.name&&x.program===r.program);if(a){S.peekU=r.id;S.peekKeep=1;saPeek(a.id)}},o:1,soft:'p'};
- if(s==='Apply')return {l:'Accept for Application',f:()=>move(r,'Application',{status:'Preparing',detail:'Collecting documents',ss:'In progress'})};
- if(s==='Application'){const ss=r.ss||'In progress';if(ss==='Pending review')return {l:'Review Application',f:()=>window.saReview(r),d:1,soft:'o'};return {none:ss,tone:ss==='Fixing'?'r':'b'}} /* 15 Dec 14:10: the status is the action */
- if(s==='Offer'){const ss=r.ss||'Waiting school decision';if(ss==='Waiting school decision')return {l:'Record decision',f:()=>window.saSchoolDec(r),d:1};}
- if(s==='Deposit'&&r.ss!=='Deposit paid')return {l:'Record deposit',f:()=>window.saDepDlg(r),d:1};
+ if(s==='Shortlist'&&r._await)return {l:'Review lead',f:()=>{const a=S.T.saApps.find(x=>x.name===r.name&&x.program===r.program);if(a){S.peekU=r.id;S.peekKeep=1;saPeek(a.id)}},o:1,soft:'p'};
+ if(s==='Shortlist')return {l:'Accept for Application',f:()=>move(r,'Preparing',{status:'Preparing',detail:'Collecting documents',ss:'In progress'})};
+ if(s==='Preparing'){const ss=r.ss||'In progress';if(ss==='Pending review')return {l:'Review Application',f:()=>window.saReview(r),d:1,soft:'o'};return {none:ss,tone:ss==='Fixing'?'r':'b'}} /* 15 Dec 14:10: the status is the action */
+ if(s==='Offer')return {l:'Record decision',f:()=>window.saSchoolDec(r),d:1};
+ if(s==='Deposit')return {l:'Record decision',f:()=>window.saDepDlg(r),d:1};
+ if(s==='Uni Application')return r.ss==='Deferred'?{l:'Record deferral answer',f:()=>window.saDeferAns(r)}:{l:'Submit',f:()=>window.saSubmitDlg(r)};
+ if(s==='Final Offer')return {l:'Record final offer',f:()=>window.saFinalDlg(r)};
  if(s==='Visa'&&!r.doc)return {l:'Add visa document',f:()=>{if(r.status!=='Confirmed')Object.assign(r,{status:'Confirmed',detail:'Waiting for confirmation document'});uaNext(r)},d:1};
  if(s==='Join'){if(r.ss==='Waiting commission')return {l:'Commission received',f:()=>comRecvDlg(r)};return {l:'Confirm join',f:()=>joinDlg(r)}}
  if(s==='Flight'&&nextOf(r))return {l:'Add flight info',f:()=>flDlg(r)};
@@ -7665,7 +7670,7 @@ function rejoin(r){const s=S.T.saSch.find(y=>y!==r&&y.name===r.name&&y.program==
 function changeDecision(r){const h=r._hist;if(!h)return toast('No decision to change');const cur={...r};for(const k in r)delete r[k];Object.assign(r,h);delete r._hist;render();undoToast(`${r.name}: last decision undone`,()=>{for(const k in r)delete r[k];Object.assign(r,cur);render()})}
 /* ---- ⋮ menu (replaces the old one: Close → Exit with 8 reasons, Rejoin, no deferral) */
 uaMenu=function(anchor,r){seed();const act=r.pst==='Active',n=nextOf(r);
- const items=[...(act&&n&&(step(r)?.d||r.stg==='Application')?[{label:(r.stg==='Application'&&r.ss!=='Pending review'?'Move to '+n+' without review':'Move to '+n),icon:'chevR'}]:[]),...(r.pst==='Exited'?[{label:'Rejoin',icon:'chevR'}]:[]),...(r._hist?[{label:'Change decision',icon:'edit'}]:[]),...(r.of>1?[{label:'Change priority',icon:'sort'}]:[]),{label:'Edit details',icon:'edit'},{label:'Send reminder',icon:'bell'},{label:'Open documents',icon:'note'},...(act?[{label:'Exit',icon:'x',danger:1}]:[])];
+ const items=[...(act&&n&&(step(r)?.d||r.stg==='Preparing')?[{label:(r.stg==='Preparing'&&r.ss!=='Pending review'?'Move to '+n+' without review':'Move to '+n),icon:'chevR'}]:[]),...(r.pst==='Exited'?[{label:'Rejoin',icon:'chevR'}]:[]),...(r._hist?[{label:'Change decision',icon:'edit'}]:[]),...(r.of>1?[{label:'Change priority',icon:'sort'}]:[]),{label:'Edit details',icon:'edit'},{label:'Send reminder',icon:'bell'},{label:'Open documents',icon:'note'},...(act?[{label:'Exit',icon:'x',danger:1}]:[])];
  openMenu(anchor,items,v=>{
   if(v.endsWith('without review'))H.saForce({dataset:{id:r.id}});else if(v.startsWith('Move to'))move(r,n);else if(v==='Rejoin')rejoin(r);else if(v==='Exit')exitDlg(r);else if(v==='Change decision')changeDecision(r);
   else if(v==='Change priority'){const grp=S.T.saSch.filter(a=>a.name===r.name&&a.program===r.program).sort((a,b)=>a.prio-b.prio);modal({wide:1,title:'Change priority',body:`<div class="flex flex-col gap-3">${uaNote(`${esc(r.name)} has ${grp.length} applications. Priority 1 is the first applied.`)}${uaF('New priority for '+esc(r.major),uaOpts('np',grp.map((_,i)=>String(i+1)),String(r.prio)))}</div>`,actions:[{label:'Cancel'},{label:'Save',cls:'btn-p',fn:()=>{const k=+uaV('np'),prev=grp.map(a=>[a,{prio:a.prio}]),rest=grp.filter(a=>a!==r);rest.splice(k-1,0,r);rest.forEach((a,i)=>a.prio=i+1);render();undoToast(`${r.name}: ${r.major} is now priority ${k}`,()=>{prev.forEach(([a,p])=>Object.assign(a,p));render()})}}]})}
@@ -7686,17 +7691,17 @@ function nxW(stg){if(Date.now()-NXC.t>400){NXC.t=Date.now();NXC.m={}}if(stg in N
 window.__saNxW=nxW;
 const COM={k:'com',label:'Commission',w:230,r:r=>window.saComCell(r)};
 const XC={k:'xr',label:'Exit reason',sort:1,w:230,r:r=>`<div class="leading-tight"><span class="pill !h-7 bg-red-100 text-red-600">${esc(r.xr||'Other')}</span>${r.xn?`<span class="sub2 mt-1 truncate">${esc(r.xn)}</span>`:''}</div>`};
-const EXTRA={Apply:['adl','tuit','fee','ch'],Application:['adl','upd'],Offer:['sub','ref','offer','dl'],Deposit:['dep','upd'],Accommodation:['upd'],Visa:['doc','upd'],Flight:[],Join:['doc','dep','upd'],Completed:['enr','doc'],Exited:[]};
-const SS_CLS={'Waiting commission':'bg-yellow-100 text-yellow-800','Joined':'bg-green-100 text-green-700','In progress':'bg-grey-100 text-grey-700','Pending review':'bg-secondary-100 text-secondary-1100','Fixing':'bg-yellow-100 text-yellow-800','Waiting school decision':'bg-blue-100 text-blue-700','Accepted':'bg-green-100 text-green-700','Offer accepted':'bg-green-100 text-green-700','Rejected':'bg-red-100 text-red-600','Deposit due':'bg-secondary-100 text-secondary-1100','Deposit paid':'bg-green-100 text-green-700'};
-const SS_SUB={'Waiting commission':'Invoice sent to the school','Joined':'','In progress':'Student is filling in','Pending review':'Waiting for your review','Fixing':'Sent back with comments','Waiting school decision':'Submitted to the school','Accepted':'Waiting for student decision','Offer accepted':'Student accepted','Rejected':'Rejected by the school','Deposit due':'Not paid yet','Deposit paid':'Paid to the school'};
+const EXTRA={Shortlist:['adl','tuit','fee','ch'],Preparing:['adl','upd'],'Uni Application':['adl','upd'],'Final Offer':['dep','upd'],Offer:['sub','ref','offer','dl'],Deposit:['dep','upd'],Accommodation:['upd'],Visa:['doc','upd'],Flight:[],Join:['doc','dep','upd'],Completed:['enr','doc'],Exited:[]};
+const SS_CLS={'Deferred':'bg-purple-100 text-purple-800','Waitlisted':'bg-yellow-100 text-yellow-800','Interview requested':'bg-blue-100 text-blue-800','More info requested':'bg-orange-100 text-orange-800','Waiting commission':'bg-yellow-100 text-yellow-800','Joined':'bg-green-100 text-green-700','In progress':'bg-grey-100 text-grey-700','Pending review':'bg-secondary-100 text-secondary-1100','Fixing':'bg-yellow-100 text-yellow-800','Waiting school decision':'bg-blue-100 text-blue-700','Accepted':'bg-green-100 text-green-700','Offer accepted':'bg-green-100 text-green-700','Rejected':'bg-red-100 text-red-600','Deposit due':'bg-secondary-100 text-secondary-1100','Deposit paid':'bg-green-100 text-green-700'};
+const SS_SUB={'Deferred':'Waiting for the school','Waitlisted':'','Interview requested':'','More info requested':'','Waiting commission':'Invoice sent to the school','Joined':'','In progress':'Student is filling in','Pending review':'Waiting for your review','Fixing':'Sent back with comments','Waiting school decision':'Submitted to the school','Accepted':'Waiting for student decision','Offer accepted':'Student accepted','Rejected':'Rejected by the school','Deposit due':'Not paid yet','Deposit paid':'Paid to the school'};
 /* 14 Dec 19:59 (Saeed: shape and alignment): one tag size, one line unless the second line adds something */
 const SS_2=r=>r.ss==='Fixing'?(r.fixNote||''):r.ss==='Accepted'?'Waiting for student decision':'';
 /* 14 Dec 19:59 (Saeed: colours): same palette and look as the CE Application status (APP_HEX) — dot + word in the status colour, no tag */
-const SS_HEX={'Waiting commission':'#C27803','Joined':'#057A55','In progress':'#1C64F2','Pending review':'#FF5A1F','Fixing':'#E02424','Waiting school decision':APP_HEX['Sent by partner'],'Accepted':APP_HEX['Approved'],'Offer accepted':APP_HEX['Approved'],'Rejected':'#E02424','Deposit due':APP_HEX['Sent by partner'],'Deposit paid':APP_HEX['Approved']};
+const SS_HEX={'Deferred':'#7E3AF2','Waitlisted':'#C27803','Interview requested':'#1C64F2','More info requested':'#D03801','Waiting commission':'#C27803','Joined':'#057A55','In progress':'#1C64F2','Pending review':'#FF5A1F','Fixing':'#E02424','Waiting school decision':APP_HEX['Sent by partner'],'Accepted':APP_HEX['Approved'],'Offer accepted':APP_HEX['Approved'],'Rejected':'#E02424','Deposit due':APP_HEX['Sent by partner'],'Deposit paid':APP_HEX['Approved']};
 const ssWord=r=>{if(!r.ss)return '<span class="text-grey-500">—</span>';const c=SS_HEX[r.ss]||'#827599';return `<span class="inline-flex items-center gap-1.5 text-sm font-medium whitespace-nowrap" style="color:${c}"><span class="w-2 h-2 rounded-full shrink-0" style="background:${c}" aria-hidden="true"></span>${esc(r.ss)}</span>`};
 const ssCell=r=>{const s2=SS_2(r);return `<div class="flex flex-col items-start justify-center gap-0.5 min-w-0">${ssWord(r)}${s2?`<span class="text-xs text-grey-600 truncate max-w-full" title="${esc(s2)}">${esc(s2)}</span>`:''}</div>`};
 const SSC={k:'ss',label:'Status',sort:1,w:230,r:r=>r.ss?ssCell(r):dashC};
-const TAB_IC={Apply:'tc-lead',Application:'tc-application',Offer:'tc-offer-letter',Deposit:'money',Accommodation:'tc-accommodation',Visa:'tc-visa',Flight:'tc-flight-info',Join:'tc-enrolled',Completed:'tick-square'};
+const TAB_IC={Shortlist:'tc-lead',Preparing:'tc-application','Uni Application':'document-upload','Final Offer':'medal-star',Offer:'tc-offer-letter',Deposit:'money',Accommodation:'tc-accommodation',Visa:'tc-visa',Flight:'tc-flight-info',Join:'tc-enrolled',Completed:'tick-square'};
 /* 14 Dec 19:23/19:43 (Saeed): icons on every Study Abroad Tracker tab — fixed stages only; T-010 (no icons) stays for the CE Tracker */
 /* 15 Dec 16:10 (Saeed): Completed and Exited tabs look like the CE Tracker ones — divider, green tick / red exit icon, coloured text and count */
 const icoTabs=h=>icoTabs0(h).replace(/<button role="tab" aria-selected="(true|false)" class="([^"]*)" data-act="saTab" data-v="(Completed|Exited)" data-tico="1"><span class="tico">.*?<\/span>/g,(m,a,c,v)=>`${v==='Completed'?'<span class="pst-div" aria-hidden="true"></span>':''}<button role="tab" aria-selected="${a}" class="pst-tab ${v==='Completed'?'is-g':'is-r'}${a==='true'?' on':''}" data-act="saTab" data-v="${v}" data-tico="0">${vx(v==='Completed'?'tick-circle':'logout',18,'currentColor')}`);
@@ -7706,12 +7711,12 @@ const stgC={k:'stg',label:'Stage',w:150,r:r=>`<span class="pill !h-6 !text-[12px
 const xsC={k:'xs',label:'Left at stage',w:150,r:r=>txtC(r.xs)},xdC={k:'closedOn',label:'Exited on',sort:1,w:140,r:r=>txtC(uaDate(r.closedOn))};
 /* 14 Dec (Saeed): a student's applications sit together, in priority order, unless the admin sorts a column */
 const byStu=rows=>{if(S.sort.saSch?.k)return rows;const o={};rows.forEach((r,i)=>{const k=r.name+'|'+r.program;if(!(k in o))o[k]=i});return rows.slice().sort((a,b)=>o[a.name+'|'+a.program]-o[b.name+'|'+b.program]||(a.prio||0)-(b.prio||0))};
-pgSaTrack=function(){seed();if(S.sa.prog==='All programs'||!SA_PROGS.includes(S.sa.prog))S.sa.prog=DEFP.sa&&DEFP.sa!=='All programs'&&SA_PROGS.includes(DEFP.sa)?DEFP.sa:SA_PROGS.find(p=>p!=='All programs');const T=S.saT;if(!TABS().includes(T.tab))T.tab='Apply';const tab=T.tab,base=S.T.saSch.filter(saProg);
+pgSaTrack=function(){seed();if(S.sa.prog==='All programs'||!SA_PROGS.includes(S.sa.prog))S.sa.prog=DEFP.sa&&DEFP.sa!=='All programs'&&SA_PROGS.includes(DEFP.sa)?DEFP.sa:SA_PROGS.find(p=>p!=='All programs');const T=S.saT;if(!TABS().includes(T.tab))T.tab='Shortlist';const tab=T.tab,base=S.T.saSch.filter(saProg);
  const prog=S.sa.prog!=='All programs',L=prog?STG.filter(s=>!(S.saHide[S.sa.prog]||[]).includes(s)):STG;
  if(tab!=='Completed'&&tab!=='Exited'&&!L.includes(tab)){T.tab=L[0];return pgSaTrack()}
  const wp=tab==='Exited'&&T.wp,pre=r=>saProg(r)&&(wp?r.pst==='Active'&&!!r.wreq:inTab(r,tab))&&(tab!=='Completed'||T.cf==='All'||(T.cf==='Paid'?comLbl(r)==='Paid':comLbl(r)!=='Paid'&&comLbl(r)!=='Without commission'));
  let rows=byStu(tRows('saSch',pre,['name','school','major','intake','status']));LIST.saSch=()=>byStu(tRows('saSch',pre,['name','school','major','intake','status']));
- const cols=wp&&window.__saWd?window.__saWd.cols():[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Flight'?[...flCols(),UA_C.upd]:[]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,...(['Offer','Deposit','Join'].includes(tab)?[SSC]:[]),{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:Math.max(150,nxW(['Completed'].includes(tab)?'':tab)+42+40),r:nx}].filter(Boolean);
+ const cols=wp&&window.__saWd?window.__saWd.cols():[UA_C.st,UA_C.prog,UA_C.intake,...(tab==='Exited'?[XC,xsC,xdC]:[]),...EXTRA[tab].map(k=>UA_C[k]),...(tab==='Flight'?[...flCols(),UA_C.upd]:[]),...(tab==='Join'||tab==='Completed'?[COM]:[]),UA_C.asg,...(['Uni Application','Offer','Deposit','Join'].includes(tab)?[SSC]:[]),{k:'act',label:tab==='Exited'?'Action':'Next action',w:tab==='Exited'?190:Math.max(150,nxW(['Completed'].includes(tab)?'':tab)+42+40),r:nx}].filter(Boolean);
  const tabs=[...L,'Completed','Exited'].map(t=>[t,base.filter(r=>inTab(r,t)).length]);
  const empty=!rows.length&&!S.q.saSch;
  const chip=l=>`<button class="h-8 px-3 rounded-full border text-sm ${T.cf===l?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-700 hover:bg-primary-50'}" data-act="saCf" data-v="${l}" aria-pressed="${T.cf===l}">${l}</button>`;
@@ -7758,13 +7763,13 @@ const aTabs=()=>{const L=S.sa.prog!=='All programs'?STG.filter(s=>!(S.saHide[S.s
 const kb=r=>`<button class="iconbtn !w-9 !h-9 !rounded-lg" data-act="uaMenu" data-id="${r.id}" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${ic('kebab',18)}</button>`;
 const nx=r=>A.nx(r); /* same action cell as the Tracker */
 const PST={Active:'bg-primary-100 text-primary-1000',Completed:'bg-green-100 text-green-700',Exited:'bg-red-100 text-red-600'};
-const stgCell=u=>`<div class="leading-tight min-w-0"><span class="pill !h-6 !text-[12px] ${PST[u.pst]}">${u.pst==='Exited'?'Exited':u.pst==='Completed'?'Completed':esc(u.stg)}</span><span class="sub2 mt-0.5 truncate ${u.pst==='Exited'?'text-red-600':''}">${u.pst==='Exited'?esc(u.xr||'Other')+' · left at '+esc(u.xs||u.stg):u.pst==='Completed'?'Joined '+esc(uaDate(u.enr)):u.ss&&['Application','Offer','Deposit'].includes(u.stg)?esc(u.ss):'Stage '+(stgsOf(u).indexOf(u.stg)+1)+' of '+stgsOf(u).length}</span></div>`;
+const stgCell=u=>`<div class="leading-tight min-w-0"><span class="pill !h-6 !text-[12px] ${PST[u.pst]}">${u.pst==='Exited'?'Exited':u.pst==='Completed'?'Completed':esc(u.stg)}</span><span class="sub2 mt-0.5 truncate ${u.pst==='Exited'?'text-red-600':''}">${u.pst==='Exited'?esc(u.xr||'Other')+' · left at '+esc(u.xs||u.stg):u.pst==='Completed'?'Joined '+esc(uaDate(u.enr)):u.ss&&['Preparing','Offer','Deposit'].includes(u.stg)?esc(u.ss):'Stage '+(stgsOf(u).indexOf(u.stg)+1)+' of '+stgsOf(u).length}</span></div>`;
 const comC=u=>{const l=comLbl(u);return `<span class="pill !h-6 !text-[12px] ${{'Paid':'bg-green-100 text-green-700','Invoice created':'bg-blue-100 text-blue-700','Not invoiced':'bg-secondary-100 text-secondary-1100'}[l]||'bg-grey-100 text-grey-700'}">${l}</span>`};
 function subRows(r,span){const tab=S.saA?.tab||'All';if(!S.saOpen.has(r.id)&&tab==='All')return '';
  let L=saAppsOf(r);if(tab!=='All'&&tab!=='Pending review')L=L.filter(u=>inTab(u,tab));if(!L.length)return '';
  const C=[['School program',300,u=>`<div class="sa-pn min-w-0" data-act="saSubOpen" data-id="${u.id}" data-stu="${r.id}" role="button" tabindex="0" aria-label="Open ${esc(u.major)} at ${esc(u.school)}">${uaPrg(u)}</div>`],['Intake',120,u=>txtC(u.intake)],
-  ['Stage',210,u=>u._await?`<div class="leading-tight"><span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">Apply</span><span class="sub2 mt-0.5">Awaiting agency review</span></div>`:stgCell(u)],
-  ['Status',230,u=>u._await?dashC:u.pst==='Active'&&u.ss&&['Application','Offer','Deposit'].includes(u.stg)?window.saSSCell(u):uaStC(u)],['Next deadline',190,u=>u._await||u.pst!=='Active'?dashC:uaDl(u)],['Offer',170,u=>u._await?dashC:UA_C.offer.r(u)],['Deposit',130,u=>u._await?dashC:uaDep(u)],
+  ['Stage',210,u=>u._await?`<div class="leading-tight"><span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">Shortlist</span><span class="sub2 mt-0.5">Awaiting agency review</span></div>`:stgCell(u)],
+  ['Status',230,u=>u._await?dashC:u.pst==='Active'&&u.ss&&['Preparing','Offer','Deposit'].includes(u.stg)?window.saSSCell(u):uaStC(u)],['Next deadline',190,u=>u._await||u.pst!=='Active'?dashC:uaDl(u)],['Offer',170,u=>u._await?dashC:UA_C.offer.r(u)],['Deposit',130,u=>u._await?dashC:uaDep(u)],
   ['Priority',110,u=>u.of>1?`<span class="pill !h-6 !text-[12px] bg-primary-100 text-primary-1000">${u.prio} of ${u.of}</span>`:'<span class="text-grey-500">Only one</span>'],['Commission',230,u=>u._await||!u.com?'<span class="text-grey-500">—</span>':window.saComCell(u)],['Documents',150,u=>saDocC(r)],['Counsellor',190,u=>saCnsC(r)],['Submitted',140,u=>txtC(uaDate(u.sub))],['Last activity',130,u=>txtC(u.upd)],
   ['Next action',230,u=>u._await?`<button class="btn btn-sor h-9 px-3 text-sm whitespace-nowrap" data-act="saReview" data-id="${r.id}" data-u="${u.id}">Review lead</button>`:nx(u)]];
  const w=C.reduce((a,c)=>a+c[1],0);
@@ -7803,7 +7808,7 @@ function stepper(r){const L=stgsOf(r),at=r.pst==='Exited'?(r.xs||r.stg):r.stg,cu
   return `<li class="flex items-start gap-3 ${i<L.length-1?'pb-2':''} relative" ${on?'aria-current="step"':''}>${i<L.length-1?`<span class="absolute left-3 top-6 bottom-0 w-px ${done?'bg-primary-1000':'bg-primary-200'}" aria-hidden="true"></span>`:''}${dot}<div class="min-w-0 leading-tight pt-0.5"><div class="text-sm ${on?'font-semibold text-grey-1000':done?'text-grey-900':'text-grey-600'}">${s}</div>${sub?`<div class="text-xs ${ex?'text-red-600':'text-grey-600'} truncate">${sub}</div>`:''}</div></li>`}).join('')}</ol>`}
 function panelBody(r){A.seed();
  const head=`<div class="flex items-center gap-2 flex-wrap mb-3 empty:hidden">${r.of>1?`<span class="pill !h-6 bg-grey-100 text-grey-700" data-tip="Order the student applied">Priority ${r.prio} of ${r.of}</span>`:''}</div>`;
- const base=row('Program',esc(r.major))+row('Intake',esc(r.intake))+(r.pst==='Active'&&r.ss&&['Application','Offer','Deposit'].includes(r.stg)?row('Status',A.ssWord(r)):'')+(r.ss==='Fixing'&&r.fixNote?row('Your comment',esc(r.fixNote)):'');
+ const base=row('Program',esc(r.major))+row('Intake',esc(r.intake))+(r.pst==='Active'&&r.ss&&['Preparing','Offer','Deposit'].includes(r.stg)?row('Status',A.ssWord(r)):'')+(r.ss==='Fixing'&&r.fixNote?row('Your comment',esc(r.fixNote)):'');
  const dl=r.pst==='Active'?`<div class="py-1">${uaDl(r)}</div>`:'';
  const past=i=>STG.indexOf(r.stg)>=i||r.pst==='Completed'; /* record has reached the stage */
  const offer=r.offer&&past(2)?sec('School decision',row('Offer',esc(r.offer))+(r.met?row('Conditions',esc(r.met)):'')+(r.acceptBy?row('Student must accept by',esc(uaDate(r.acceptBy))):'')):'';
@@ -7812,7 +7817,7 @@ function panelBody(r){A.seed();
  const fl=past(STG.indexOf('Flight'))&&!hid(r).includes('Flight')?sec('Flight',['arr','ret'].map(w=>{const f=flOf(r)[w];return row(FL_DEF[w].label,f?.date?`<button type="button" class="text-primary-1000 hover:underline" data-act="flEdit" data-id="${r.id}" data-w="${w}">${esc(fcFmtDate(f.date))}${f.time?' · '+esc(t12(f.time)):''}${f.no?' · '+esc(f.no):''}</button>`:`<button type="button" class="text-primary-1000 hover:underline" data-act="flEdit" data-id="${r.id}" data-w="${w}">+ Add</button>`)}).join('')):'';
  const com=r.com&&(r.stg==='Join'||r.pst==='Completed')?sec('Commission',`<div class="py-1">${window.saComCell(r)}</div>`):'';
  const ex=r.pst==='Exited'?sec('Exit',row('Reason',esc(r.xr||'Other'))+row('Left at stage',esc(r.xs||r.stg))+row('Exited on',esc(uaDate(r.closedOn)))+(r.xn?row('Note',esc(r.xn)):'')):'';
- return window.saUniTags(r)+head+base+dl+(r.stg==='Apply'&&window.saLeadQA?window.saLeadQA(r):'')+sec('Stages',stepper(r))+offer+dep+visa+fl+com+ex+(r._await&&r.pst==='Active'?'':`<div class="mt-3">${nx(r)}</div>`)+(window.saForceBtn?window.saForceBtn(r):'')}
+ return window.saUniTags(r)+head+base+dl+(r.stg==='Shortlist'&&window.saLeadQA?window.saLeadQA(r):'')+sec('Stages',stepper(r))+offer+dep+visa+fl+com+ex+(r._await&&r.pst==='Active'?'':`<div class="mt-3">${nx(r)}</div>`)+(window.saForceBtn?window.saForceBtn(r):'')}
 {const _pc=pvCard;pvCard=function(name,r){const out=_pc.apply(this,arguments);
  if(S.pv.kind==='sch'&&name==='Application'&&!S.pv.setup){try{const old=pvSec(name,r,'sch');if(old&&out.includes(old))return out.replace(old,()=>panelBody(r))}catch(e){console.warn('sa panel',e)}}
  return out}}
@@ -7848,7 +7853,7 @@ const skel=f=>function(){const x=f.apply(this,arguments);S.tload=true;render();c
 Object.assign(H,{saInv:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)invDlg(r)},saPaid:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)paidDlg(r)},
  saTab:skel(H.saTab),saaTab:skel(H.saaTab),saRetry:()=>{S.saErr=0;history.replaceState(null,'',location.pathname+location.hash);render()}});
 /* Apply = the agency review: approving the student moves his applications from Apply to Application (Undo restores them); rejecting closes them → Exited · Not eligible */
-{const _a=saApprove;saApprove=function(r){const L=saAppsOf(r);const res=_a.apply(this,arguments);L.forEach(u=>{if(u.pst==='Active'&&u.stg==='Apply')u.stg='Application'});render();return res}}
+{const _a=saApprove;saApprove=function(r){const L=saAppsOf(r);const res=_a.apply(this,arguments);L.forEach(u=>{if(u.pst==='Active'&&u.stg==='Shortlist')u.stg='Preparing'});render();return res}}
 /* a program published from the wizard shows in the program switcher (no records yet → empty states) */
 {const _p=H.wpublish;H.wpublish=function(){const nm=(S.wiz.info.name||'').trim();const out=_p.apply(this,arguments);if(isSA()&&nm&&!SA_PROGS.includes(nm))SA_PROGS.push(nm);return out}}
 /* error state — [OUT OF SCOPE – suggestion: copy] the prototype has no API; open the page with ?state=error to see it */
@@ -7883,7 +7888,7 @@ function snap(r){const L=mine(r),a=STU(r);return {L:L.map(u=>[u,{...u}]),a:a&&[a
 function back(s,r){s.L.forEach(([u,c])=>{for(const k in u)delete u[k];Object.assign(u,c)});if(s.a){const[a,c]=s.a;for(const k in a)delete a[k];Object.assign(a,c)}after(r)}
 const scopeF=(r,W,verb)=>W.length>1?uaF(`${verb} *`,uaOpts('sc',[`Only ${lbl(r)}`,`All ${W.length} waiting applications`],'')):'';
 const needPick=(g,msg)=>{if(uaV(g))return;const el=$(`#layer [data-ug="${g}"]`);if(el&&!el.parentElement.querySelector('.ua-err')){const m=document.createElement('span');m.className='ua-err text-xs text-red-600';m.setAttribute('role','alert');m.textContent=msg;el.after(m)}throw 'keep'};
-function doApprove(r,L){const s=snap(r);L.forEach(u=>{delete u._await;Object.assign(u,{stg:'Application',status:'Preparing',detail:'Collecting documents'})});stuSync(r);after(r);
+function doApprove(r,L){const s=snap(r);L.forEach(u=>{delete u._await;Object.assign(u,{stg:'Preparing',status:'Preparing',detail:'Collecting documents'})});stuSync(r);after(r);
  undoToast(L.length>1?`${r.name}: ${L.length} applications can start`:`${r.name}: ${lbl(L[0])} can start`,()=>back(s,r))}
 function apU(r){const W=waiting(r);if(W.length<2)return doApprove(r,[r]);
  modal({wide:1,title:'Approve & start application',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.name)} has ${W.length} applications waiting for review.`)}${scopeF(r,W,'Approve')}</div>`,
@@ -7892,7 +7897,7 @@ function rejU(r){const W=waiting(r);
  modal({wide:1,title:'Reject application',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.major)} · ${esc(r.school)}. Rejected applications move to <b>Exited</b>.`)}${scopeF(r,W,'Reject')}${uaF('Reason *',uaOpts('rx',A.EXR8,''))}${uaF('Note (optional)','<textarea class="w-full rounded-xl border border-primary-200 px-3 py-2 text-sm" rows="2" data-uf="rn"></textarea>')}</div>`,
   actions:[{label:'Cancel'},{label:'Reject',cls:'btn-p !bg-red-600 hover:!bg-red-800',fn:()=>{if(W.length>1)needPick('sc','Choose which applications');needPick('rx','Pick a reason');
    const L=W.length>1&&uaV('sc').startsWith('All')?W:[r],why=uaV('rx'),s=snap(r);
-   L.forEach(u=>{delete u._await;Object.assign(u,{was:u.status,status:'Closed',detail:why,pst:'Exited',xr:why,xs:'Apply',xn:uaVal('rn'),closedOn:uaAdd(0),closedBy:'Saeed Gamal'})});stuSync(r,why);after(r);
+   L.forEach(u=>{delete u._await;Object.assign(u,{was:u.status,status:'Closed',detail:why,pst:'Exited',xr:why,xs:'Shortlist',xn:uaVal('rn'),closedOn:uaAdd(0),closedBy:'Saeed Gamal'})});stuSync(r,why);after(r);
    undoToast(L.length>1?`${r.name}: ${L.length} applications rejected`:`${r.name}: ${lbl(r)} rejected`,()=>back(s,r))}}]})}
 const rec=id=>S.T.saSch.find(x=>x.id===id);
 Object.assign(H,{saApU:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)apU(r)},saRejU:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)rejU(r)},
@@ -7944,7 +7949,7 @@ window.saAppReview=r=>{const stu=S.T.saApps.find(a=>a.name===r.name&&a.program==
   ${uaF('Decision *',uaOpts('rv',['Approve & submit','Request changes'],''))}${uaF('Comment for the student (required to request changes)',ta('rc','What should the student fix?'))}</div>`,
   actions:[{label:'Cancel'},{label:'Continue',cls:'btn-p',fn:()=>{pick('rv','Choose a decision');const v=uaV('rv');
    if(v==='Request changes'){const c=uaVal('rc').trim();if(!c){uaReq([['[data-uf=rc]','Write what the student should fix']]);throw 'keep'}const s=snap([r]);Object.assign(r,{ss:'Fixing',fixNote:c,upd:'Just now'});redraw();undoToast(`${r.name}: sent back to fix · student notified`,()=>back(s));return}
-   if(r.status!=='Preparing')Object.assign(r,{status:'Preparing'});setTimeout(()=>uaNext(r),60)}}]})};
+   window.saToUni(r)}}]})};
 H.saOpenFull=(t,e)=>{e?.stopPropagation?.();closeModal();saOpenReview(t.dataset.id)};
 /* Offer · Waiting school decision */
 /* 15 Dec 17:32 (Saeed): School decision = Accepted / Rejected only (offer type, conditions and dates removed — they came from the old School applications dialog, not from Saeed),
@@ -7972,7 +7977,7 @@ window.saDepDlg=r=>{modal({wide:1,title:'Record deposit',body:`<div class="flex 
 /* 15 Dec 17:40–17:42 (Saeed): stage dialogs have one full-width button "Confirm and move to › <next stage>", no Cancel */
 window.saMoveBtn=r=>{const b=$('#layer [data-act="modalBtn"][data-i="0"]');if(!b)return;b.classList.add('inline-flex','items-center','justify-center','gap-1.5','flex-1','w-full');b.innerHTML=`<span>Confirm and move to</span>${ic('chevR',16)}<span>${esc(A.nextOf(r)||'the next stage')}</span>`};
 /* Application · In progress / Fixing: the admin can push it on from the profile only */
-window.saForceBtn=r=>r.pst==='Active'&&r.stg==='Application'&&r.ss!=='Pending review'?`<button type="button" class="mt-2 text-sm font-medium text-primary-1000 hover:underline" data-act="saForce" data-id="${r.id}">Move to ${esc(A.nextOf(r)||'Offer')} without review</button>`:'';
+window.saForceBtn=r=>r.pst==='Active'&&r.stg==='Preparing'&&r.ss!=='Pending review'?`<button type="button" class="mt-2 text-sm font-medium text-primary-1000 hover:underline" data-act="saForce" data-id="${r.id}">Move to ${esc(A.nextOf(r)||'Offer')} without review</button>`:'';
 H.saForce=(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)return;const n=A.nextOf(r)||'Offer';
  modal({title:`Move to ${n} without review?`,body:uaNote(`${esc(r.name)}'s application is <b>${esc(r.ss)}</b>. It moves to ${esc(n)} as submitted to the school.`),actions:[{label:'Cancel'},{label:`Move to ${n}`,cls:'btn-p',fn:()=>{const s=snap([r]);Object.assign(r,{stg:n,status:'Submitted',ss:'',detail:'Waiting for school',upd:'Just now'});redraw();undoToast(`${r.name}: moved to ${n}`,()=>back(s))}}]})};
 })();
@@ -8057,7 +8062,7 @@ const rec=id=>S.T.saSch.find(x=>x.id===id);
 /* b) review drawer: survey answers as Q&A */
 const qa=(title,rows)=>rows&&rows.length?`<div class="mt-1"><div class="text-xs font-semibold text-grey-600 uppercase tracking-wide mb-2">${esc(title)}</div><ol class="flex flex-col">${rows.map(([q,a])=>`<li class="py-2.5 border-b border-primary-100 last:border-0"><div class="text-xs text-grey-600">${esc(q)}</div><div class="text-sm font-medium text-grey-1000 mt-0.5 break-words">${a==null||a===''?'<span class="text-grey-500 font-normal">Not answered</span>':esc(a)}</div></li>`).join('')}</ol></div>`:'';
 {const _p=saPeek;saPeek=function(id){_p.apply(this,arguments);const l=$('#peek-layer'),a=S.T.saApps.find(x=>x.id===id);if(!l||!a)return;
- const L=saAppsOf(a),U=L.find(u=>u.id===S.peekU)||L[0];if(!U||U.stg!=='Apply')return;
+ const L=saAppsOf(a),U=L.find(u=>u.id===S.peekU)||L[0];if(!U||U.stg!=='Shortlist')return;
  const A=saAns(a),body=l.querySelector('.overflow-y-auto');if(!body)return;
  const note=[...body.querySelectorAll('.rounded-xl.bg-primary-50')].find(x=>/One application for all/.test(x.textContent));
  const secs=[...body.querySelectorAll(':scope > .card, :scope .card')].filter(c=>/^(Main Information|Education|English test|Program questions)/.test(c.querySelector('.font-semibold')?.textContent.trim()||''));
@@ -8135,7 +8140,7 @@ window.saLeadFor=leadFor;
 ['click','keydown'].forEach(ev=>window.addEventListener(ev,e=>{if(S.pv._saSwap||S.pv.kind!=='sch'||!e.target.closest?.('#pv-layer [data-sa-leadcard] [data-act]'))return;if(ev==='keydown'&&e.key!=='Enter')return;
  const r=rec(S.pv.open);if(!r)return;const l=leadFor(r),o={open:S.pv.open,kind:S.pv.kind};S.pv._saSwap=1;S.pv.open=l.id;S.pv.kind='lead';
  setTimeout(()=>{if(S.pv.kind==='lead'&&S.pv.open===l.id){S.pv.open=o.open;S.pv.kind=o.kind}S.pv._saSwap=0;if(S.pv.open)pvRender()},0)},true));
-function cards(){if(S.pv.kind!=='sch'||!S.pv.open||S.pv.setup)return;const r=rec(S.pv.open);if(!r||r.stg!=='Apply'||r.pst!=='Active')return;
+function cards(){if(S.pv.kind!=='sch'||!S.pv.open||S.pv.setup)return;const r=rec(S.pv.open);if(!r||r.stg!=='Shortlist'||r.pst!=='Active')return;
  const box=$('#pv-layer [data-pvbody] .flex.flex-col.gap-3.mt-3');if(!box||box.dataset.saLead===r.id)return;const l=leadFor(r);
  const k=S.pv.kind;S.pv.kind='lead';let html='';try{html=CARDS.map(c=>pvCard(c,l)).join('')}finally{S.pv.kind=k}
  box.innerHTML=html;box.dataset.saLead=r.id}
@@ -8165,18 +8170,20 @@ const card=(name,body,extra)=>`<div class="rounded-xl border border-primary-200 
 const row=(l,v)=>`<div class="flex items-center justify-between gap-3 text-sm py-1"><span class="text-grey-600 shrink-0">${l}</span><span class="text-grey-1000 font-medium text-right truncate min-w-0">${v}</span></div>`;
 const dash='<span class="text-grey-500 font-normal">—</span>';
 const SEC={
- Application:r=>window.saAppSection?window.saAppSection(r):'',
+  'Uni Application':r=>(r.ss==='Deferred'?row('Status',A.ssWord(r))+row('Asked to move to',esc(r.deferTo||'—'))+row('Reason',esc(r.deferWhy||'—')):'')+(r.sub?row('Submitted',esc(uaDate(r.sub))):'')+(r.ch?row('Channel',esc(r.ch)):'')+(r.ref?row('School reference',esc(r.ref)):'')+(r.feeSt?row('Application fee',esc(r.feeSt)):'')+(!r.sub&&r.ss!=='Deferred'?'<div class="text-sm text-grey-600">Ready to submit to the university.</div>':''),
+  'Final Offer':r=>r.finalOn?row('Final approval',esc(uaDate(r.finalOn)))+(r.finalFile?row('Letter',esc(r.finalFile)):''):'<div class="text-sm text-grey-600">Waiting for the final approval from the university.</div>',
+  Preparing:r=>window.saAppSection?window.saAppSection(r):'',
  Offer:r=>(r.stg==='Offer'&&r.ss?row('Status',A.ssWord(r)):'')+row('Offer',r.offer?esc(r.offer):dash)+(r.met?row('Conditions',esc(r.met)):'')+(r.acceptBy?row('Accept by',esc(uaDate(r.acceptBy))):'')+(r.accepted?row('Student accepted',esc(uaDate(r.accepted))):''),
  Deposit:r=>row('Amount',r.dep?uaMoney(r,r.dep):dash)+row('Status',r.depPaid?'<span class="text-green-700">Paid</span>':'Due')+(r.depOn?row('Paid on',esc(uaDate(r.depOn))):''),
  Visa:r=>row('Confirmation document',r.doc?esc(r.doc):dash)+(r.docNo?row('Reference',esc(r.docNo)):''),
  Flight:r=>['arr','ret'].map(w=>{const f=flOf(r)[w];return row(FL_DEF[w].label,`<button type="button" class="text-primary-1000 hover:underline" data-act="flEdit" data-id="${r.id}" data-w="${w}">${f?.date?esc(fcFmtDate(f.date))+(f.time?' · '+esc(t12(f.time)):''):'+ Add'}</button>`)}).join(''),
  Join:r=>row('Joined',r.pst==='Completed'?esc(uaDate(r.enr)||'—'):'Waiting for confirmation')+(r.com?`<div class="py-1">${window.saComCell(r)}</div>`:'')};
-function stageCards(r){const hid=S.saHide[r.program]||[],L=A.STG.filter(s=>!hid.includes(s)&&s!=='Apply'&&s!=='Accommodation');
+function stageCards(r){const hid=S.saHide[r.program]||[],L=A.STG.filter(s=>!hid.includes(s)&&s!=='Shortlist'&&s!=='Accommodation');
  const at=r.pst==='Exited'?(r.xs||r.stg):r.pst==='Completed'?'Join':r.stg,i=A.STG.indexOf(at);
  const reached=L.filter(s=>A.STG.indexOf(s)<=i).reverse();let h='';
  if(r.pst==='Exited')h+=card('Exit',row('Reason',esc(r.xr||'Other'))+row('Left at',esc(r.xs||r.stg))+(r.closedOn?row('Exited on',esc(uaDate(r.closedOn))):'')+(r.xn?row('Note',esc(r.xn)):'')+`<div class="mt-2">${A.nx(r)}</div>`,'!border-red-200');
- reached.forEach(s=>{const cur=r.pst==='Active'&&s===r.stg;h+=card(s,SEC[s](r)+(cur&&s!=='Application'?`<div class="mt-3">${A.nx(r)}</div>`:''),cur?'!border-primary-1000':'')});
- if(r.pst==='Active'&&!reached.includes(r.stg)&&r.stg!=='Apply')h=card(r.stg,`<div class="text-sm text-grey-600">No details for this stage yet.</div><div class="mt-3">${A.nx(r)}</div>`,'!border-primary-1000')+h;
+ reached.forEach(s=>{const cur=r.pst==='Active'&&s===r.stg;h+=card(s,SEC[s](r)+(cur&&s!=='Preparing'?`<div class="mt-3">${A.nx(r)}</div>`:''),cur?'!border-primary-1000':'')});
+ if(r.pst==='Active'&&!reached.includes(r.stg)&&r.stg!=='Shortlist')h=card(r.stg,`<div class="text-sm text-grey-600">No details for this stage yet.</div><div class="mt-3">${A.nx(r)}</div>`,'!border-primary-1000')+h;
  return h}
 function build(){if(S.pv.kind!=='sch'||!S.pv.open||S.pv.setup)return;const r=rec(S.pv.open);const box=$('#pv-layer [data-pvbody] .flex.flex-col.gap-3.mt-3');if(!r||!box||box.dataset.saProg===r.id+r.stg+r.pst+(r.ss||''))return;
  const l=window.saLeadFor(r),k=S.pv.kind;let main='',tail='';S.pv.kind='lead';try{main=pvCard('Main Info',l);tail=pvCard('Notes & Tasks',l)+pvCard('Activity Logs',l)}finally{S.pv.kind=k}
@@ -8255,13 +8262,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('#sa-rv [data-rv]
  else if(k==='save'){const a=STU(r),prev={...(a.ansEdit||{})};Object.assign(a.ansEdit,RV.draft);RV.draft={};r.upd='Just now';render();
   undoToast('Changes saved',()=>{a.ansEdit=prev;render();if(RV)paint()})}
  else if(k==='reject'){close();A.exitDlg(r);return}
- else if(k==='approve'){close();if(r.status!=='Preparing')r.status='Preparing';setTimeout(()=>uaNext(r),60);return}
+ else if(k==='approve'){close();window.saToUni(r);return}
  paint()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&RV&&!$('#layer .overlay')){if(RV.pop||RV.drawer){RV.pop=null;RV.drawer=false;paint()}else close()}});
 window.saAppReview=r=>window.saReview(r);
 
 /* ---------- b) side profile: Application section + footer ---------- */
-window.saAppSection=r=>{const D=data(r);if(!D)return '';const st=stat(D),oc=open(r).length,cur=r.pst==='Active'&&r.stg==='Application';
+window.saAppSection=r=>{const D=data(r);if(!D)return '';const st=stat(D),oc=open(r).length,cur=r.pst==='Active'&&r.stg==='Preparing';
  const rowS=s=>{const ok=s.qs.filter(q=>!blank(q.val)).length,n=s.qs.length,iss=open(r,s.k).length>0;return `<div class="flex items-center gap-2 py-1.5 text-sm"><span class="shrink-0">${iss?ic('info',16,'#E02424'):ok===n?vx('tick-circle',16,'#0E9F6E'):`<span class="block w-4 h-4 rounded-full border-2 border-grey-300"></span>`}</span><span class="flex-1 text-grey-800">${esc(s.title)}</span><span class="tabular-nums text-grey-600">${ok}/${n}</span></div>`};
  return `<div class="flex items-center justify-between gap-2 text-sm py-1"><span class="text-grey-600">Status</span>${cur&&r.ss?A.ssWord(r):'<span class="text-green-700 font-medium">Approved &amp; submitted</span>'}</div>
   ${r.ss==='Fixing'&&r.fixNote&&cur?`<div class="rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-700 my-1">${esc(r.fixNote)}</div>`:''}
@@ -8270,10 +8277,10 @@ window.saAppSection=r=>{const D=data(r);if(!D)return '';const st=stat(D),oc=open
   ${oc?`<button type="button" class="mt-1 w-full flex items-center justify-between text-sm py-1.5 text-red-600 hover:underline" data-act="saRvOpen" data-id="${r.id}" data-d="1"><span class="inline-flex items-center gap-1.5">${vx('message-text',16,'#E02424')}${oc} unresolved comment${oc>1?'s':''}</span>${ic('chevR',14)}</button>`:''}
   <div class="mt-1 border-t border-primary-100 pt-1">${r.sub?`<div class="flex items-center justify-between text-sm py-1"><span class="text-grey-600">Submitted</span><span class="font-medium text-grey-1000">${esc(uaDate(r.sub))}</span></div>`:''}<div class="flex items-center justify-between text-sm py-1"><span class="text-grey-600">Last update</span><span class="font-medium text-grey-1000">${esc(r.upd||'—')}</span></div>${r.ref?`<div class="flex items-center justify-between text-sm py-1"><span class="text-grey-600">School reference</span><span class="font-medium text-grey-1000">${esc(r.ref)}</span></div>`:''}</div>`};
 H.saRvOpen=(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)window.saReview(r,{drawer:t.dataset.d==='1'})};
-function foot(){if(S.pv.kind!=='sch'||!S.pv.open)return;const r=rec(S.pv.open),d=$('#pv-layer .pv-drawer');if(!r||!d||!(r.pst==='Active'&&r.stg==='Application'))return;d.querySelector('[data-sa-foot]')?.remove();
+function foot(){if(S.pv.kind!=='sch'||!S.pv.open)return;const r=rec(S.pv.open),d=$('#pv-layer .pv-drawer');if(!r||!d||!(r.pst==='Active'&&r.stg==='Preparing'))return;d.querySelector('[data-sa-foot]')?.remove();
  d.insertAdjacentHTML('beforeend',`<div class="shrink-0 bg-white border-t border-primary-200 px-4 py-3 flex items-center gap-2" data-sa-foot><button class="btn btn-w !h-10 px-3 !text-red-600 shrink-0" data-act="saRvReject" data-id="${r.id}">Reject</button><button class="btn btn-w !h-10 px-3 flex-1 min-w-0 justify-center" data-act="saRvOpen" data-id="${r.id}">${vx('document-text',18,'#5B31AA')}<span class="truncate">Review Application</span></button><button class="btn btn-gr !h-10 px-3 shrink-0" data-act="saRvApprove" data-id="${r.id}">Approve</button><button class="iconbtn !w-10 !h-10 !rounded-lg shrink-0" data-act="uaMenu" data-id="${r.id}" aria-label="More actions" aria-haspopup="menu" aria-expanded="false">${ic('kebab',18)}</button></div>`)}
 {const _r=pvRender;pvRender=function(){const x=_r.apply(this,arguments);try{foot()}catch(e){console.warn('sa app foot',e)}return x}}
-Object.assign(H,{saRvReject:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)A.exitDlg(r)},saRvApprove:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)return;if(r.status!=='Preparing')r.status='Preparing';uaNext(r)}});
+Object.assign(H,{saRvReject:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)A.exitDlg(r)},saRvApprove:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(r)window.saToUni(r)}});
 })();
 </script>
 <script>
@@ -8285,7 +8292,7 @@ Object.assign(H,{saRvReject:(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset
 const A=__sa,rec=id=>S.T.saSch.find(x=>x.id===id);
 const WHY=['I got a better offer from another university','I can’t afford the tuition this year','I want to apply next intake instead','Family reasons'];
 let seeded=0;
-function wdSeed(){if(seeded)return;A.seed();seeded=1;let k=0;S.T.saSch.forEach((r,i)=>{if(r.pst==='Active'&&r.stg!=='Apply'&&i%53===7){r.wreq={at:['Today','Yesterday','2 days ago','3 days ago'][k%4],why:WHY[k%4]};if(k%2===0)r.assigned=ME;k++}})}
+function wdSeed(){if(seeded)return;A.seed();seeded=1;let k=0;S.T.saSch.forEach((r,i)=>{if(r.pst==='Active'&&r.stg!=='Shortlist'&&i%53===7){r.wreq={at:['Today','Yesterday','2 days ago','3 days ago'][k%4],why:WHY[k%4]};if(k%2===0)r.assigned=ME;k++}})}
 const redraw=()=>{render();if(S.pv?.open)pvRender()};
 function accept(r){const was=r.wreq;r._wdAcc=1;A.exitDlg(r,'Withdrawn by student');setTimeout(()=>{const n=$('#layer [data-uf=xn]');if(n&&!n.value)n.value=`Request from the Student Portal: “${was.why}”`},30)}
 function reject(r){const q=r.wreq;modal({title:'Reject withdrawal request',body:`<p class="text-grey-700">${esc(r.name)} · ${esc(r.school)} · ${esc(r.major)}</p><p class="text-sm text-grey-600 mt-2">Request from the Student Portal · ${esc(q.at)}</p><p class="text-sm text-grey-800 mt-1">“${esc(q.why)}”</p><label class="block mt-4 text-sm font-medium text-grey-800">Reason <span class="text-red-600" aria-hidden="true">*</span><textarea data-swrj rows="3" dir="auto" aria-required="true" class="w-full mt-1.5 rounded-xl border border-primary-200 px-3 py-2 text-sm font-normal focus:border-primary-1000 focus:ring-0" placeholder="Why is the request rejected?"></textarea></label><p class="text-xs text-red-600 mt-1 hidden" data-swrj-e role="alert">Enter a reason.</p>`,
@@ -8331,6 +8338,106 @@ document.addEventListener('dragover',e=>{const t=e.target.closest?.('[data-act="
 document.addEventListener('dragleave',e=>{const t=e.target.closest?.('[data-act="uaFileT"]');if(t)t.classList.remove('!bg-primary-100')});
 document.addEventListener('drop',e=>{const t=e.target.closest?.('[data-act="uaFileT"]');if(!t)return;e.preventDefault();t.classList.remove('!bg-primary-100');set(t,e.dataTransfer?.files?.[0])});
 window.uaFileName=sel=>$('#layer '+sel)?.dataset.fname||'';
+})();
+</script>
+<script>
+/* ===== 16 Dec 2026 (Saeed 08:31–09:11): Study Abroad stage dialogs for the 10-stage model.
+   Preparing → Approve → Uni Application. Uni Application: Submit ("Mark as submitted") → Offer · Waiting school decision;
+   Deferred → Record deferral answer → Deposit. Offer: Record school decision (Offer / Waitlisted / Interview requested /
+   More information requested / Rejected), editable any time. Deposit: Record student decision (Accepts / Declines / Asks to defer).
+   Final Offer: Record final offer → Visa. Every stage dialog has one full-width button. ===== */
+(()=>{
+const A=__sa;
+const redraw=()=>{render();if(S.pv?.open)pvRender()};
+const snap=r=>({...r}),back=(r,p)=>{for(const k in r)delete r[k];Object.assign(r,p);redraw()};
+const ta=(id,ph='')=>`<textarea data-uf="${id}" rows="2" dir="auto" class="w-full rounded-xl border border-primary-200 px-3 py-2 text-sm font-normal focus:border-primary-1000 focus:ring-0" placeholder="${esc(ph)}"></textarea>`;
+const fname=ff=>$(`#layer [data-ff="${ff}"]`)?.dataset.fname||'';
+const req=(cond,sel,msg)=>{if(cond)return;uaReq([[sel,msg]]);throw 'keep'};
+const radios=(name,vals,cur,desc)=>`<div class="grid grid-cols-2 gap-2" data-radio data-ug="${name}" data-v="${esc(cur||'')}">${vals.map(v=>`<button type="button" class="ua-opt min-h-11 py-2 px-3 rounded-xl border text-sm text-left inline-flex items-center gap-2.5 ${v===cur?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-800'}" data-act="uaOpt" data-v="${esc(v)}" aria-pressed="${v===cur}"><span class="w-4 h-4 rounded-full border-2 ${v===cur?'border-primary-1000':'border-grey-400'} grid place-items-center shrink-0">${v===cur?'<span class="w-2 h-2 rounded-full bg-primary-1000"></span>':''}</span><span class="leading-tight">${esc(v)}</span>${desc?.[v]?`<span class="ml-auto text-xs text-grey-600 font-normal truncate">${esc(desc[v])}</span>`:''}</button>`).join('')}</div>`;
+// one full-width button; label/colour can change with the choice
+function oneBtn(html,red){const b=$('#layer [data-act="modalBtn"][data-i="0"]');if(!b)return;b.classList.add('inline-flex','items-center','justify-center','gap-1.5','flex-1','w-full');b.classList.toggle('btn-red',!!red);b.classList.toggle('btn-p',!red);b.innerHTML=html}
+const moveH=st=>`<span>Confirm and move to</span>${ic('chevR',16)}<span>${esc(st)}</span>`,exitH=`${vx('logout',18,'currentColor')}<span>Confirm and mark as exit</span>`;
+// a choice group that redraws part of the dialog
+const restyle=g=>g.querySelectorAll('.ua-opt').forEach(b=>{const on=b.dataset.v===g.dataset.v;b.className=`ua-opt min-h-11 py-2 px-3 rounded-xl border text-sm text-left inline-flex items-center gap-2.5 ${on?'border-primary-1000 bg-primary-100 text-primary-1000 font-medium':'border-primary-200 bg-white text-grey-800'}`;b.setAttribute('aria-pressed',on);const d=b.firstElementChild;if(d)d.outerHTML=`<span class="w-4 h-4 rounded-full border-2 ${on?'border-primary-1000':'border-grey-400'} grid place-items-center shrink-0">${on?'<span class="w-2 h-2 rounded-full bg-primary-1000"></span>':''}</span>`});
+document.addEventListener('click',e=>{const g=e.target.closest?.('[data-radio]');if(g)setTimeout(()=>restyle(g),0)});
+function onPick(name,fn){const g=$(`#layer [data-ug="${name}"]`);if(!g)return;g.addEventListener('click',()=>setTimeout(()=>fn(g.dataset.v),0))}
+const nextOf=r=>A.nextOf(r);
+const toStage=(r,st,extra,msg)=>{const p=snap(r);Object.assign(r,extra||{},{stg:st,upd:'Just now'});redraw();undoToast(msg,()=>back(r,p))};
+
+/* Preparing → Approve → Uni Application */
+window.saToUni=r=>{const nx=nextOf(r)||'Uni Application';toStage(r,nx,{ss:'',status:'Approved',detail:'Ready to submit'},`${r.name}: approved → ${nx}`)};
+
+/* Uni Application · Submit = Mark as submitted (Saeed's screen) */
+window.saSubmitDlg=r=>{const fee=r.fee?uaMoney(r,r.fee):'$85',nx=nextOf(r)||'Offer';
+ modal({wide:1,title:'Mark as submitted',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.major)} · ${esc(r.school)} · ${esc(r.name)}</p>
+  ${uaF('Submission channel',radios('ch',['Direct','ApplyBoard','Edvoy'],r.ch||'Direct').replace('grid grid-cols-2','grid grid-cols-3'))}
+  ${uaGrid(uaF('Submitted on *',uaIn('date',uaAdd(0),'data-uf="so"')),uaF('School reference number',uaIn('text',r.ref||'','data-uf="ref" placeholder="e.g. REF-30417"')))}
+  ${uaGrid(uaF('Application deadline',uaIn('text',r.adl?uaDate(r.adl):'—','disabled')),uaF('Response expected (optional)',uaIn('date',r.respBy||'','data-uf="re"')))}
+  ${uaF(`Application fee of ${esc(fee)} charged by the school`,radios('fee',['Paid by student','Paid by agency','Not paid yet','Waived'],r.feeSt||'Not paid yet'))}
+  ${uaF('Proof of submission (optional)',uaFile('Attach file','sp'))}
+  ${uaNote(`After saving, the application moves to <b>${esc(nx)} · Waiting school decision</b>. If you pick a response date, the table shows it as the next deadline. Most schools only start reviewing once the application fee is paid.`)}</div>`,
+  actions:[{label:'Confirm',cls:'btn-p',fn:()=>{req(uaVal('so'),'[data-uf=so]','Enter the submission date');
+   toStage(r,nx,{ss:'Waiting school decision',status:'Submitted',detail:'Submitted to the school',sub:uaVal('so'),ch:uaV('ch'),ref:uaVal('ref'),respBy:uaVal('re'),feeSt:uaV('fee'),subFile:fname('sp')},`${r.name}: submitted to ${r.school} → ${nx}`)}}]});
+ oneBtn(moveH(nx))};
+
+/* Uni Application · Deferred → Record deferral answer → Deposit */
+window.saDeferAns=r=>{const nx='Deposit';
+ modal({wide:1,title:'Record deferral answer',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.major)} · ${esc(r.school)} · ${esc(r.name)}</p>
+  ${uaGrid(uaF('Asked to move to',uaIn('text',r.deferTo||'—','disabled')),uaF('Current intake',uaIn('text',r.intake||'—','disabled')))}
+  ${uaGrid(uaF('Requested on',uaIn('text',r.deferOn?uaDate(r.deferOn):'—','disabled')),uaF('Reason',uaIn('text',r.deferWhy||'—','disabled')))}
+  ${uaF('New accept-by date, if the school gave one',uaIn('date','','data-uf="nab"'))}
+  ${uaF('What did the school say? *',radios('da',['Approved by school','Rejected by school','Student cancelled it'],''))}
+  ${uaF('School email or updated offer letter (optional)',uaFile('Attach file','dfl'))}
+  <div data-dnote>${uaNote('Pick the school’s answer.')}</div></div>`,
+  actions:[{label:'Confirm',cls:'btn-p',fn:()=>{const v=uaV('da');if(!v){toast('Choose what the school said');throw 'keep'}
+   const ok=v==='Approved by school',ex=ok?{intakeOld:r.intake,intake:r.deferTo||r.intake}:{};
+   toStage(r,nx,{...ex,ss:'Deposit due',deferAns:v,deferTo:'',acceptBy:uaVal('nab')||r.acceptBy,deferFile:fname('dfl'),detail:v},`${r.name}: deferral ${ok?'approved — intake '+(ex.intake||''):v==='Rejected by school'?'rejected by the school':'cancelled'} → ${nx}`)}}]});
+ oneBtn(moveH(nx));
+ onPick('da',v=>{$('#layer [data-dnote]').innerHTML=uaNote(v==='Approved by school'?`The intake changes to <b>${esc(r.deferTo||'the new intake')}</b> and the old intake (${esc(r.intake||'—')}) stays in the history. The student confirms the deposit again for the new intake.`:`The intake stays <b>${esc(r.intake||'—')}</b>. The student goes back to Deposit to accept or decline the offer.`)})};
+
+/* Offer · Record school decision — editable any time */
+const REJ=['Grades below requirement','English below requirement','Program is full','Documents incomplete','Applied too late','No reason given'];
+const DEC={'Waitlisted':'Waitlisted','Interview requested':'Interview requested','More information requested':'More info requested'};
+window.saSchoolDec=r=>{const nx=nextOf(r)||'Deposit',cur=r.ss==='Waitlisted'?'Waitlisted':r.ss==='Interview requested'?'Interview requested':r.ss==='More info requested'?'More information requested':'';
+ const part={
+  'Offer':()=>`<div class="flex flex-col gap-4">${uaF('Offer type',radios('ot',['Conditional','Unconditional'],r.offer||'Conditional'))}${uaGrid(uaF('Student must accept by',uaIn('date',r.acceptBy||'','data-uf="ab"')),uaF('Deposit amount',uaIn('text',r.depAmt||'','data-uf="da" placeholder="From the offer letter"')))}${uaF('Offer letter (required)',uaFile('Attach file','ol'))}${uaNote(`After saving, the application moves to <b>${esc(nx)}</b>, where the student accepts, declines or asks to defer.`)}</div>`,
+  'Waitlisted':()=>`<div class="flex flex-col gap-4">${uaF('Review date, if the school gave one',uaIn('date',r.waitDate||'','data-uf="wd"'))}${uaNote('After saving, it stays in Offer and shows Waitlisted. Record the school’s new answer any time.')}</div>`,
+  'Interview requested':()=>`<div class="flex flex-col gap-4">${uaF('Interview date and time *',uaIn('datetime-local',r.intAt||'','data-uf="it"'))}${uaNote('After saving, it stays in Offer and an appointment is added for the student on the date you typed.')}</div>`,
+  'More information requested':()=>`<div class="flex flex-col gap-4">${uaGrid(uaF('What did the school ask for? *',uaIn('text',r.infoAsk||'','data-uf="ia" placeholder="For example final transcript"')),uaF('Due date',uaIn('date',r.infoDue||'','data-uf="idu"')))}${uaNote('After saving, it stays in Offer. The student gets a document request with your due date.')}</div>`,
+  'Rejected':()=>`<div class="flex flex-col gap-4">${uaF('Reason the school gave *',radios('rr',REJ,''))}${uaF('Note',uaIn('text','','data-uf="rn" placeholder="Anything the school wrote"'))}${uaF('Rejection letter (optional)',uaFile('Attach file','rl'))}${uaNote('After saving, the application moves to <b>Exited · Rejected by school</b> with the reason you picked.')}</div>`};
+ modal({wide:1,title:'Record school decision',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.major)} · ${esc(r.school)} · ${esc(r.name)}</p>${uaF('What did the school say? *',radios('sd',['Offer','Waitlisted','Interview requested','More information requested','Rejected'],cur))}<div data-sdp>${cur?part[cur]():''}</div></div>`,
+  actions:[{label:'Save decision',cls:'btn-p',fn:()=>{const v=uaV('sd');if(!v){toast('Choose what the school said');throw 'keep'}const p=snap(r);
+   if(v==='Offer'){req(fname('ol'),'[data-ff=ol]','Attach the offer letter');toStage(r,nx,{ss:nx==='Deposit'?'Deposit due':'',status:'Offer accepted',detail:'Offer received',offer:uaV('ot'),acceptBy:uaVal('ab'),depAmt:uaVal('da'),offerFile:fname('ol'),offerOn:uaAdd(0)},`${r.name}: offer from ${r.school} → ${nx}`);return}
+   if(v==='Rejected'){const why=uaV('rr');if(!why){toast('Pick the reason the school gave');throw 'keep'}Object.assign(r,{pst:'Exited',xr:'Rejected by school',xs:'Offer',xn:[why,uaVal('rn')].filter(Boolean).join(' · '),rejWhy:why,decFile:fname('rl'),was:r.status,status:'Closed',detail:'Rejected by school',closedOn:uaAdd(0),closedBy:'You',ss:'',upd:'Just now'});redraw();undoToast(`${r.name}: rejected by ${r.school} → Exited`,()=>back(r,p));return}
+   if(v==='Interview requested')req(uaVal('it'),'[data-uf=it]','Enter the interview date and time');
+   if(v==='More information requested')req(uaVal('ia').trim(),'[data-uf=ia]','Write what the school asked for');
+   Object.assign(r,{ss:DEC[v],waitDate:v==='Waitlisted'?uaVal('wd'):r.waitDate,intAt:v==='Interview requested'?uaVal('it'):r.intAt,infoAsk:v==='More information requested'?uaVal('ia'):r.infoAsk,infoDue:v==='More information requested'?uaVal('idu'):r.infoDue,upd:'Just now'});
+   if(v==='Interview requested'){r.appts=r.appts||[];r.appts.push({at:r.intAt,what:`Interview with ${r.school}`})}
+   redraw();undoToast(`${r.name}: ${DEC[v]}`,()=>back(r,p))}}]});
+ const paint=v=>{$('#layer [data-sdp]').innerHTML=v?part[v]():'';oneBtn(v==='Offer'?moveH(nx):v==='Rejected'?exitH:'<span>Save decision</span>',v==='Rejected');
+  if(v==='Offer'||v==='Rejected'){const g=$('#layer [data-ug="'+(v==='Offer'?'ot':'rr')+'"]');}};
+ paint(cur);onPick('sd',paint)};
+
+/* Deposit · Record student decision */
+const intakes=r=>{const M=['Jan','May','Sep'],m=/([A-Za-z]{3})\w*\s+(\d{4})/.exec(r.intake||'Sep 2027')||[0,'Sep','2027'];let mi=Math.max(0,M.indexOf(m[1].slice(0,3))),y=+m[2];const o=[];for(let k=0;k<4;k++){mi++;if(mi>2){mi=0;y++}o.push(M[mi]+' '+y)}return o};
+window.saDepDlg=r=>{const nx=nextOf(r)||'Final Offer',back2=A.STG.indexOf('Uni Application')>=0?'Uni Application':'Preparing';
+ const part={
+  'Accepts':()=>`<div class="flex flex-col gap-4">${uaGrid(uaF('Deposit amount *',uaIn('text',r.depAmt||(r.dep?uaMoney(r,r.dep):''),'data-uf="dam"')),uaF('Paid on *',uaIn('date',uaAdd(0),'data-uf="dpo"')))}${uaF('Receipt (optional)',uaFile('Attach receipt','drc'))}${uaNote(`After saving, the deposit is sent to the school and the application moves to <b>${esc(nx)}</b>.`)}</div>`,
+  'Declines':()=>`<div class="flex flex-col gap-4">${uaF('Note (optional)',ta('dnn','Why the student declined'))}${uaNote('After saving, the application moves to <b>Exited · Declined by student</b>.')}</div>`,
+  'Asks to defer':()=>`<div class="flex flex-col gap-4">${uaF('Which intake does the student want instead? *',radios('di',intakes(r),''))}${uaF('Reason (optional)',uaIn('text','','data-uf="dr" placeholder="For example visa timing or funding"'))}${uaNote(`After saving, the application goes back to <b>${esc(back2)}</b> with the status <b>Deferred</b>. The intake only changes if the school approves.`)}</div>`};
+ modal({wide:1,title:'Record student decision',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.major)} · ${esc(r.school)} · ${esc(r.name)}</p>${uaF('What did the student decide? *',radios('sdd',['Accepts','Declines','Asks to defer'],'',{Accepts:'Pays the deposit',Declines:'Closes the application','Asks to defer':'A later intake'}).replace('grid grid-cols-2','grid grid-cols-1'))}<div data-sdp></div></div>`,
+  actions:[{label:'Save decision',cls:'btn-p',fn:()=>{const v=uaV('sdd');if(!v){toast('Choose what the student decided');throw 'keep'}const p=snap(r);
+   if(v==='Accepts'){uaReq([['[data-uf=dam]','Enter the amount'],['[data-uf=dpo]','Enter the payment date']]);toStage(r,nx,{ss:'',depPaid:1,depAmt:uaVal('dam'),depOn:uaVal('dpo'),depFile:fname('drc'),status:'Confirmed',detail:'Deposit paid'},`${r.name}: deposit recorded → ${nx}`);return}
+   if(v==='Declines'){Object.assign(r,{pst:'Exited',xr:'Declined by student',xs:'Deposit',xn:uaVal('dnn'),was:r.status,status:'Closed',detail:'Declined by student',closedOn:uaAdd(0),closedBy:'You',ss:'',upd:'Just now'});redraw();undoToast(`${r.name}: declined → Exited`,()=>back(r,p));return}
+   const to=uaV('di');if(!to){toast('Pick the intake the student wants');throw 'keep'}toStage(r,back2,{ss:'Deferred',deferTo:to,deferWhy:uaVal('dr'),deferOn:uaAdd(0),detail:'Deferral requested'},`${r.name}: asked to defer to ${to} → ${back2} · Deferred`)}}]});
+ const paint=v=>{$('#layer [data-sdp]').innerHTML=v?part[v]():'';oneBtn(v==='Accepts'?moveH(nx):v==='Declines'?exitH:v==='Asks to defer'?moveH(back2):'<span>Save decision</span>',v==='Declines')};
+ paint('');onPick('sdd',paint)};
+
+/* Final Offer · Record final offer → next stage */
+window.saFinalDlg=r=>{const nx=nextOf(r)||'Join';
+ modal({wide:1,title:'Record final offer',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.major)} · ${esc(r.school)} · ${esc(r.name)}</p>${uaF('Final approval on *',uaIn('date',uaAdd(0),'data-uf="fo"'))}${uaF('Final approval letter *',uaFile('Attach the letter','fol'))}${uaF('Other documents for the student (optional)',uaFile('Attach file','fod'))}${uaF('Note (optional)',ta('fon','Anything the school sent with it'))}${uaNote(`The school confirms the final approval and sends the documents to the student. After saving, the application moves to <b>${esc(nx)}</b>.`)}</div>`,
+  actions:[{label:'Confirm',cls:'btn-p',fn:()=>{req(uaVal('fo'),'[data-uf=fo]','Enter the date');req(fname('fol'),'[data-ff=fol]','Attach the final approval letter');toStage(r,nx,{ss:'',finalOn:uaVal('fo'),finalFile:fname('fol'),finalDocs:fname('fod'),finalNote:uaVal('fon'),detail:'Final offer received'},`${r.name}: final offer recorded → ${nx}`)}}]});
+ oneBtn(moveH(nx))};
 })();
 </script>
 </body>
