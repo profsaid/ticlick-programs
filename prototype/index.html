@@ -9171,5 +9171,25 @@ function invRecip(){const r=INV,L=$('#layer');if(!r||!L)return;const t=invTo(r),
 {const _i=window.saInvDlg;window.saInvDlg=r=>{INV=r;const t=invTo(r);t.adding=false;if(t.i<0&&CTS(r).length)t.i=0;return _i(r)}}
 })();
 </script>
+<script>
+/* 17 Dec 2026 (Saeed 14:58): popup icons — every popup whose main action exits, goes back or moves a record shows the matching animated icon on top
+   (exit = logout red · back / undo = rotate-left purple · move = arrow-right purple), like the CE Mark as exit / Move back dialogs. Follows the main button when it changes. */
+(()=>{if(typeof PST_ICP==='undefined')return;
+PST_ICP.m=['M14.43 5.93L20.5 12L14.43 18.07','M3.5 12H20.33'];PST_ICC.m='#5B31AA';
+const css=document.createElement('style');css.textContent='.pst-mi.is-m{background:#EFEAF6;color:#5B31AA}';document.head.appendChild(css);
+const kind=b=>{if(!b)return null;const t=b.textContent.replace(/\s+/g,' ').trim(),red=/bg-red|btn-red/.test(b.className);
+ if(/^undo|move back|back to active|^rejoin/i.test(t))return 'p';
+ if(red&&/exit|reject|withdraw|declin/i.test(t))return 'r';
+ if(/move to|move anyway|approve and move|approve & enroll|confirm and move/i.test(t))return red?'r':'m';return null};
+const mainBtn=L=>{const B=[...L.querySelectorAll('[data-act="modalBtn"]')];return B.find(b=>/btn-p|btn-red|bg-red/.test(b.className))||B[B.length-1]};
+function sync(){const L=$('#layer');if(!L)return;const box=L.querySelector('.modal:not(.mdrawer)')||L.querySelector('[role="dialog"]');if(!box||L.querySelector('.mdrawer'))return;
+ const own=[...box.querySelectorAll('.pst-mi')].find(x=>!x.dataset.auto);if(own)return;
+ const k=kind(mainBtn(L)),cur=box.querySelector('.pst-mi[data-auto]');if(cur&&cur.dataset.auto===k)return;cur?.remove();if(!k)return;
+ const body=box.querySelector('.mbody')||box.querySelector('[data-mbody]');const host=body||box;host.insertAdjacentHTML('afterbegin',pstMI(k).replace('class="pst-mi','data-auto="'+k+'" class="pst-mi'))}
+const _m=modal;modal=function(o){const x=_m.apply(this,arguments);try{if(!o?.drawer)sync()}catch(e){console.warn('popup icon',e)}return x};
+let q=0;const run=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{sync()}catch(e){}})};
+const lay=$('#layer');if(lay)new MutationObserver(run).observe(lay,{childList:true,subtree:true,characterData:true});
+})();
+</script>
 </body>
 </html>
