@@ -9147,8 +9147,10 @@ window.saJoinDlg=r=>{const none=!A.hasCom(r);
  one(none?'<span>Confirm join and complete</span>':moveH('Commission'))};
 
 /* ================= Create Invoice: who receives it (17 Dec 12:54; 14:11 pick from the school's contacts or create one) ================= */
-S.schContacts=S.schContacts||{'Technical University of Munich':[{name:'Saeed Gamal',pos:'International Office Manager',email:'saeed@tum.de'}]}; /* from the Schools & Programs catalog; other schools have no contact yet */
-const CTS=r=>S.schContacts[r.school]||(S.schContacts[r.school]=[]);
+S.schContacts=S.schContacts||{'Technical University of Munich':[{name:'Saeed Gamal',pos:'International Office Manager',email:'saeed@tum.de'}]}; /* from the Schools & Programs catalog */
+const CT_N=[['Anna Weber','International Office Manager'],['Lukas Schmidt','Admissions Officer'],['Sofia Rossi','Finance & Partnerships'],['James Carter','Agent Relations Coordinator'],['Mia Fischer','Accounts Receivable'],['Omar Haddad','Recruitment Manager'],['Emma Laurent','International Admissions Lead']];
+const ctDom=n=>{const w=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z ]/g,'').split(' ').filter(x=>x&&!['of','the','and','for','de','la'].includes(x));return (w.length>2?w.map(x=>x[0]).join(''):w.join('-'))+'.edu';};
+const CTS=r=>{if(!S.schContacts[r.school]){let h=0;for(const c of r.school)h=(h*31+c.charCodeAt(0))>>>0;const n=2+h%2,d=ctDom(r.school);S.schContacts[r.school]=Array.from({length:n},(_,i)=>{const [nm,pos]=CT_N[(h+i*3)%CT_N.length];return {name:nm,pos,email:nm.split(' ')[0].toLowerCase()+'.'+nm.split(' ')[1].toLowerCase()+'@'+d};});}return S.schContacts[r.school];}; /* sample contacts: 2–3 per school, as if from the Schools & Programs catalog */
 let INV=null;
 const invTo=r=>r.invTo||(r.invTo={i:CTS(r).length?0:-1,cc:'',adding:false});
 const ctLine=c=>[c.name,c.pos].filter(Boolean).join(' · ')||c.email;
