@@ -4362,6 +4362,7 @@ function pgSettings(){
  if(cur==='Organization Info')body=`<div class="flex flex-col gap-4">${grid('Organization Information',[['Organization Name','Fawry'],['Industry','J1 Agency'],['Website','https://www.agency.example']])}${grid('Address Information',[['Address 1','3 Skies Plaza'],['Address 2','Office 4'],['City','New Cairo'],['State/Province','Cairo'],['ZIP/Postal Code','11835'],['Country','Egypt']])}${grid('Contact Information',[['Primary Email','info@agency.example'],['Secondary Email','—'],['Primary Phone Number','+20 12 0000 0000'],['Secondary Phone Number','—']])}</div>`;
  else if(cur==='Brand Theme')body=`<div class="card !rounded-xl p-6 flex items-center justify-between"><div><div class="text-base font-medium text-grey-1000">Brand Theme</div><div class="text-sm text-grey-600">Colors, logo and Tia's colors for your portal.</div></div><a href="#brand-theme" class="h-10 px-4 rounded-xl bg-primary-1000 text-white text-sm font-medium inline-flex items-center">Open Brand Theme</a></div>`;
  else if(cur==='Integration')body=`<div class="grid grid-cols-3 gap-4">${[['WhatsApp Business','Connected'],['Gmail','Connected'],['Google Calendar','Not connected'],['Meta Lead Ads','Connected'],['Stripe','Not connected'],['Zoom','Not connected']].map(([n,s])=>`<div class="card !rounded-xl p-4 flex items-center justify-between"><div><div class="text-sm font-medium text-grey-1000">${n}</div><div class="text-xs text-grey-600 mt-0.5">${s}</div></div><button class="h-9 px-3 rounded-lg text-sm ${s==='Connected'?'border border-primary-200 text-grey-800':'bg-primary-1000 text-white'}" data-act="toast" data-msg="${n} — not part of this flow">${s==='Connected'?'Manage':'Connect'}</button></div>`).join('')}</div>`;
+ else if(cur==='Bank Info')body=bkPage();
  else body=`<div class="card !rounded-xl">${emptyT(cur,'This settings section is not designed in this prototype yet.')}</div>`;
  return npShell(npTabs('settings',tabs,cur),body,{key:'np_settings',pre:`<div class="flex items-center gap-3 "><span class="w-14 h-14 rounded-xl bg-primary-50 text-primary-1000 text-lg font-semibold flex items-center justify-center">F</span><div class="leading-tight"><div class="text-lg font-medium text-grey-1000">Fawry <span class="text-sm text-grey-600 font-normal">LEV-002</span></div><div class="text-sm text-grey-600">Egypt</div></div><button class="ml-auto h-10 px-4 rounded-xl border border-primary-200 text-sm text-grey-800 hover:bg-primary-50" data-act="toast" data-msg="Edit Organization Profile — not part of this flow">Edit Organization Profile</button></div>`})}
 
@@ -9205,6 +9206,150 @@ let lastK=null,lastBox=null;
 const _m=modal;modal=function(o){try{wrapActs(o)}catch(e){console.warn('popup icon acts',e)}const x=_m.apply(this,arguments);try{if(!o?.drawer)sync()}catch(e){console.warn('popup icon',e)}return x};
 let q=0;const run=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{sync()}catch(e){}})};
 const lay=$('#layer');if(lay)new MutationObserver(run).observe(lay,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+<script>
+/* ===== 17 Dec 2026 — Settings › Bank Info (Ahmad's spec "Bank Info: country-aware fields (Argentina support)", 17 Dec 2026) =====
+   One shared component, keyed by owner (only the organization has a page in this prototype):
+   list of accounts → details drawer → add / edit drawer. Labels, required fields and checks come from BK_RULES, by bank country code.
+   States to review: ?bank=empty · error · view (view only) · noaccess · full (10 accounts) before the # in the address. */
+(()=>{
+VX.bank='M12.37 2.15L21.37 5.75C21.72 5.89 22 6.31 22 6.68V10C22 10.55 21.55 11 21 11H3C2.45 11 2 10.55 2 10V6.68C2 6.31 2.28 5.89 2.63 5.75L11.63 2.15C11.83 2.07 12.17 2.07 12.37 2.15Z|M22 22H2V19C2 18.45 2.45 18 3 18H21C21.55 18 22 18.45 22 19V22Z|M4 18V11|M8 18V11|M12 18V11|M16 18V11|M20 18V11|M1 22H23|M12 8.5C12.83 8.5 13.5 7.83 13.5 7C13.5 6.17 12.83 5.5 12 5.5C11.17 5.5 10.5 6.17 10.5 7C10.5 7.83 11.17 8.5 12 8.5Z';
+const MAX=10,OWNER='org',ORG_CC='EG';
+const css=document.createElement('style');css.textContent=`.bk-f [aria-invalid=true]{border-color:#E02424!important;background:#FDE8E8!important}.bk-sel{height:44px;width:100%;display:flex;align-items:center;gap:8px;border:1px solid #DED6EE;border-radius:12px;background:#fff;padding:0 12px;font-size:14px;font-weight:400;color:#2E1955;text-align:left}.bk-sel:hover{border-color:#BDADDD}.bk-sel:focus-visible,.bk-sel[aria-expanded=true]{outline:none;border-color:#5B31AA;box-shadow:0 0 0 3px rgba(91,49,170,.12)}.bk-card{cursor:pointer;transition:border-color 150ms,box-shadow 150ms}.bk-card:hover{border-color:#BDADDD;box-shadow:0 4px 16px rgba(46,25,85,.08)}.bk-card:focus-within{border-color:#5B31AA}.bk-in{animation:bkIn 220ms ease-out}@keyframes bkIn{from{opacity:0;transform:translateY(-4px)}}@media (prefers-reduced-motion:reduce){.bk-in{animation:none}}`;document.head.appendChild(css);
+
+/* ---------- countries and currencies */
+const DN=(()=>{try{return new Intl.DisplayNames(['en'],{type:'region'})}catch(e){return null}})(),CN=(()=>{try{return new Intl.DisplayNames(['en'],{type:'currency'})}catch(e){return null}})();
+const CC='AF AL DZ AD AO AG AR AM AU AT AZ BS BH BD BB BY BE BZ BJ BT BO BA BW BR BN BG BF BI CV KH CM CA CF TD CL CN CO KM CG CD CR CI HR CU CY CZ DK DJ DM DO EC EG SV GQ ER EE SZ ET FJ FI FR GA GM GE DE GH GR GD GT GN GW GY HT HN HK HU IS IN ID IR IQ IE IL IT JM JP JO KZ KE KI KW KG LA LV LB LS LR LY LI LT LU MO MG MW MY MV ML MT MH MR MU MX FM MD MC MN ME MA MZ MM NA NR NP NL NZ NI NE NG KP MK NO OM PK PW PS PA PG PY PE PH PL PT QA RO RU RW KN LC VC WS SM ST SA SN RS SC SL SG SK SI SB SO ZA KR SS ES LK SD SR SE CH SY TW TJ TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW'.split(' ');
+const cName=c=>c?(DN?DN.of(c):c):'',flag=c=>`<span class="shrink-0 text-base leading-none" aria-hidden="true">${String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0)))}</span>`;
+const COUNTRY=CC.map(c=>({c,label:cName(c),svg:flag(c)})).sort((a,b)=>a.label.localeCompare(b.label));
+const CUR='USD EUR GBP EGP SAR AED KWD QAR BHD OMR JOD MAD TND TRY ARS BRL MXN CLP COP CAD AUD NZD CHF SEK NOK DKK PLN HUF CZK JPY CNY INR IDR MYR SGD THB PHP ZAR NGN KES'.split(' ');
+const curItem=c=>({label:c,sub:CN?CN.of(c):''});
+
+/* ---------- checks (reference: python-stdnum stdnum.ar.cbu / stdnum.ar.cuit) */
+const strip=v=>String(v||'').replace(/[\s-]/g,''),wsum=(d,w)=>w.reduce((t,x,i)=>t+x*+d[i],0);
+const cbuOk=d=>{const W=[7,1,3,9,7,1,3],X=[3,9,7,1,3,9,7,1,3,9,7,1,3],k=(p,w)=>(10-wsum(p,w)%10)%10;return k(d.slice(0,7),W)===+d[7]&&k(d.slice(8,21),X)===+d[21]};
+const cuitOk=d=>{const r=11-wsum(d,[5,4,3,2,7,6,5,4,3,2])%11;return (r===11?0:r===10?9:r)===+d[10]};
+const isIban=v=>/^[A-Z]{2}\d{2}/i.test(strip(v));
+const ibanOk=v=>{const s=strip(v).toUpperCase();if(!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s))return false;let r=0;for(const ch of s.slice(4)+s.slice(0,4))for(const d of String(parseInt(ch,36)))r=(r*10+ +d)%97;return r===1};
+const cuitFmt=v=>{const d=strip(v);return /^\d{11}$/.test(d)?`${d.slice(0,2)}-${d.slice(2,10)}-${d.slice(10)}`:v};
+
+/* ---------- rules by bank country: add BR (PIX) or MX (CLABE) here, the form does not change */
+const accRule={label:'Account Number',ph:'e.g. 4009750-2 171-5',chk:v=>/^[A-Za-z0-9 -]{1,34}$/.test(v)?'':'Account number can use letters, numbers, spaces and dashes, up to 34 characters.'};
+const BK_RULES={
+ '*':{acc:{...accRule,req:1},nat:{label:'Routing Number/IBAN',req:1,ph:'Enter the routing number or IBAN',chk:v=>isIban(v)&&!ibanOk(v)?'This IBAN is not valid. Please check the number with your bank.':''},
+  tax:{label:'Tax ID',ph:'Enter the tax ID',chk:v=>/^[A-Za-z0-9 -]{1,30}$/.test(v)?'':'Tax ID can use letters, numbers, spaces and dashes, up to 30 characters.'}},
+ AR:{curs:['ARS','USD'],acc:{...accRule},
+  nat:{label:'CBU / CVU',req:1,ph:'22 digits',norm:strip,help:'Use the CBU for a bank account or the CVU for a digital wallet.',chk:v=>!/^\d{22}$/.test(strip(v))?'CBU / CVU must be 22 digits.':cbuOk(strip(v))?'':'This CBU / CVU is not valid. Please check the number with your bank.'},
+  alias:{label:'Alias',ph:'e.g. NAME.BANK.DOLAR',chk:v=>/^[A-Za-z0-9.-]{6,20}$/.test(v)?'':'Alias must be 6–20 characters: letters, numbers, dots or hyphens.'},
+  tax:{label:'CUIT / CUIL',ph:'XX-XXXXXXXX-X',norm:strip,fmt:cuitFmt,help:'CUIT for a company or self-employed person, CUIL for an employee.',chk:v=>/^\d{11}$/.test(strip(v))&&cuitOk(strip(v))?'':'CUIT / CUIL must be 11 digits and valid.'}}};
+const ruleKey=cc=>BK_RULES[cc]?cc:'*';
+const BASE={cc:{label:'Bank country',req:1,miss:'Choose the bank country'},bank:{label:'Bank Name',req:1,ph:'e.g. Banco Galicia'},ben:{label:'Beneficiary Name',req:1,ph:'Name on the account'},cur:{label:'Currency',req:1,miss:'Choose a currency'},
+ swift:{label:'SWIFT',ph:'8 or 11 characters',norm:v=>strip(v).toUpperCase(),help:'Only needed for international transfers.',chk:v=>/^([A-Z0-9]{8}|[A-Z0-9]{11})$/i.test(strip(v))?'':'SWIFT must be 8 or 11 characters, letters and numbers only.'},
+ a1:{label:'Address 1',ph:'Street and building'},a2:{label:'Address 2',ph:'Floor, office'},city:{label:'City',ph:'Enter the city'},state:{label:'State/Province',ph:'Enter the state'},zip:{label:'ZIP/Postal Code',ph:'Enter the code'},
+ label:{label:'Account label',req:1,ph:'e.g. Banco Galicia – USD',max:40,help:'The name your team and students see.'}};
+const FIN=['cc','bank','ben','cur','acc','nat','alias','tax','swift'],ADR=['a1','a2','city','state','zip'];
+const def=(k,cc)=>BASE[k]||BK_RULES[ruleKey(cc)][k]||null; /* null = hidden for this country (the value is kept) */
+const shown=(k,a)=>{const d=def(k,a.cc),v=a[k];if(!d||!v)return'';return k==='cc'?cName(v):d.fmt?d.fmt(v):v};
+const check=(k,f)=>{const d=def(k,f.cc);if(!d)return'';const v=String(f[k]||'').trim();if(!v)return d.req?(d.miss||`Enter the ${/^[A-Z]{2}/.test(d.label)||k==='nat'?d.label:d.label.toLowerCase()}`):'';return d.chk?d.chk(v):''};
+
+/* ---------- data (sample; CBU / CUIT / Alias are the public test values of the spec) */
+const seed=()=>[
+ {id:'BK1',cc:'EG',bank:'National Bank of Egypt',ben:'Fawry',cur:'EGP',acc:'000263180002',nat:'EG380019000500000000263180002',swift:'NBEGEGCX',tax:'',a1:'1187 Corniche El Nil',city:'Cairo',state:'Cairo',zip:'11221',label:'National Bank of Egypt – EGP',def:true,portal:true},
+ {id:'BK2',cc:'AR',bank:'Banco Galicia',ben:'Fawry Argentina',cur:'USD',acc:'',nat:'2850590940090418135201',alias:'EMPRESA.GALICIA.USD',tax:'30700000008',swift:'',city:'Buenos Aires',label:'Banco Galicia – USD',portal:true},
+ {id:'BK3',cc:'US',bank:'First Sample Bank',ben:'Fawry LLC',cur:'USD',acc:'4009750-2 171-5',nat:'123456780',swift:'',tax:'',a1:'200 Sample Street',city:'New York',state:'NY',zip:'10001',label:'First Sample Bank – USD',portal:false}];
+const Q=new URLSearchParams(location.search).get('bank')||'';
+const ST=S.bk={rows:{[OWNER]:Q==='empty'?[]:seed()},err:Q==='error',perm:Q==='noaccess'?'none':Q==='view'?'view':'edit',load:0};
+if(Q==='full')for(let i=4;i<=MAX;i++)ST.rows[OWNER].push({...seed()[2],id:'BK'+i,acc:'4009750-2 17'+i,label:`First Sample Bank ${i} – USD`});
+const live=()=>ST.rows[OWNER].filter(a=>!a.arch).sort((a,b)=>!!b.def-!!a.def),byId=id=>ST.rows[OWNER].find(a=>a.id===id),can=()=>ST.perm==='edit';
+/* the account identifier: CBU / CVU, an IBAN, or the account number (a US routing number names the bank, not the account) */
+const ident=a=>{const r=ruleKey(a.cc)!=='*'||isIban(a.nat);return r?{l:ruleKey(a.cc)!=='*'?def('nat',a.cc).label:'IBAN',v:strip(a.nat).toUpperCase(),k:'nat'}:{l:'Account Number',v:strip(a.acc).toUpperCase(),k:'acc'}};
+const dupOf=f=>{const i=ident(f).v;return i?live().find(a=>a.id!==f.id&&ident(a).v===i):null};
+const snap=()=>{const b=ST.rows[OWNER].map(a=>({...a}));return()=>{ST.rows[OWNER]=b;render()}};
+
+/* ---------- list */
+const defPill=`<span class="pill !h-6 !px-2.5 !text-xs bg-primary-100 text-primary-1000 shrink-0">Default</span>`;
+const card=a=>{const i=ident(a);return `<article class="card bk-card !rounded-xl p-4 min-w-0" data-act="bkOpen" data-id="${a.id}" data-bk="${a.id}">
+ <div class="flex items-start gap-3"><span class="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">${vx('bank',20,'#5B31AA')}</span>
+  <div class="min-w-0 flex-1"><div class="flex items-center gap-2 min-w-0"><button type="button" class="text-base font-medium text-grey-1000 truncate text-left focus:outline-none" data-act="bkOpen" data-id="${a.id}" data-tip="${esc(a.label)}">${esc(a.label)}</button>${a.def?defPill:''}</div><div class="text-sm text-grey-600 truncate" data-tip="${esc(a.bank)}">${esc(a.bank)}</div></div>
+  ${can()?`<button type="button" class="iconbtn !w-8 !h-8 !rounded-lg shrink-0" data-act="bkMenu" data-id="${a.id}" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${esc(a.label)}">${kebab(18)}</button>`:''}</div>
+ <dl class="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-primary-100 text-sm">${[['Currency',esc(a.cur)],['Bank country',`<span class="inline-flex items-center gap-1.5 min-w-0 max-w-full">${flag(a.cc)}<span class="truncate" data-tip="${esc(cName(a.cc))}">${esc(cName(a.cc))}</span></span>`],[i.l,`<span class="tnum" aria-label="ending in ${esc(i.v.slice(-4))}">•••• ${esc(i.v.slice(-4))}</span>`]].map(([l,v])=>`<div class="min-w-0"><dt class="text-xs text-grey-600 truncate">${l}</dt><dd class="text-grey-900 font-medium mt-0.5 truncate">${v}</dd></div>`).join('')}</dl>
+ <div class="flex items-center gap-1.5 mt-4 text-xs ${a.portal?'text-green-800':'text-grey-600'}">${a.portal?ic('tickCircle',16,'#0E9F6E'):ic('closeC',16,'#827599')}${a.portal?'Shown in Student Portal':'Not shown in Student Portal'}</div></article>`};
+const msg=(icon,red,t,b,btn='')=>`<div class="card !rounded-xl py-14 flex flex-col items-center gap-2 text-center" ${red?'role="alert"':''}><div class="w-14 h-14 rounded-full ${red?'bg-red-100':'bg-primary-100'} flex items-center justify-center">${icon}</div><div class="text-base font-semibold text-grey-1000">${t}</div><div class="text-sm text-grey-600 max-w-md">${b}</div>${btn}</div>`;
+const addB=c=>`<button type="button" class="btn btn-p h-10 px-4 ${c||''}" data-act="bkAdd">${ic('plus',18,'#fff')}Add bank account</button>`;
+window.bkPage=()=>{
+ if(ST.perm==='none')return msg(ic('info',24,'#5B31AA'),0,'You don’t have access to bank info','Ask an admin to change your role permissions.');
+ if(ST.load!==2){if(!ST.load){ST.load=1;setTimeout(()=>{ST.load=2;render()},450)}
+  return `<div aria-busy="true" aria-label="Loading bank accounts"><div class="skel h-10 w-64 mb-4"></div><div class="grid grid-cols-2 gap-4">${[0,1].map(()=>`<div class="card !rounded-xl p-4"><div class="flex gap-3"><span class="skel w-10 h-10"></span><span class="flex-1"><span class="skel block h-4 w-2/3"></span><span class="skel block h-3.5 w-1/2 mt-2"></span></span></div><span class="skel block h-10 mt-6"></span><span class="skel block h-4 w-1/3 mt-4"></span></div>`).join('')}</div></div>`}
+ if(ST.err)return msg(ic('info',24,'#E02424'),1,'Couldn’t load bank accounts','Check your connection and try again.','<button type="button" class="btn btn-p h-10 px-4 mt-2" data-act="bkRetry">Try again</button>');
+ const L=live();
+ if(!L.length)return msg(vx('bank',24,'#5B31AA'),0,'No bank accounts yet',can()?'Add the account you want to be paid into. The first one becomes the default.':'Bank accounts appear here once an admin adds one.',can()?addB('mt-2'):'');
+ return `<div class="flex items-center justify-between gap-4 mb-4"><div class="min-w-0"><h2 class="text-base font-medium text-grey-1000">Bank accounts <span class="text-sm font-normal text-grey-600 tnum">${L.length} of ${MAX}</span></h2><p class="text-sm text-grey-600">Invoices, payment requests and exports use the default account.</p></div>${can()?addB('shrink-0'):''}</div>
+ <div class="grid grid-cols-2 gap-4">${L.map(card).join('')}</div>`};
+
+/* ---------- details (read only): same labels as the form, empty fields hidden */
+const viewDlg=id=>{const a=byId(id);if(!a)return;F=null;
+ const sec=(t,ks)=>{const r=ks.map(k=>[k,shown(k,a)]).filter(x=>x[1]);return r.length?`<section><h4 class="text-sm font-semibold text-grey-1000 mb-1">${t}</h4><dl>${r.map(([k,v])=>`<div class="flex items-start justify-between gap-6 py-2.5 border-b border-primary-100 last:border-0"><dt class="text-grey-600 shrink-0">${def(k,a.cc).label}</dt><dd class="text-grey-1000 font-medium text-right min-w-0 ${/acc|nat|tax|zip/.test(k)?'tnum':''}" style="overflow-wrap:anywhere">${k==='cc'?`<span class="inline-flex items-center gap-1.5">${flag(v&&a.cc)}${esc(v)}</span>`:esc(v)}</dd></div>`).join('')}</dl></section>`:''};
+ modal({drawer:1,title:'Bank account details',body:`<div class="flex flex-col gap-6" data-bkview><div class="flex items-center gap-3"><span class="w-11 h-11 rounded-xl bg-primary-50 flex items-center justify-center shrink-0">${vx('bank',22,'#5B31AA')}</span><div class="min-w-0"><div class="flex items-center gap-2"><span class="text-base font-medium text-grey-1000" style="overflow-wrap:anywhere">${esc(a.label)}</span>${a.def?defPill:''}</div><div class="text-xs text-grey-600 mt-0.5">${a.portal?'Shown in Student Portal':'Not shown in Student Portal'}</div></div></div>${sec('Financial Details',FIN)}${sec('Bank Address',ADR)}</div>`,
+  actions:can()?[{label:'Close'},{label:'Edit',cls:'btn-p',fn:()=>formDlg(a)}]:[{label:'Close'}]})};
+
+/* ---------- add / edit form */
+let F=null; /* {f: values, o: values when opened, id, err, note, auto, ask, busy} */
+const autoLabel=f=>f.bank.trim()||f.cur?[f.bank.trim(),f.cur].filter(Boolean).join(' – ').slice(0,40):'';
+const dirty=()=>F&&Object.keys(F.f).some(k=>(F.f[k]||'')!==(F.o[k]||''));
+const errH=k=>F.err[k]?`<span class="text-xs text-red-600 font-normal flex items-start gap-1" role="alert">${ic('info',14,'#E02424')}<span>${esc(F.err[k])}</span></span>`:'';
+const dupH=k=>{const d=ident(F.f).k===k&&!check(k,F.f)&&dupOf(F.f);return d?`<span class="text-xs text-secondary-1100 font-normal flex items-start gap-1" role="status">${ic('info',14,'#AA5600')}<span>Already saved as “${esc(d.label)}”. You can still save this account.</span></span>`:''};
+const underH=k=>{const d=def(k,F.f.cc);return errH(k)||dupH(k)||(d.help?`<span class="text-xs text-grey-600 font-normal">${d.help}</span>`:'')};
+const field=k=>{const d=def(k,F.f.cc);if(!d)return'';const v=F.f[k]||'',id='bk-'+k,bad=F.err[k]?'aria-invalid="true"':'',lab=`<label for="${id}" class="text-sm font-medium text-grey-900">${d.label}${d.req?' <span class="text-red-600" aria-hidden="true">*</span>':ADR.includes(k)?'':' <span class="font-normal text-grey-600">(optional)</span>'}</label>`;
+ const ctl=k==='cc'||k==='cur'?`<button type="button" id="${id}" class="bk-sel" data-bksel="${k}" ${bad} aria-haspopup="menu" aria-expanded="false" aria-describedby="${id}-u">${v&&k==='cc'?flag(v):''}<span class="flex-1 truncate ${v?'':'text-grey-600'}">${v?esc(k==='cc'?cName(v):v+(CN?' · '+CN.of(v):'')):k==='cc'?'Choose a country':'Choose a currency'}</span>${ic('chevD',16,'#584777')}</button>`
+  :uaIn('text',d.fmt?d.fmt(v):v,`id="${id}" data-bki="${k}" autocomplete="off" placeholder="${esc(d.ph||'')}" ${d.max?`maxlength="${d.max}"`:''} ${d.req?'aria-required="true"':''} ${bad} aria-describedby="${id}-u"`);
+ return `<div class="bk-f flex flex-col gap-1.5 min-w-0" data-bkf="${k}">${lab}${ctl}<div id="${id}-u" data-bku class="empty:hidden">${underH(k)}</div></div>`};
+const draw=()=>{const f=F.f,first=!live().some(a=>a.id!==F.id);
+ modal({drawer:1,title:F.id?'Edit bank account':'Add bank account',body:`<div class="flex flex-col gap-6" data-bkform>
+  <section class="flex flex-col gap-4"><h4 class="text-sm font-semibold text-grey-1000">Financial Details</h4>${field('cc')}${F.note?`<div class="bk-in rounded-xl bg-secondary-50 border border-secondary-100 px-3 py-2.5 text-xs text-secondary-1100 flex items-start gap-2" role="status">${ic('info',16,'#AA5600')}<span>Some fields changed for this country. Please review before saving.</span></div>`:''}${FIN.slice(1).map(field).join('')}</section>
+  <section class="flex flex-col gap-4"><h4 class="text-sm font-semibold text-grey-1000">Bank Address</h4>${field('a1')}${field('a2')}${field('city')}<div class="grid grid-cols-2 gap-3">${field('state')}${field('zip')}</div></section>
+  <section class="flex flex-col gap-4"><h4 class="text-sm font-semibold text-grey-1000">Display</h4>${field('label')}
+   <div class="flex items-start justify-between gap-4 rounded-xl border border-primary-200 px-3 py-3"><div><div class="text-sm font-medium text-grey-900" id="bk-pl">Show in Student Portal</div><div class="text-xs text-grey-600 mt-0.5">Students see it when they pay by bank transfer.</div></div><button type="button" class="toggle mt-1" role="switch" aria-checked="${!!f.portal}" aria-labelledby="bk-pl" data-bktog></button></div>
+   ${!F.id&&first?uaNote('This is your first account, so it becomes the default.'):''}</section></div>`,
+  actions:[{label:'Cancel',fn:()=>{if(dirty())ask();else F=null}},{label:F.id?'Save changes':'Add account',cls:'btn-p',fn:save}]})};
+const formDlg=a=>{const f=a?{...a}:{cc:'',bank:'',ben:'',cur:'',acc:'',nat:'',alias:'',tax:'',swift:'',a1:'',a2:'',city:'',state:'',zip:'',label:'',portal:!live().length};
+ F={f,o:{...f},id:a?.id||null,err:{},note:0,auto:!a};draw();setTimeout(()=>$('#layer [data-bksel=cc]')?.focus(),30)};
+const under=k=>{const w=$(`#layer [data-bkf="${k}"]`);if(!w)return;const c=w.querySelector('[data-bki],[data-bksel]');F.err[k]?c.setAttribute('aria-invalid','true'):c.removeAttribute('aria-invalid');w.querySelector('[data-bku]').innerHTML=underH(k)};
+const setAuto=()=>{if(!F.auto)return;F.f.label=autoLabel(F.f);const i=$('#layer [data-bki=label]');if(i)i.value=F.f.label;if(F.f.label&&F.err.label){delete F.err.label;under('label')}};
+const norm=k=>{const d=def(k,F.f.cc);let v=String(F.f[k]||'');v=k==='acc'?v:v.trim();if(d?.norm&&v&&!check(k,F.f))v=d.norm(v);F.f[k]=v;const i=$(`#layer [data-bki="${k}"]`);if(i)i.value=d?.fmt?d.fmt(v):v};
+const save=()=>{if(F.busy)throw 'keep';const ks=[...FIN,...ADR,'label'].filter(k=>def(k,F.f.cc));F.err={};ks.forEach(k=>{const m=check(k,F.f);if(m)F.err[k]=m;else if(k!=='cc'&&k!=='cur')norm(k);under(k)});
+ const bad=ks.find(k=>F.err[k]);if(bad){const c=$(`#layer [data-bkf="${bad}"]`);c.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'});c.querySelector('input,button').focus({preventScroll:true});throw 'keep'}
+ F.busy=1;const me=F,dup=dupOf(F.f);$('#layer .mdrawer').inert=true;const b=$$('#layer [data-act=modalBtn]')[1];b.disabled=true;b.innerHTML='<span class="spin" aria-hidden="true"></span>Saving…';
+ setTimeout(()=>{const f={...me.f},id=me.id;if(id)Object.assign(byId(id),f);else{f.id='BK'+Date.now();f.def=!live().length;ST.rows[OWNER].push(f)}F=null;closeModal();render();toast(`${f.label} ${id?'saved':'added'}${dup?` · same ${ident(f).l} as ${dup.label}`:''}`)},450);throw 'keep'};
+/* closing with unsaved changes asks first; every way out of the question except Discard goes back to the form */
+const ask=()=>{F.ask=1;modal({title:'Discard changes?',body:'What you entered for this bank account will be lost.',focus:0,actions:[{label:'Keep editing',fn:back},{label:'Discard',cls:'btn-red',fn:()=>{F=null}}]})};
+const back=()=>{F.ask=0;draw()};
+const leaving=e=>{if(!F)return;if(F.busy||F.ask||dirty()){e.preventDefault();e.stopImmediatePropagation();if(F.busy)return;F.ask?back():ask()}else F=null};
+window.addEventListener('click',e=>{if(F&&(e.target.closest?.('#layer [data-act=closeModal]')||e.target.matches?.('#layer .overlay')))leaving(e)},true);
+window.addEventListener('keydown',e=>{if(e.key!=='Escape'||!F||!$('#layer .overlay'))return;if($('.popover')){const b=$('#layer [data-bksel][aria-expanded=true]');e.preventDefault();e.stopImmediatePropagation();closePop();b?.focus();return}leaving(e)},true);
+
+const LY=$('#layer');
+LY.addEventListener('input',e=>{const k=e.target.dataset?.bki;if(!k||!F)return;F.f[k]=e.target.value;if(k==='label')F.auto=!e.target.value;if(k==='bank')setAuto();if(F.err[k]){F.err[k]=check(k,F.f);if(!F.err[k]){delete F.err[k];under(k)}}});
+LY.addEventListener('focusout',e=>{const k=e.target.dataset?.bki;if(!k||!F||F.busy||!e.target.isConnected||!def(k,F.f.cc))return;const m=String(F.f[k]||'').trim()?check(k,F.f):'';if(m)F.err[k]=m;else{delete F.err[k];norm(k)}under(k)});
+LY.addEventListener('click',e=>{if(!F)return;const tg=e.target.closest('[data-bktog]');if(tg){F.f.portal=!F.f.portal;tg.setAttribute('aria-checked',F.f.portal);return}
+ const b=e.target.closest('[data-bksel]');if(!b)return;e.stopPropagation();const k=b.dataset.bksel;
+ if(k==='cc'){const top=COUNTRY.filter(x=>x.c===ORG_CC||x.c==='AR'),rest=COUNTRY.filter(x=>!top.includes(x)),L=[...top,...rest];
+  openMenu(b,L,(v,i)=>{const n=L[i].c,was=F.f.cc;F.f.cc=n;delete F.err.cc;if(ruleKey(was)!==ruleKey(n)){['acc','nat','alias','tax'].forEach(x=>delete F.err[x]);F.note=was&&(!!F.id||['acc','nat','alias','tax'].some(x=>F.f[x]))}draw();$('#layer [data-bksel=cc]').focus()},{fit:1,cur:cName(F.f.cc),field:'countries'})}
+ else{const pr=BK_RULES[ruleKey(F.f.cc)].curs||[],L=pr.length?[{group:'Usual for '+cName(F.f.cc)},...pr.map(curItem),{group:'Other currencies'},...CUR.filter(c=>!pr.includes(c)).map(curItem)]:CUR.map(curItem);
+  openMenu(b,L,v=>{F.f.cur=v;delete F.err.cur;setAuto();draw();$('#layer [data-bksel=cur]').focus()},{fit:1,cur:F.f.cur,field:'currencies'})}});
+
+/* ---------- actions */
+const delDlg=a=>modal({title:'Delete bank account?',body:`<b class="font-medium text-grey-1000">${esc(a.label)}</b> will be removed from Bank Info${a.portal?' and the Student Portal':''}. Past payments still show which account they used.`,focus:0,
+ actions:[{label:'Cancel'},{label:'Delete account',cls:'btn-red',fn:()=>{const u=snap();a.arch=true;a.def=false;render();bigToast(`${a.label} deleted`,u,{danger:true,icon:'trash'})}}]});
+Object.assign(H,{
+ bkOpen:t=>viewDlg(t.dataset.id),
+ bkRetry:()=>{ST.err=false;ST.load=0;render()},
+ bkAdd:()=>{if(live().length>=MAX)return toast(`You can have up to ${MAX} bank accounts. Delete one to add another.`);formDlg()},
+ bkMenu:(t,e)=>{e?.stopPropagation?.();const a=byId(t.dataset.id),only=live().length===1,lock=a.def&&!only;
+  const I=[{label:'Edit',icon:'edit',go:()=>formDlg(a)},...(a.def?[]:[{label:'Set as default',icon:'tickCircle',go:()=>{const u=snap();ST.rows[OWNER].forEach(x=>x.def=x===a);render();bigToast(`${a.label} is now the default account`,u)}}]),
+   {label:a.portal?'Hide from Student Portal':'Show in Student Portal',icon:a.portal?'closeC':'eye',go:()=>{const u=snap();a.portal=!a.portal;render();toast(`${a.label} ${a.portal?'shown in':'hidden from'} Student Portal`,{undo:u})}},
+   {label:'Delete',icon:'trash',danger:!lock,disabled:lock,tip:'Set another account as default first',go:()=>delDlg(a)}];
+  openMenu(t,I,(v,i)=>I[i].go(),{right:1})}});
 })();
 </script>
 </body>
