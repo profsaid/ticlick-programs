@@ -6056,7 +6056,7 @@ function pstTag(r){if(!r)return '';const s=pstOf(r),rq=!!(r.wreq&&s==='Active'),
 /* b) banner */
 function wdBanner(r,side){if(!r||!r.wreq||pstOf(r)!=='Active')return '';
  return `<div class="wd-ban${side?' is-side':''}" role="region" aria-label="Withdrawal request"><span class="wd-ban-i">${vx('logout',20,'#C81E1E')}</span><div class="min-w-0 flex-1"><div class="wd-ban-t">Withdrawal requested</div><div class="wd-ban-s">From the Student Portal · ${esc(r.wreq.at)}</div><p class="wd-ban-q">“${esc(r.wreq.why)}”</p></div><div class="wd-ban-a"><button type="button" class="btn btn-w h-9 px-3 !text-sm" data-act="wdBan" data-v="wReject" data-id="${r.id}">Reject</button><button type="button" class="btn btn-red h-9 px-3 !text-sm" data-act="wdBan" data-v="wAccept" data-id="${r.id}">Review and accept</button></div></div>`}
-Object.assign(H,{wdBan:t=>{const r=findRow(t.dataset.id).row;if(r)pstDo(t.dataset.v,r)}});
+Object.assign(H,{wdBan:t=>{const r=findRow(t.dataset.id).row;if(!r)return;if(S.T.saSch?.includes(r)&&H.saWdAcc){const f={dataset:{id:r.id}};return t.dataset.v==='wAccept'?H.saWdAcc(f):H.saWdRej(f)}pstDo(t.dataset.v,r)}}); /* 17 Dec: a Study Abroad application uses the SA withdrawal flow (Exit application, reasons by stage) */
 function wdBanPage(){document.querySelectorAll('#page .wd-ban').forEach(x=>x.remove());if(rb()!=='profile')return;const r=S.ppId&&findRow(S.ppId).row;const h=wdBanner(r);if(!h)return;
  const at=document.querySelector('#page .bg-white>.px-6.pb-4');if(at)at.insertAdjacentHTML('afterbegin',h)}
 function wdBanSide(){const d=document.querySelector('.pv-drawer');if(!d)return;d.querySelectorAll('.wd-ban').forEach(x=>x.remove());const r=S.pv?.open?pvRec():null;const h=wdBanner(r,1);if(!h)return;
@@ -9185,8 +9185,24 @@ const mainBtn=L=>{const B=[...L.querySelectorAll('[data-act="modalBtn"]')];retur
 function sync(){const L=$('#layer');if(!L)return;const box=L.querySelector('.modal:not(.mdrawer)')||L.querySelector('[role="dialog"]');if(!box||L.querySelector('.mdrawer'))return;
  const own=[...box.querySelectorAll('.pst-mi')].find(x=>!x.dataset.auto);if(own)return;
  const k=kind(mainBtn(L)),cur=box.querySelector('.pst-mi[data-auto]');if(cur&&cur.dataset.auto===k)return;cur?.remove();if(!k)return;
- const body=box.querySelector('.mbody')||box.querySelector('[data-mbody]');const host=body||box;host.insertAdjacentHTML('afterbegin',pstMI(k).replace('class="pst-mi','data-auto="'+k+'" class="pst-mi'))}
-const _m=modal;modal=function(o){const x=_m.apply(this,arguments);try{if(!o?.drawer)sync()}catch(e){console.warn('popup icon',e)}return x};
+ const body=box.querySelector('.mbody')||box.querySelector('[data-mbody]');const host=body||box;host.insertAdjacentHTML('afterbegin',pstMI(k).replace('class="pst-mi','data-auto="'+k+'" class="pst-mi'));if(box!==lastBox||k!==lastK){try{pstSnd(SND[k][0])}catch(e){}}lastBox=box;lastK=k}
+/* 15:03 — same behaviour as the CE Exited flow: sound when the icon shows, on confirm the icon pops + sound, the popup closes after the animation,
+   and the toast carries the same icon and colour bar. */
+const SND={r:['exitOpen','exit'],p:['open','back'],m:['open','complete']};
+const TST={r:()=>({svg:pstSvg('r',20),tone:'r',bar:'#E02424'}),p:()=>({svg:pstSvg('p',20),tone:'p'}),m:()=>({svg:pstSvg('m',20),tone:'p',bar:'#5B31AA'})};
+let busy=0;
+const wrapActs=o=>{if(!o||o.drawer||!Array.isArray(o.actions))return;o.actions=o.actions.map((A,i)=>{if(!A||typeof A.fn!=='function')return A;const f=A.fn;return {...A,fn:function(){
+ const L=$('#layer'),ico=L?.querySelector('.pst-mi[data-auto]'),k=ico?.dataset.auto,me=L?.querySelector(`[data-act="modalBtn"][data-i="${i}"]`);
+ if(!k||!me||me!==mainBtn(L))return f.apply(this,arguments);
+ if(busy)throw 'keep';const box=L.querySelector('.modal'),_b=bigToast;
+ bigToast=(m,u,x={})=>_b(m,u,x.svg?x:{...x,...TST[k]()});
+ try{f.apply(this,arguments)}catch(e){bigToast=_b;throw e}
+ const keepT=bigToast;setTimeout(()=>{if(bigToast===keepT)bigToast=_b},0);
+ if(!L.contains(box))return; /* the action opened something else */
+ busy=1;L.querySelectorAll('[data-act=modalBtn]').forEach(b=>b.disabled=true);ico.classList.add('done');pstSnd(SND[k][1]);
+ setTimeout(()=>{busy=0;if(L.contains(box))closeModal()},(typeof RM==='function'&&RM())?60:560);throw 'keep'}}})};
+let lastK=null,lastBox=null;
+const _m=modal;modal=function(o){try{wrapActs(o)}catch(e){console.warn('popup icon acts',e)}const x=_m.apply(this,arguments);try{if(!o?.drawer)sync()}catch(e){console.warn('popup icon',e)}return x};
 let q=0;const run=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;try{sync()}catch(e){}})};
 const lay=$('#layer');if(lay)new MutationObserver(run).observe(lay,{childList:true,subtree:true,characterData:true});
 })();
