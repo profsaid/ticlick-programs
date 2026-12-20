@@ -2748,7 +2748,7 @@ function pgCeApps(){
  /* 7 Dec (Saeed): back to the 2 Dec (b) columns; the status column keeps the 8 live statuses + progress ring (T-011). The live All Participants columns moved to the All Participants page. */
  const cols=[{k:'name',label:'Participant',sort:1,w:200,r:nmC},{k:'email',label:'Email',sort:1,w:230,r:r=>fc(r,'email')},{k:'phone',label:'Phone Number',sort:1,w:220,r:r=>fc(r,'phone')},{k:'assigned',label:'Assigned to',sort:1,w:190,r:asgC},{k:'partner',label:'Partner',sort:1,w:190,r:prtC},{k:'page',label:'Age',sort:1,w:110,fv:r=>fcGet((fcSeed(r),r),'age'),r:r=>fcL(r,'age')},{k:'stage',label:'Stage',sort:1,w:140,r:r=>stgC(r.stage)},{k:'status',label:'Applications Status',sort:1,w:230,fspec:{get:r=>appStOf(r),vals:()=>APP_STS},r:appCell},{k:'appage',label:'Applications Age',sort:1,w:170,dv:null,fv:r=>appAgeD(r),r:r=>{const d=appAgeD(r);return txtC(d===0?'Today':d===1?'1 day':d+' days')}},{k:'n',label:'Notes',w:120,r:noteC},{k:'l',label:'Labels',w:170,r:lblC},{k:'enrolled',label:'Enrolled Date',sort:1,w:150,r:r=>txtC(r.enrolled)},{k:'nat',label:'Nationality',sort:1,w:180,r:r=>fc(r,'nat')},...flCols(),{k:'act',label:'Actions',w:110,r:r=>actDV(r.id,'openPart')}];
  return `<div class="p-6 pb-8 tbl-page">${crumbHead('Cultural Exchange','Applications',EXP,S.ce.prog,'ceProg','ceApps')}
-  ${S.collapsed.ceApps?'':statCards([['In progress','In progress'],['Under review','Under review'],['Sent by partner','Sent by partner'],['Approved','Approved']].map(([v,l])=>[l,all.filter(r=>r.status===v).length,'APPLICATIONS']))}
+  ${S.collapsed.ceApps?'':statCards([['In progress','In progress'],['Under review','Under review'],['Approved by partner','Approved by partner'],['Approved','Approved']].map(([v,l])=>[l,all.filter(r=>r.status===v).length,'APPLICATIONS']))}
   <div class="card mt-6 overflow-hidden">${tbar('ceApps',{saved:1,filter:false,reminder:1,export:1,add:'Add',addAct:'addPart'})}${table('ceApps',cols,rows,'clickable')}</div></div>`}
 /* 7 Dec (Saeed): All Participants — a page under Applications, reached only from the page-title switcher (not in the side menu).
    Same records as Applications; columns = the live system's All Participants table, in its order (moved here from Applications). */
@@ -9066,9 +9066,9 @@ const docsOf=r=>{const a=STU(r);if(!a)return null;saDocsSeed(a);if(!a._p22){a._p
   DOCS_P.forEach((d,i)=>{const z=(i+(n>>3))%5;a.docs[d]=k===0||z>2?{s:'Approved',at:daysAgo(3+i),okBy:'Saeed Gamal'}:k===1?{s:'Pending',at:daysAgo(1+i)}:k===2?(z===0?{s:'Not uploaded'}:z===1?{s:'Rejected',at:daysAgo(2),why:'Not clear, upload again'}:{s:'Pending',at:daysAgo(1)}):(z===2?{s:'Pending',at:daysAgo(1)}:{s:'Approved',at:daysAgo(4),okBy:'Saeed Gamal'})})}}return a};
 const docLbl=s=>s==='Not sent'?'Not uploaded':s;
 /* application status (the form) vs stage status (application + documents) — 17 Dec 11:30 */
-const apSt=r=>r.appOk||r.status==='Approved'&&r.stg!=='Preparing'?'Approved':r.ss==='Fixing'?'Returned':r.ss==='Pending review'?'Under review':'In progress';
+const apSt=r=>r.appOk||r.status==='Approved'&&r.stg!=='Preparing'?'Approved':r.apS&&r.ss!=='Fixing'?r.apS:r.ss==='Fixing'?'Returned':r.ss==='Pending review'?'Under review':'In progress';
 window.saPrepStage=r=>{const a=docsOf(r),D=a?DOCS_P.map(d=>a.docs[d]?.s):[];if(r.ss==='Fixing'||D.includes('Rejected'))return 'Returned';if(r.ss==='Pending review'||D.includes('Pending'))return 'Pending review';return 'In progress'};
-window.saPrepReady=r=>{const a=docsOf(r),miss=a?DOCS_P.filter(d=>a.docs[d]?.s!=='Approved'):[],app=r.ss==='Pending review'||!!r.appOk;
+window.saPrepReady=r=>{const a=docsOf(r),miss=a?DOCS_P.filter(d=>a.docs[d]?.s!=='Approved'):[],app=['Under review','Approved by partner','Approved'].includes(apSt(r));
  const w=[!app?`application ${apSt(r).toLowerCase()}`:'',miss.length?`${miss.length} document${miss.length>1?'s':''} not approved`:''].filter(Boolean);return {ok:app&&!miss.length,miss,app,why:w.length?'Waiting for: '+w.join(' · '):''}};
 /* 17 Dec 13:48 (Saeed): the application status is a dropdown like the CE one (search, help line, tick); the open button shows on hover with a tooltip */
 const AP_ST=['In progress','Under review','Returned','Approved'];
@@ -9078,9 +9078,10 @@ const AP_HEX={'In progress':'#5B31AA','Under review':'#FF5A1F','Returned':'#E024
 const AP_ACT={'In progress':'In progress','Under review':'Under review','Returned':'Return','Approved':'Approve'};
 const apIco=(st)=>{const P={'In progress':(VX.clock||'').split('|'),'Under review':(VX['search-normal']||'').split('|'),'Returned':(VX['rotate-left']||'').split('|'),'Approved':['M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z','M7.75 12L10.58 14.83L16.25 9.17']}[st]||[];
  return `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${AP_HEX[st]}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">${P.filter(Boolean).map(d=>`<path d="${d}"/>`).join('')}</svg>`};
-UA_C.aps={k:'_aps',label:'Application status',w:230,fv:r=>apSt(r),r:r=>{const pc=window.saAppPct?.(r)??0,st=apSt(r),c=AP_HEX[st]||'#5B31AA';
- return `<div class="group flex items-center gap-1 min-w-0"><button type="button" class="app-cell" data-act="saApSt" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Application ${pc}% answered, status ${esc(st)} — change" data-tip="${pc}% of the application answered">${appRing(pc,c)}<span class="app-st" style="color:${c}">${esc(st)}</span>${ic('chevD',12,'#827599')}</button><button type="button" class="iconbtn !w-8 !h-8 !rounded-lg shrink-0 ml-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity" data-act="saRvOpen" data-id="${r.id}" aria-label="Open ${esc(r.name)}'s application" data-tip="Open the application">${ic('chevR',16,'#5B31AA')}</button></div>`}};
-H.saApSt=(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)return;const prev=apSt(r),p=clone(r);
+UA_C.aps={k:'_aps',label:'Application status',w:270,fv:r=>apSt(r),r:r=>{const pc=window.saAppPct?.(r)??0,st=apSt(r),c=window.APF?.HEX[st]||AP_HEX[st]||'#5B31AA';
+ return `<div class="group flex items-center gap-1 min-w-0"><button type="button" class="app-cell" data-act="saApSt" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Application ${pc}% answered, status ${esc(st)} — change" data-tip="${pc}% answered · ${esc(window.APF?window.APF.tip(st,r):st)}">${appRing(pc,c)}<span class="app-st" style="color:${c}">${esc(st)}</span>${ic('chevD',12,'#827599')}</button><button type="button" class="iconbtn !w-8 !h-8 !rounded-lg shrink-0 ml-auto opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity" data-act="saRvOpen" data-id="${r.id}" aria-label="Open ${esc(r.name)}'s application" data-tip="Open the application">${ic('chevR',16,'#5B31AA')}</button></div>`}};
+window.saApStOf=r=>apSt(r);
+H.saApSt0=(t,e)=>{e?.stopPropagation?.();const r=rec(t.dataset.id);if(!r)return;const prev=apSt(r),p=clone(r);
  openMenu(t,AP_ST.map(v=>({label:AP_ACT[v],svg:apIco(v)})),(_,ix)=>{const v=AP_ST[ix];if(!v||v===prev)return;if(v==='Approved')r.appOk=1;else{r.appOk=0;r.ss=v==='Returned'?'Fixing':v==='Under review'?'Pending review':'In progress';if(v==='Returned'&&!r.fixNote)r.fixNote='Sent back to fix'}r.upd='Just now';redraw();undoToast(`${r.name}: application ${v.toLowerCase()}`,()=>{restore(r,p);redraw()})},{cur:AP_ACT[prev],field:'application status'});
  const m=[...document.querySelectorAll('.popover.ddm')].pop();if(!m)return;m.classList.add('app-st');m.querySelectorAll('.ddm-l button').forEach((b,i)=>{const h=(typeof APP_HELP!=='undefined'?APP_HELP:{})[AP_ST[i]];if(h)b.dataset.h=h});
  const rc=t.getBoundingClientRect();m.style.left=Math.max(8,Math.min(rc.left,innerWidth-m.offsetWidth-8))+'px';let top=rc.bottom+4;if(top+m.offsetHeight>innerHeight-8)top=Math.max(8,rc.top-m.offsetHeight-4);m.style.top=top+'px'};
@@ -9737,6 +9738,50 @@ Object.assign(H,{rvBack:()=>go(core()?'core/documents':'create/documents'),rvSte
  rvPublish:()=>{if(S._pub==='busy'||issues().some(x=>x.lvl==='err'))return;const r0=route;S._pub='busy';render(1);setTimeout(()=>{if(QS==='error'&&!failed){failed=1;S._pub='fail';if(route===r0){render(1);$('#wiz-scroll').scrollTop=0}return}S._pub='';if(route!==r0)return;render(1);H[core()?'cpublish':'wpublish']()},900)}});
 {const _g=navigate;navigate=function(h){if(S._pub&&String(h)!==route)S._pub='';return _g.apply(this,arguments)}}
 if(/review$/.test(rb()))render();
+})();
+</script>
+<script>
+/* ===== 20 Dec 2026 (Saeed 20:14–20:24): application review flow, Study Abroad and Cultural Exchange.
+   In progress (student fills) → Under review (partner or admin) → Returned (to the student) / Approved by partner →
+   the admin: Approve (final) or Return to partner → Returned to partner (partner approves again or returns to the student) → Approved.
+   No partner: the admin reviews himself. The admin can give the final approval while Under review.
+   The admin's menu shows only his actions for the current status; partner and student steps come from sample data
+   and show in the cell's tooltip ("Approved by Travel Gates · 2 days ago"). ===== */
+(()=>{
+const FLOW=['In progress','Under review','Returned','Approved by partner','Returned to partner','Approved'];
+const HEX={'Waiting screening':'#827599','In progress':'#5B31AA','Under review':'#FF5A1F','Returned':'#E02424','Approved by partner':'#1C64F2','Returned to partner':'#C27803','Approved':'#0E9F6E'};
+const HELP={'Waiting screening':'Applied and waiting for the screening call','In progress':'The participant is filling it','Under review':'Submitted · waiting for the partner or you','Returned':'Sent back to the participant to fix','Approved by partner':'The partner approved it · waiting for your final approval','Returned to partner':'Sent back to the partner to review again','Approved':'Final approval given'};
+const CLS={'Waiting screening':'bg-grey-100 text-grey-700','In progress':'bg-primary-100 text-primary-1000','Under review':'bg-orange-100 text-orange-700','Returned':'bg-red-100 text-red-700','Approved by partner':'bg-blue-100 text-blue-700','Returned to partner':'bg-yellow-100 text-yellow-800','Approved':'bg-green-100 text-green-700'};
+const P={tick:['M12 22C17.5 22 22 17.5 22 12C22 6.5 17.5 2 12 2C6.5 2 2 6.5 2 12C2 17.5 6.5 22 12 22Z','M7.75 12L10.58 14.83L16.25 9.17'],back:(VX['rotate-left']||'').split('|'),clock:(VX.clock||'').split('|')};
+const svg=(k,c)=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="shrink-0" aria-hidden="true">${(P[k]||[]).filter(Boolean).map(d=>`<path d="${d}"/>`).join('')}</svg>`;
+/* the admin's actions per status */
+const ACTS={'Under review':[['Approve','Approved','Final approval','tick','#0E9F6E'],['Return','Returned','Back to the participant to fix','back','#E02424']],
+ 'Approved by partner':[['Approve','Approved','Final approval','tick','#0E9F6E'],['Return to partner','Returned to partner','The partner reviews it again','back','#C27803']]};
+const WAIT={'Waiting screening':'Waiting for the screening call','In progress':'Waiting for the participant to submit','Returned':'Waiting for the participant to fix and submit','Returned to partner':'Waiting for the partner to review again','Approved':'Final approval given'};
+const ago=['Just now','Today','Yesterday','2 days ago','3 days ago','Last week'];
+window.APF={FLOW,HEX,HELP,CLS,ACTS,
+ tip:(st,r)=>{const pt=r.partner||'the partner',when=r.apAt||ago[(appN?.(r)||0)%ago.length];return st==='Approved by partner'?`Approved by ${pt} · ${when}`:st==='Returned to partner'?`Returned to ${pt} · ${when}`:st==='Returned'?`Returned to the participant · ${when}`:st==='Under review'?`Submitted · ${when}`:st==='Approved'?`Final approval · ${when}`:HELP[st]||''},
+ menu:(t,st,apply)=>{const A=ACTS[st]||[];const items=A.length?A.map(a=>({label:a[0],svg:svg(a[3],a[4])})):[{label:WAIT[st]||st,disabled:true}];
+  openMenu(t,items,(_,ix)=>{const a=A[ix];if(a)apply(a[1],a[0])},{field:'application status'});
+  const m=[...document.querySelectorAll('.popover.ddm')].pop();if(!m)return;m.classList.add('app-st');m.querySelectorAll('.ddm-l button').forEach((b,i)=>{const h=A[i]?.[2];if(h)b.dataset.h=h;else b.removeAttribute('data-h')});
+  const head=document.createElement('div');head.className='px-3 pt-2.5 pb-1.5 text-xs text-grey-600';head.innerHTML=`Now: <b style="color:${HEX[st]||'#5B31AA'}">${esc(st)}</b>`;m.querySelector('.ddm-l')?.before(head);
+  const rc=t.getBoundingClientRect();m.style.left=Math.max(8,Math.min(rc.left,innerWidth-m.offsetWidth-8))+'px';let top=rc.bottom+4;if(top+m.offsetHeight>innerHeight-8)top=Math.max(8,rc.top-m.offsetHeight-4);m.style.top=top+'px'}};
+/* ---- Cultural Exchange: statuses in place (Sent by partner → Approved by partner, + Returned to partner) ---- */
+APP_STS.splice(0,APP_STS.length,'Waiting screening',...FLOW);Object.assign(APP_HEX,HEX);Object.assign(APP_ST,CLS);Object.keys(APP_HELP).forEach(k=>delete APP_HELP[k]);Object.assign(APP_HELP,HELP);
+const migrate=()=>{if(S._apf20)return;S._apf20=1;const seen=new Set();[...Object.values(S.T||{}),typeof PAX!=='undefined'?PAX:[]].forEach(L=>Array.isArray(L)&&L.forEach(r=>{if(!r||seen.has(r))return;seen.add(r);['status','appSt'].forEach(f=>{if(r[f]==='Sent by partner')r[f]='Approved by partner'});if(r.appSt==='Under review'&&(appN(r)%5===2))r.appSt='Returned to partner';if(r.status==='Under review'&&APP_STS.includes(r.status)&&(appN(r)%5===2))r.status='Returned to partner'}));
+ };
+/* Study Abroad · Preparing sample: some applications under review were already approved or returned to the partner */
+const saSeed=()=>{let ch=0;(S.T?.saSch||[]).forEach((r,i)=>{if(r._apf||r.stg!=='Preparing'||r.pst!=='Active'||r.ss!=='Pending review')return;r._apf=1;const n=(S._apfN=(S._apfN||0)+1);const k=['Approved by partner','','Returned to partner'][n%3];r.partner=r.partner||['Travel Gates','EduLink Partners','Global Campus Network','Travel Gates'][n%4];if(k){r.apS=k;ch=1}});return ch};
+{const _r=render;let busy=0;render=function(){try{if(S.T)migrate()}catch(e){console.warn('apf',e)}const x=_r.apply(this,arguments);if(!busy&&route==='sa/tracker'){busy=1;try{if(saSeed())_r.apply(this,arguments)}catch(e){console.warn('apf sa',e)}busy=0}return x}}
+/* tooltip on the CE status cell (frozen cell untouched): filled just before the tooltip reads it */
+for(const ev of ['mouseover','focusin'])document.addEventListener(ev,e=>{const b=e.target.closest?.('[data-act=appSt]');if(!b)return;const r=findRow(b.dataset.id)?.row;if(r)b.dataset.tip=APF.tip(appStOf(r),r)},true);
+const ceSet=(r,f)=>(st,act)=>{const prev=r[f];r[f]=st;r.apAt='Just now';render();S.pv?.open&&pvRender?.();undoToast(`${r.name}: ${act==='Approve'?'application approved':act==='Return'?'returned to the participant':'returned to '+(r.partner||'the partner')}`,()=>{r[f]=prev;render();S.pv?.open&&pvRender?.()})};
+H.appSt=(t,e)=>{e?.stopPropagation?.();const r=findRow(t.dataset.id).row;if(!r)return;const f=appFld(r),st=appStOf(r);APF.menu(t,st,ceSet(r,f))};
+H.ceAppSt=(t,e)=>{e?.stopPropagation?.();const r=findRow(t.dataset.id).row;if(!r)return;APF.menu(t,r.status,ceSet(r,'status'))};
+/* ---- Study Abroad · Preparing ---- */
+H.saApSt=(t,e)=>{e?.stopPropagation?.();const r=S.T.saSch.find(x=>x.id===t.dataset.id);if(!r)return;const st=window.saApStOf(r),p=JSON.parse(JSON.stringify(r));
+ APF.menu(t,st,(v,act)=>{r.apS=v;r.appOk=v==='Approved'?1:0;r.ss=v==='Returned'?'Fixing':v==='In progress'?'In progress':'Pending review';if(v==='Returned'&&!r.fixNote)r.fixNote='Sent back to fix';r.apAt='Just now';r.upd='Just now';render();S.pv?.open&&pvRender?.();
+  undoToast(`${r.name}: ${act==='Approve'?'application approved':act==='Return'?'returned to the student':'returned to '+(r.partner||'the partner')}`,()=>{for(const k in r)delete r[k];Object.assign(r,p);render();S.pv?.open&&pvRender?.()})})};
 })();
 </script>
 </body>
