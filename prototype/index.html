@@ -7695,9 +7695,9 @@ function norm(r){if(r.xr==='Declined by student')r.xr='Withdrawn by student';
  /* 15 Dec 17:01 (Saeed): Offer has no student decision — school accepts → next stage; school rejects → Exited · Rejected by school */
  if(r.pst==='Active'&&r.stg==='Offer'){if(r.ss==='Rejected')Object.assign(r,{pst:'Exited',xr:'Rejected by school',xs:'Offer',was:r.status,status:'Closed',detail:'Rejected by school',closedOn:r.closedOn||uaAdd(0)});else if(['Accepted','Offer accepted'].includes(r.ss)){Object.assign(r,{ss:'',status:'Offer accepted',detail:'Accepted by school'});r.stg=nextOf(r)||r.stg;ssSeed(r,0)}}
  if(r.pst==='Active'&&r.stg==='Deposit'&&(r.depPaid||r.ss==='Deposit paid')){r.stg=nextOf(r)||r.stg;r.ss=''}
- if(r.pst==='Active'&&r.stg==='Uni Application'&&r.ss==='Deferred')Object.assign(r,{stg:'Final Offer',ss:'Deferral requested'}); /* 20 Dec (Saeed): the deferral is asked in Final Offer */
+ if(r.pst==='Active'&&r.stg==='Uni Application'&&r.ss==='Deferred')Object.assign(r,{stg:'Deposit',ss:'Deferral requested'}); /* 20 Dec 19:44 (Saeed): the deferral waits in Deposit until the school answers */
  if(r.pst==='Active'&&r.stg==='Uni Application')r.ss='';
- {const OK={Preparing:['In progress','Pending review','Fixing'],Offer:['Waiting school decision','Waitlisted','Interview requested','More info requested'],Deposit:['Deposit due']}[r.stg];if(r.pst==='Active'&&OK&&!OK.includes(r.ss))r.ss=OK[0]}
+ {const OK={Preparing:['In progress','Pending review','Fixing'],Offer:['Waiting school decision','Waitlisted','Interview requested','More info requested'],Deposit:['Deposit due','Deferral requested']}[r.stg];if(r.pst==='Active'&&OK&&!OK.includes(r.ss))r.ss=OK[0]}
  if(r.status==='Closed'&&r.pst==='Active')Object.assign(r,{pst:'Exited',xr:MAPX[r.detail]||MAPX[r.reason]||'Other',xs:r.stg,closedOn:r.closedOn||uaAdd(0)});
  else if(r.status==='Enrolled'&&r.pst==='Active'&&r.stg!=='Commission'&&!['Waiting commission','Waiting invoice','Waiting payment'].includes(r.ss))Object.assign(r,{stg:'Join',pst:'Completed'});
  if(r.ss!=='Deferral requested'&&(r.deferTo||r.detail==='Deferral requested'||r.detail==='Deferred by school')){r.deferTo='';r.detail=r.detail==='Deferral requested'?'Waiting for student':r.detail==='Deferred by school'?'Waiting for school':r.detail}}
@@ -7714,9 +7714,9 @@ function step(r){
  if(s==='Shortlist')return {l:'Accept for Application',f:()=>move(r,'Preparing',{status:'Preparing',detail:'Collecting documents',ss:'In progress'})};
  if(s==='Preparing'){const k=window.saPrepReady?window.saPrepReady(r):{ok:1};return {l:'Approve and move',f:()=>window.saPrepApprove(r),d:1,dis:!k.ok,tip:k.why}} /* 17 Dec 11:23 (Saeed): status and action are separate; Approve and move waits for the documents and the application */
  if(s==='Offer')return {l:'Record decision',f:()=>window.saSchoolDec(r),d:1};
- if(s==='Deposit')return {l:'Record decision',f:()=>window.saDepDlg(r),d:1};
+ if(s==='Deposit')return r.ss==='Deferral requested'?{l:'Record deferral answer',f:()=>window.saDeferAns(r)}:{l:'Record decision',f:()=>window.saDepDlg(r),d:1};
  if(s==='Uni Application')return {l:'Submit',f:()=>window.saSubmitDlg(r)};
- if(s==='Final Offer')return r.ss==='Deferral requested'?{l:'Record deferral answer',f:()=>window.saDeferAns(r)}:{l:'Record final offer',f:()=>window.saFinalDlg(r)};
+ if(s==='Final Offer')return {l:'Record final offer',f:()=>window.saFinalDlg(r)};
  if(s==='Visa'){const v=window.saVisaState?window.saVisaState(r):'';if(v==='Waiting to receive')return {l:'Record visa received',f:()=>window.saVisaRecv(r)};if(v==='Refused')return {l:'Record new attempt',f:()=>window.saVisaInt(r,null,1)};return {l:'Record visa info',f:()=>window.saVisaInt(r)}}
  if(s==='Join')return {l:'Confirm join',f:()=>window.saJoinDlg(r)};
  if(s==='Commission')return r.invs?.length?{l:'Add payment',f:()=>window.saPayDlg(r)}:{l:'Create invoice',f:()=>window.saInvDlg(r)};
@@ -7759,9 +7759,9 @@ function changeDecision(r){const h=r._hist;if(!h)return toast('No decision to ch
 /* ---- ⋮ menu (replaces the old one: Close → Exit with 8 reasons, Rejoin, no deferral) */
 uaMenu=function(anchor,r){seed();const act=r.pst==='Active',n=nextOf(r);
  const pv=window.saPrevStage?window.saPrevStage(r):null,pr=r.stg==='Preparing'&&act&&window.saPrepReady&&!window.saPrepReady(r).ok;
- const items=[...(pr?[{label:'Move anyway',icon:'chevR'}]:[]),...(act&&n&&step(r)?.d&&r.stg!=='Preparing'?[{label:'Move to '+n,icon:'chevR'}]:[]),...(pv?[{label:`Undo move to ${r.pst==='Completed'?'Completed':r.stg}`,icon:'chevL'}]:[]),...(r.pst==='Exited'?[{label:'Rejoin',icon:'chevR'}]:[]),...(r._hist?[{label:'Change decision',icon:'edit'}]:[]),...(act&&r.stg==='Final Offer'&&r.ss!=='Deferral requested'?[{label:'Record deferral request',icon:'calendar'}]:[]),...(r.of>1?[{label:'Change priority',icon:'sort'}]:[]),{label:'Edit details',icon:'edit'},{label:'Send reminder',icon:'bell'},{label:'Open documents',icon:'note'},...(act?[{label:'Exit',svg:vx('logout',18,'currentColor'),danger:1}]:[])];
+ const items=[...(pr?[{label:'Move anyway',icon:'chevR'}]:[]),...(act&&n&&step(r)?.d&&r.stg!=='Preparing'?[{label:'Move to '+n,icon:'chevR'}]:[]),...(pv?[{label:`Undo move to ${r.pst==='Completed'?'Completed':r.stg}`,icon:'chevL'}]:[]),...(r.pst==='Exited'?[{label:'Rejoin',icon:'chevR'}]:[]),...(r._hist?[{label:'Change decision',icon:'edit'}]:[]),...(r.of>1?[{label:'Change priority',icon:'sort'}]:[]),{label:'Edit details',icon:'edit'},{label:'Send reminder',icon:'bell'},{label:'Open documents',icon:'note'},...(act?[{label:'Exit',svg:vx('logout',18,'currentColor'),danger:1}]:[])];
  openMenu(anchor,items,v=>{
-  if(v==='Move anyway')window.saMoveAnyway(r);else if(v.startsWith('Undo move to '))window.saMoveBack(r);else if(v.startsWith('Move to'))move(r,n);else if(v==='Rejoin')rejoin(r);else if(v==='Exit')exitDlg(r);else if(v==='Record deferral request')window.saDeferReq(r);else if(v==='Change decision')changeDecision(r);
+  if(v==='Move anyway')window.saMoveAnyway(r);else if(v.startsWith('Undo move to '))window.saMoveBack(r);else if(v.startsWith('Move to'))move(r,n);else if(v==='Rejoin')rejoin(r);else if(v==='Exit')exitDlg(r);else if(v==='Change decision')changeDecision(r);
   else if(v==='Change priority'){const grp=S.T.saSch.filter(a=>a.name===r.name&&a.program===r.program).sort((a,b)=>a.prio-b.prio);modal({wide:1,title:'Change priority',body:`<div class="flex flex-col gap-3">${uaNote(`${esc(r.name)} has ${grp.length} applications. Priority 1 is the first applied.`)}${uaF('New priority for '+esc(r.major),uaOpts('np',grp.map((_,i)=>String(i+1)),String(r.prio)))}</div>`,actions:[{label:'Cancel'},{label:'Save',cls:'btn-p',fn:()=>{const k=+uaV('np'),prev=grp.map(a=>[a,{prio:a.prio}]),rest=grp.filter(a=>a!==r);rest.splice(k-1,0,r);rest.forEach((a,i)=>a.prio=i+1);render();undoToast(`${r.name}: ${r.major} is now priority ${k}`,()=>{prev.forEach(([a,p])=>Object.assign(a,p));render()})}}]})}
   else if(v==='Send reminder')toast(`Reminder sent to ${r.name} on WhatsApp`);
   else if(v==='Open documents')navigate('sa/documents');
@@ -8280,10 +8280,10 @@ const row=(l,v)=>`<div class="flex items-center justify-between gap-3 text-sm py
 const dash='<span class="text-grey-500 font-normal">—</span>';
 const SEC={
   'Uni Application':r=>(r.sub?row('Submitted',esc(uaDate(r.sub))):'')+(r.ch?row('Channel',esc(r.ch)):'')+(r.sub?row('School reference',r.ref?esc(r.ref):dash):'')+(r.fee&&r.sub?row('Application fee',esc(r.fee)+(r.feeSt?` · ${esc(r.feeSt)}`:'')):'')+(r.respBy?row('Response expected',esc(uaDate(r.respBy))):'')+(!r.sub?'<div class="text-sm text-grey-600">Ready to submit to the university.</div>':''),
-  'Final Offer':r=>(r.ss==='Deferral requested'?row('Status',A.ssWord(r))+row('Asked to move to',esc(r.deferTo||'—'))+row('Requested on',r.deferOn?esc(uaDate(r.deferOn)):'—')+row('Reason',esc(r.deferWhy||'—')):'')+(r.deferAns&&r.ss!=='Deferral requested'?row('Deferral',esc(r.deferAns)+(r.intakeOld?` · was ${esc(r.intakeOld)}`:'')):'')+(r.finalOn?row('Final approval on',esc(uaDate(r.finalOn)))+row('Final approval letter',r.finalFile?esc(r.finalFile):dash)+((r.finalDocs2||(r.doc?[{type:r.doc,no:r.docNo}]:[])).map(d=>row(esc(d.type),esc(d.no||(d.file?'Attached':'—')))).join('')):'<div class="text-sm text-grey-600">Waiting for the final approval from the university.</div>'),
+  'Final Offer':r=>(r.finalOn?row('Final approval on',esc(uaDate(r.finalOn)))+row('Final approval letter',r.finalFile?esc(r.finalFile):dash)+((r.finalDocs2||(r.doc?[{type:r.doc,no:r.docNo}]:[])).map(d=>row(esc(d.type),esc(d.no||(d.file?'Attached':'—')))).join('')):'<div class="text-sm text-grey-600">Waiting for the final approval from the university.</div>'),
   Preparing:r=>(window.saAppSection?window.saAppSection(r):'')+(window.saPrepDocsSec?window.saPrepDocsSec(r):''),
  Offer:r=>(r.stg==='Offer'&&r.ss?row('Status',A.ssWord(r)):'')+(r.stg==='Offer'&&r.pst==='Active'?(r.waitDate&&r.ss==='Waitlisted'?row('Review date',esc(uaDate(r.waitDate))):'')+(r.ss==='Interview requested'&&window.saIntBlock?window.saIntBlock(r):'')+(r.infoAsk&&r.ss==='More info requested'?row('School asked for',esc(r.infoAsk))+(r.infoDue?row('Due',esc(uaDate(r.infoDue))):''):''):row('Decision',r.pst==='Exited'&&r.xs==='Offer'?'<span class="text-red-600">Rejected</span>':'<span class="text-green-700">Accepted</span>'))+(r.offer?row('Offer type',esc(r.offer)):'')+(r.acceptBy?row('Accept by',esc(uaDate(r.acceptBy))):'')+(r.depAmt?row('Deposit',esc(r.depAmt)):'')+(r.offerFile?row('Offer letter',esc(r.offerFile)):'')+(r.pst==='Exited'&&r.xs==='Offer'&&r.rejWhy?row('Reason',esc(r.rejWhy)):''),
- Deposit:r=>row('Amount',r.dep?uaMoney(r,r.dep):dash)+row('Status',r.depPaid?'<span class="text-green-700">Paid</span>':'Due')+(r.depOn?row('Paid on',esc(uaDate(r.depOn))):''),
+ Deposit:r=>(r.ss==='Deferral requested'?row('Status',A.ssWord(r))+row('Asked to move to',esc(r.deferTo||'—'))+row('Requested on',r.deferOn?esc(uaDate(r.deferOn)):'—')+row('Reason',esc(r.deferWhy||'—')):'')+(r.deferAns&&r.ss!=='Deferral requested'?row('Deferral',esc(r.deferAns)+(r.intakeOld?` · was ${esc(r.intakeOld)}`:'')):'')+row('Amount',r.dep?uaMoney(r,r.dep):dash)+row('Status',r.depPaid?'<span class="text-green-700">Paid</span>':'Due')+(r.depOn?row('Paid on',esc(uaDate(r.depOn))):''),
  Visa:r=>window.saVisaSec?window.saVisaSec(r):'',
  Flight:r=>{const F=r.fl||flOf(r);return [['arr','Destination flight'],['ret','Return home flight']].map(([w,l])=>{const f=F[w];return row(l,f?.date?esc(uaDate(f.date))+(f.time?' · '+esc(t12(f.time)):'')+(f.no?' · '+esc(f.no):''):dash)}).join('')},
  Join:r=>row('Joined',r.enr?esc(uaDate(r.enr)):'Waiting for confirmation')+(r.stuNo?row('Student number',esc(r.stuNo)):'')+(A.hasCom&&!A.hasCom(r)?row('Commission','<span class="text-grey-600 font-normal">No commission</span>'):''),
@@ -8492,15 +8492,8 @@ window.saSubmitDlg=r=>{const nx=nextOf(r)||'Offer';
  oneBtn(moveH(nx))};
 
 /* Uni Application · Deferred → Record deferral answer → Deposit */
-/* 20 Dec 2026 (Saeed): the deferral is asked in Final Offer (⋮ › Record deferral request) and the application waits there as
-   "Deferral requested" until the school answers. Every answer keeps it in Final Offer; Approved changes the intake. */
-window.saDeferReq=r=>{modal({wide:1,title:'Record deferral request',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}</p>
-  ${uaF('Which intake does the student want instead? *',window.saMonthPick('di',r.intake))}
-  ${uaGrid(uaF('Requested on *',uaIn('date',uaAdd(0),'data-uf="dqo"')),uaF('Reason (optional)',uaIn('text','','data-uf="dr" placeholder="For example visa timing or funding"')))}
-  ${uaNote(`The application stays in <b>Final Offer</b> as <b>Deferral requested</b> until the school answers. The intake changes only if the school approves.`)}</div>`,
-  actions:[{label:'Save request',cls:'btn-p',fn:()=>{const to=$('#layer [data-mp="di"]')?.dataset.v||'';if(!to){const w=$('#layer [data-mp="di"]');if(w&&!w.querySelector('.ua-err')){w.querySelector('[data-mpb]').classList.add('!border-red-500');w.querySelector('[data-mpb]').insertAdjacentHTML('afterend','<span class="ua-err block mt-1 text-xs text-red-600" role="alert">Pick the month and year</span>')}throw 'keep'}
-   uaReq([['[data-uf=dqo]','Enter the date']]);const p=snap(r);Object.assign(r,{ss:'Deferral requested',deferTo:to,deferWhy:uaVal('dr'),deferOn:uaVal('dqo')||uaAdd(0),deferAns:'',detail:'Deferral requested',upd:'Just now'});redraw();undoToast(`${r.name}: deferral to ${to} requested · waiting for ${r.school}`,()=>back(r,p))}}]});
- oneBtn('<span>Save request</span>')};
+/* 20 Dec 2026 19:44 (Saeed): Deposit › Asks to defer keeps the application in Deposit as "Deferral requested" until the school answers:
+   Approved → Preparing with the new intake · Rejected / Student cancelled it → stays in Deposit (Deposit due). */
 window.saDeferAns=r=>{
  modal({wide:1,title:'Record deferral answer',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}</p>
   ${uaGrid(uaF('Asked to move to',uaIn('text',r.deferTo||'—','disabled')),uaF('Current intake',uaIn('text',r.intake||'—','disabled')))}
@@ -8511,10 +8504,10 @@ window.saDeferAns=r=>{
   <div data-dnote>${uaNote('Pick the school’s answer.')}</div></div>`,
   actions:[{label:'Save answer',cls:'btn-p',fn:()=>{const v=uaV('da');if(!v){toast('Choose what the school said');throw 'keep'}
    const ok=v==='Approved by school',p=snap(r);
-   Object.assign(r,{...(ok?{intakeOld:r.intake,intake:r.deferTo||r.intake,acceptBy:uaVal('nab')||r.acceptBy}:{}),ss:'',deferAns:v,deferTo:'',deferFile:fname('dfl'),detail:v,upd:'Just now'});
-   redraw();undoToast(`${r.name}: deferral ${ok?'approved — intake '+r.intake:v==='Rejected by school'?'rejected by the school':'cancelled'} · stays in Final Offer`,()=>back(r,p))}}]});
+   Object.assign(r,{...(ok?{intakeOld:r.intake,intake:r.deferTo||r.intake,acceptBy:uaVal('nab')||r.acceptBy,stg:'Preparing',ss:'In progress',depPaid:0}:{ss:'Deposit due'}),deferAns:v,deferTo:'',deferFile:fname('dfl'),detail:v,upd:'Just now'});
+   redraw();undoToast(`${r.name}: deferral ${ok?'approved — intake '+r.intake+' → Preparing':(v==='Rejected by school'?'rejected by the school':'cancelled by the student')+' · stays in Deposit'}`,()=>back(r,p))}}]});
  oneBtn('<span>Save answer</span>');
- onPick('da',v=>{$('#layer [data-nabw]')?.classList.toggle('hidden',v!=='Approved by school');window.mFit?.();$('#layer [data-dnote]').innerHTML=uaNote(v==='Approved by school'?`The intake changes to <b>${esc(r.deferTo||'the new intake')}</b> and the old intake (${esc(r.intake||'—')}) stays in the history. The application stays in Final Offer, waiting for the final offer of the new intake.`:`The intake stays <b>${esc(r.intake||'—')}</b>. The application stays in Final Offer and continues as before.`)})};
+ onPick('da',v=>{$('#layer [data-nabw]')?.classList.toggle('hidden',v!=='Approved by school');window.mFit?.();$('#layer [data-dnote]').innerHTML=uaNote(v==='Approved by school'?`The intake changes to <b>${esc(r.deferTo||'the new intake')}</b> and the old intake (${esc(r.intake||'—')}) stays in the history. The application moves to <b>Preparing</b> for the new intake.`:`The intake stays <b>${esc(r.intake||'—')}</b>. The application stays in <b>Deposit</b>: the student pays the deposit, or exits the program.`);oneBtn(v==='Approved by school'?moveH('Preparing'):'<span>Save answer</span>')})};
 
 /* Offer · Record school decision — editable any time */
 const REJ=['Grades below requirement','English below requirement','Program is full','Documents incomplete','Applied too late','No reason given'];
@@ -8545,13 +8538,13 @@ window.saDepDlg=r=>{const nx=nextOf(r)||'Final Offer',back2=A.STG.indexOf('Uni A
  const part={
   'Accepts':()=>`<div class="flex flex-col gap-4">${uaGrid(uaF('Deposit amount *',window.saMoneyIn(r,'dam',r.depAmt||r.dep||'')),uaF('Paid on *',uaIn('date',uaAdd(0),'data-uf="dpo"')))}${uaF('Receipt (optional)',uaFile('Attach receipt','drc'))}${uaNote(`After saving, the deposit is sent to the school and the application moves to <b>${esc(nx)}</b>.`)}</div>`,
   'Declines':()=>`<div class="flex flex-col gap-4">${uaF('Note (optional)',ta('dnn','Why the student declined'))}${uaNote('After saving, the application moves to <b>Exited · Withdrawn by student</b>.')}</div>`,
-  'Asks to defer':()=>`<div class="flex flex-col gap-4">${uaF('Which intake does the student want instead? *',window.saMonthPick('di',r.intake))}${uaF('Reason (optional)',uaIn('text','','data-uf="dr" placeholder="For example visa timing or funding"'))}${uaNote(`After saving, the application goes back to <b>${esc(back2)}</b> with the status <b>Deferred</b>. The intake only changes if the school approves.`)}</div>`};
- modal({wide:1,title:'Record student decision',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}</p>${uaF('What did the student decide? *',radios('sdd',['Accepts','Declines'],'',{Accepts:'Pays the deposit',Declines:'Closes the application'}).replace('grid grid-cols-2','grid grid-cols-1'))}<div data-sdp></div></div>`,
+  'Asks to defer':()=>`<div class="flex flex-col gap-4">${uaF('Which intake does the student want instead? *',window.saMonthPick('di',r.intake))}${uaF('Reason (optional)',uaIn('text','','data-uf="dr" placeholder="For example visa timing or funding"'))}${uaNote(`The application stays in <b>Deposit</b> as <b>Deferral requested</b> until the school answers. If the school approves, it moves to <b>Preparing</b> with the new intake.`)}</div>`};
+ modal({wide:1,title:'Record student decision',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}</p>${uaF('What did the student decide? *',radios('sdd',['Accepts','Declines','Asks to defer'],'',{Accepts:'Pays the deposit',Declines:'Closes the application','Asks to defer':'A later intake'}).replace('grid grid-cols-2','grid grid-cols-1'))}<div data-sdp></div></div>`,
   actions:[{label:'Save decision',cls:'btn-p',fn:()=>{const v=uaV('sdd');if(!v){toast('Choose what the student decided');throw 'keep'}const p=snap(r);
    if(v==='Accepts'){uaReq([['[data-uf=dam]','Enter the amount'],['[data-uf=dpo]','Enter the payment date']]);toStage(r,nx,{ss:'',depPaid:1,depAmt:window.saMoneyFmt('dam',+uaVal('dam')),dep:+uaVal('dam')||r.dep,depOn:uaVal('dpo'),depFile:fname('drc'),status:'Confirmed',detail:'Deposit paid'},`${r.name}: deposit recorded → ${nx}`);return}
    if(v==='Declines'){Object.assign(r,{pst:'Exited',xr:'Withdrawn by student',xs:'Deposit',xn:uaVal('dnn'),was:r.status,status:'Closed',detail:'Declined by student',closedOn:uaAdd(0),closedBy:'You',ss:'',upd:'Just now'});redraw();undoToast(`${r.name}: declined → Exited`,()=>back(r,p));return}
-   const to=$('#layer [data-mp="di"]')?.dataset.v||'';if(!to){const w=$('#layer [data-mp="di"]');if(w&&!w.querySelector('.ua-err')){w.querySelector('[data-mpb]').classList.add('!border-red-500');w.querySelector('[data-mpb]').insertAdjacentHTML('afterend','<span class="ua-err block mt-1 text-xs text-red-600" role="alert">Pick the month and year</span>')}throw 'keep'}toStage(r,back2,{ss:'Deferred',deferTo:to,deferWhy:uaVal('dr'),deferOn:uaAdd(0),detail:'Deferral requested'},`${r.name}: asked to defer to ${to} → ${back2} · Deferred`)}}]});
- const paint=v=>{$('#layer [data-sdp]').innerHTML=v?part[v]():'';oneBtn(v==='Accepts'?moveH(nx):v==='Declines'?exitH:v==='Asks to defer'?moveH(back2):'<span>Save decision</span>',v==='Declines')};
+   const to=$('#layer [data-mp="di"]')?.dataset.v||'';if(!to){const w=$('#layer [data-mp="di"]');if(w&&!w.querySelector('.ua-err')){w.querySelector('[data-mpb]').classList.add('!border-red-500');w.querySelector('[data-mpb]').insertAdjacentHTML('afterend','<span class="ua-err block mt-1 text-xs text-red-600" role="alert">Pick the month and year</span>')}throw 'keep'}Object.assign(r,{ss:'Deferral requested',deferTo:to,deferWhy:uaVal('dr'),deferOn:uaAdd(0),deferAns:'',detail:'Deferral requested',upd:'Just now'});redraw();undoToast(`${r.name}: asked to defer to ${to} · waiting for ${r.school}`,()=>back(r,p))}}]});
+ const paint=v=>{$('#layer [data-sdp]').innerHTML=v?part[v]():'';oneBtn(v==='Accepts'?moveH(nx):v==='Declines'?exitH:'<span>Save decision</span>',v==='Declines')};
  paint('');onPick('sdd',paint)};
 
 /* Final Offer · Record final offer → next stage */
@@ -9104,7 +9097,7 @@ window.saVisaState=r=>{const v=lastV(r);if(!v)return '';if(v.res==='Approved')re
 window.saDerivedSt=r=>{switch(r.stg){
  case 'Shortlist':return r._await?'Waiting review':'Shortlisted';
  case 'Uni Application':return 'Ready to submit';
- case 'Final Offer':return r.ss==='Deferral requested'?'Deferral requested':'Waiting final offer';
+ case 'Final Offer':return 'Waiting final offer';
  case 'Visa':{const v=saVisaState(r);return v==='Waiting to receive'?'Approved · Waiting to receive visa':v==='Received'?'Visa received':v||'No interview yet'}
  case 'Flight':return 'Waiting flight info';
  case 'Accommodation':return 'Arranging accommodation';
@@ -9228,8 +9221,8 @@ const seedVR=()=>S.T.saSch.forEach(r=>{if(r._v22||r.stg!=='Visa'||r.pst!=='Activ
 const seedOF=()=>S.T.saSch.forEach(r=>{if(r._o22||r.stg!=='Offer'||r.pst!=='Active')return;r._o22=1;if(r.ss!=='Waiting school decision')return;const h=[...String(r.id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%9973,7);
  if(r.detail==='Interview requested'&&r.next){const tm=['10:00','11:30','14:00','15:30'][h%4];Object.assign(r,{ss:'Interview requested',intAt:r.next+'T'+tm,intAppt:r.intAppt||{title:`Interview with ${r.school}`,desc:`${r.major} · ${r.school}`,date:r.next,time:tm,platform:'Google Meet',tz:SI_TZ?.[0]||'',link:'',who:null}})}
  else if(r.detail==='Waitlisted')Object.assign(r,{ss:'Waitlisted',waitDate:r.nextT==='Expected response'?r.next:r.waitDate||''})});
-/* sample data (20 Dec): a few Final Offer applications wait for a deferral answer */
-const seedDF=()=>{if(S._df20)return;S._df20=1;const M=['Jan','May','Sep'];S.T.saSch.filter(r=>r.stg==='Final Offer'&&r.pst==='Active'&&!r.ss).slice(0,2).forEach((r,i)=>{const m=/([A-Za-z]{3})\w*\s+(\d{4})/.exec(r.intake||'Sep 2027')||[0,'Sep','2027'];Object.assign(r,{ss:'Deferral requested',deferTo:'Jan '+(+m[2]+1),deferOn:uaAdd(-(2+i*3)),deferWhy:['Visa appointment comes too late','Funding not ready yet'][i],detail:'Deferral requested'})})};
+/* sample data (20 Dec): a few Deposit applications wait for a deferral answer */
+const seedDF=()=>{if(S._df20)return;S._df20=1;const M=['Jan','May','Sep'];S.T.saSch.filter(r=>r.stg==='Deposit'&&r.pst==='Active'&&r.ss==='Deposit due').slice(0,2).forEach((r,i)=>{const m=/([A-Za-z]{3})\w*\s+(\d{4})/.exec(r.intake||'Sep 2027')||[0,'Sep','2027'];Object.assign(r,{ss:'Deferral requested',deferTo:'Jan '+(+m[2]+1),deferOn:uaAdd(-(2+i*3)),deferWhy:['Visa appointment comes too late','Funding not ready yet'][i],detail:'Deferral requested'})})};
 {const _r=render;render=function(){try{if(S.T?.saSch){seedVR();seedOF();seedDF()}}catch(e){console.warn('sa seed',e)}return _r.apply(this,arguments)}}
 
 /* ================= Join confirms; Commission is its own stage (17 Dec 12:56 / 12:57) ================= */
