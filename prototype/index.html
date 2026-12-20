@@ -2184,8 +2184,8 @@ const modIc=(m,play)=>`<svg width="20" height="20" viewBox="0 0 20 20" fill="non
 const coreModTabs=()=>{const pl=S.coreAnim;S.coreAnim=null;return `<div role="tablist" aria-label="Core application type" class="tabrow bg-white shrink-0">${['ex','sa'].map(m=>{const on=(m==='sa')===isSA();return `<button role="tab" aria-selected="${on}" data-act="coreMod" data-m="${m}" data-tico="1" class="${on?'on':''}">${modIc(m,pl===m)}${m==='sa'?'Study Abroad Programs'+(S.saSub?'':SA_LOCK):'Exchange Programs'}</button>`}).join('')}</div>`};
 function wizFrame(title,backAct,stepsHtml,body,footer){
   return `<div class="h-full flex flex-col"><div class="h-20 shrink-0 bg-white border-b border-primary-200 flex items-center justify-between px-6">
-    <div class="flex items-center gap-3">${backAct?`<button class="p-1 rounded-lg hover:bg-primary-50 text-grey-1000" data-act="${backAct}" aria-label="Back">${ic('arrowL',22,'currentColor',1.8)}</button>`:''}<h1 class="text-2xl font-semibold text-grey-1000">${title}</h1></div>
-    </div>
+    <div class="flex items-center gap-3">${backAct?`<button class="p-1 rounded-lg hover:bg-primary-50 text-grey-1000" data-act="${backAct}" aria-label="Back">${ic('arrowL',22,'currentColor',1.8)}</button>`:''}<h1 class="text-2xl font-semibold text-grey-1000">${title}</h1>${window.ptPill?.()||''}</div>
+    ${window.ptHead?.()||''}</div>
     ${rb()==='core/creation'?coreModTabs():''}${stepsHtml}<div id="wiz-scroll" class="flex-1 min-h-0 overflow-auto bg-app-bg">${body}</div>
     ${footer==null?'':`<div class="h-[76px] shrink-0 bg-white border-t border-primary-200 px-6 flex items-center justify-between" style="box-shadow:0 -2px 8px rgba(46,25,85,.05)">${footer}</div>`}</div>`;
 }
@@ -2299,7 +2299,7 @@ const infoTip=t=>`<span class="itip shrink-0 text-grey-600 hover:text-primary-10
 /* 20 Dec (Saeed): side panels are a single-open accordion — opening one closes the others in its group */
 const PGROUP={'Sections':'app','Recommended Sections':'app','Fixed Questions':'app','Custom Questions':'app','Custom Documents':'docs','Fixed Documents':'docs','Content':'stages','Stages':'stages'};
 const PFIRST={app:'Sections',docs:'Custom Documents',stages:'Content'};
-const pOpen=t=>{const g=PGROUP[t];if(S.pone[g]!==undefined)return S.pone[g]===t;return (g==='stages'&&!S.wiz.stages.length?'Stages':PFIRST[g])===t};
+const pOpen=t=>{const g=PGROUP[t];if(S.pone[g]!==undefined)return S.pone[g]===t;return (g==='stages'&&(isSA()||!S.wiz.stages.length)?'Stages':PFIRST[g])===t};
 const pSet=(t,on)=>{const g=PGROUP[t];S.pone[g]=on?t:null;Object.keys(S.psr).forEach(k=>{if(PGROUP[k]===g&&(k!==t||!on))delete S.psr[k]})};
 function panel(title,inner,scroll,search,force){const c=!pOpen(title),sr=S.psr[title],so=sr!==undefined;
   const chev=`<button class="w-9 h-9 rounded-lg hover:bg-white/60 flex items-center justify-center shrink-0" ${force?'data-force="1"':''} data-act="pcol" data-t="${esc(title)}" aria-expanded="${!c}" aria-label="${c?'Expand':'Collapse'} ${esc(title)}"><span class="pcol-ch ${c?'':'open'}">${ic('chevD',16)}</span></button>`;
@@ -2673,7 +2673,7 @@ const PSTAT={Active:'bg-green-100 text-green-500',Draft:'bg-grey-100 text-grey-7
 const SST={Shortlisted:'bg-grey-100 text-grey-700',Preparing:'bg-yellow-100 text-yellow-800','Offer received':'bg-secondary-100 text-secondary-1100','Offer accepted':'bg-primary-100 text-primary-1000',Confirmed:'bg-green-100 text-green-700',Active:'bg-green-100 text-green-500',Draft:'bg-grey-100 text-grey-700',Closed:'bg-red-100 text-red-600',Submitted:'bg-blue-100 text-blue-700','Under review':'bg-yellow-100 text-yellow-800',Offer:'bg-green-100 text-green-500',Rejected:'bg-red-100 text-red-600',Enrolled:'bg-primary-100 text-primary-1000',Connected:'bg-green-100 text-green-500',Pending:'bg-yellow-100 text-yellow-800',Approved:'bg-green-100 text-green-500',Others:'bg-grey-100 text-grey-700','Partially Paid':'bg-yellow-100 text-yellow-800',Open:'bg-blue-100 text-blue-700',Paid:'bg-green-100 text-green-500',Overdue:'bg-red-100 text-red-600',Upcoming:'bg-secondary-100 text-secondary-1100'};
 const stC=v=>`<span class="pill ${SST[v]||'bg-grey-100 text-grey-700'}">${esc(v)}</span>`;
 const actDV=(id,view)=>`<div class="flex items-center gap-2"><button data-act="rowDel" data-id="${id}" class="p-1 rounded hover:bg-red-100" aria-label="Delete">${ic('trash',20,'#E02424')}</button><button data-act="${view}" data-id="${id}" class="p-1 rounded hover:bg-primary-100" aria-label="View">${ic('eye',20,'#584777')}</button></div>`;
-const actProg=(id)=>`<div class="flex items-center gap-2"><button data-act="toast" data-msg="Program duplicated (prototype)" class="p-1 rounded hover:bg-primary-100 tip" data-tip="Duplicate" aria-label="Duplicate">${ic('copy',20,'#584777')}</button><button data-act="progEdit" data-id="${id}" class="p-1 rounded hover:bg-primary-100 tip" data-tip="Edit" aria-label="Edit">${ic('edit',20,'#584777')}</button><button data-act="rowDel" data-id="${id}" class="p-1 rounded hover:bg-red-100 tip" data-tip="Delete" aria-label="Delete">${ic('trash',20,'#E02424')}</button></div>`;
+const actProg=(id)=>`<div class="flex items-center gap-2"><button data-act="toast" data-msg="Program duplicated (prototype)" class="p-1 rounded hover:bg-primary-100 tip" data-tip="Duplicate" aria-label="Duplicate">${ic('copy',20,'#584777')}</button><button data-act="progEdit" data-id="${id}" class="p-1 rounded hover:bg-primary-100 tip" data-tip="Edit" aria-label="Edit">${ic('edit',20,'#584777')}</button><button data-act="ptSaveRow" data-id="${id}" class="p-1 rounded hover:bg-primary-100 tip" data-tip="Save as template" aria-label="Save as template">${vx('layer',20,'#584777')}</button><button data-act="rowDel" data-id="${id}" class="p-1 rounded hover:bg-red-100 tip" data-tip="Delete" aria-label="Delete">${ic('trash',20,'#E02424')}</button></div>`;
 const nmC=r=>`<div class="leading-tight min-w-0"><span class="cell text-grey-900">${esc(r.name)}</span><span class="sub2"><span class="cell">${esc(r.code)}</span></span></div>`;
 const schC=r=>`<div class="flex items-center gap-2 min-w-0"><span class="w-8 h-8 rounded-lg bg-primary-50 border border-primary-100 text-primary-1000 text-[10px] font-bold inline-flex items-center justify-center shrink-0">${esc(r.school.replace(/^(The |University of )/,'').split(/\s+/).filter(x=>/^[A-ZÀ-Ý]/.test(x)).map(x=>x[0]).slice(0,3).join(''))}</span><div class="leading-tight min-w-0"><span class="cell text-grey-900">${esc(r.school)}</span><span class="sub2">${ic('pin',12)}<span class="cell">${esc(r.city)}</span></span></div></div>`;
 
@@ -2720,11 +2720,11 @@ function board(rows,stages,view){
 /* ---- Programs Management */
 function pgProgsEx(){
  const rows=tRows('progEx',null,['name','code']);LIST.progEx=()=>tRows('progEx',null,['name','code']);
- const cols=[{k:'name',label:'Program',sort:1,w:230,r:nmC},{k:'status',label:'Status',sort:1,r:r=>stC(r.status)},{k:'start',label:'Start Date',sort:1,r:r=>txtC(r.start)},{k:'deadline',label:'Deadline',sort:1,r:r=>txtC(r.deadline)},{k:'stages',label:'Num of Stages',sort:1,r:r=>r.stages},{k:'responses',label:'Responses',sort:1,r:r=>cntC(r.responses,'bg-secondary-100 text-secondary-1100')},{k:'partners',label:'Partners',sort:1,r:r=>cntC(r.partners,'bg-primary-100 text-primary-1000')},{k:'act',label:'Actions',w:140,r:r=>actProg(r.id)}];
+ const cols=[{k:'name',label:'Program',sort:1,w:230,r:nmC},{k:'status',label:'Status',sort:1,r:r=>stC(r.status)},{k:'start',label:'Start Date',sort:1,r:r=>txtC(r.start)},{k:'deadline',label:'Deadline',sort:1,r:r=>txtC(r.deadline)},{k:'stages',label:'Num of Stages',sort:1,r:r=>r.stages},{k:'responses',label:'Responses',sort:1,r:r=>cntC(r.responses,'bg-secondary-100 text-secondary-1100')},{k:'partners',label:'Partners',sort:1,r:r=>cntC(r.partners,'bg-primary-100 text-primary-1000')},{k:'act',label:'Actions',w:176,r:r=>actProg(r.id)}];
  return `<div class="p-6 pb-8 tbl-page"><div class="card overflow-hidden">${tbar('progEx',{saved:1,add:'Add',addAct:'newProgram'})}${table('progEx',cols,rows)}</div></div>`}
 function pgProgsSa(){
  const rows=tRows('progSa',null,['name','code']);LIST.progSa=()=>tRows('progSa',null,['name','code']);
- const cols=[{k:'name',label:'Program',sort:1,w:250,r:nmC},{k:'status',label:'Status',sort:1,r:r=>stC(r.status)},{k:'schools',label:'Schools',sort:1,r:r=>`<span class="pill !h-8 !px-3 !text-sm bg-primary-100 text-primary-1000">${r.schools} ${ic('building',16)}</span>`},{k:'ccs',label:'Countries',r:r=>flagsC(r.ccs)},{k:'stages',label:'Num of Stages',sort:1,r:r=>r.stages},{k:'responses',label:'Responses',sort:1,r:r=>cntC(r.responses,'bg-secondary-100 text-secondary-1100')},{k:'act',label:'Actions',w:140,r:r=>actProg(r.id)}];
+ const cols=[{k:'name',label:'Program',sort:1,w:250,r:nmC},{k:'status',label:'Status',sort:1,r:r=>stC(r.status)},{k:'schools',label:'Schools',sort:1,r:r=>`<span class="pill !h-8 !px-3 !text-sm bg-primary-100 text-primary-1000">${r.schools} ${ic('building',16)}</span>`},{k:'ccs',label:'Countries',r:r=>flagsC(r.ccs)},{k:'stages',label:'Num of Stages',sort:1,r:r=>r.stages},{k:'responses',label:'Responses',sort:1,r:r=>cntC(r.responses,'bg-secondary-100 text-secondary-1100')},{k:'act',label:'Actions',w:176,r:r=>actProg(r.id)}];
  return `<div class="p-6 pb-8 tbl-page"><div class="card overflow-hidden">${tbar('progSa',{saved:1,add:'Add',addAct:'newProgram',extra:`<a href="#sa/finder" class="btn btn-w h-10 px-4">${PF_ICON}Program Finder</a>`})}${table('progSa',cols,rows)}</div></div>`}
 
 /* ---- Cultural Exchange */
@@ -4919,7 +4919,7 @@ const H={
  rowView:(t,e)=>{e.stopPropagation();toast('View — not part of this flow')},
  openProfile:(t,e)=>{e.stopPropagation();const id=ppFrom(t);if(id)S.ppId=id;go('profile')},
  addLead:()=>toast('Add Leads — not part of this flow'),addPart:()=>toast('Add Participants — not part of this flow'),
- newProgram:()=>{resetWiz();go('create/info')},
+ newProgram:()=>go('create/start'),
  /* profile */
  goParts:()=>go('applications'),
  goRoute:(t)=>navigate(t.dataset.r),
@@ -5036,7 +5036,7 @@ const H={
  schStat:(t,e)=>{e.stopPropagation();const r=S.T.saSch.find(x=>x.id===t.dataset.id);openMenu(t,SCH_ST,v=>{r.status=v;render();toast('Status updated')},{cur:r.status})},
  schTab:(t)=>{S.majSchool=null;navigate(t.dataset.r)},goMajors:(t,e)=>{e.stopPropagation();S.majSchool=t.dataset.s;navigate('sa/majors')},clrMajSchool:()=>{S.majSchool=null;render()},
  openSchool:(t,e)=>{e?.stopPropagation?.();navigate('sa/catalog')},openMajor:(t,e)=>{e?.stopPropagation?.();navigate('sa/catalog')},goCatalog:()=>navigate('sa/catalog'),
- progEdit:(t,e)=>{e?.stopPropagation?.();resetWiz();const r=t.dataset.id&&findRow(t.dataset.id).row;if(r){S.wiz.editName=r.name;S.wiz.info.name=r.name;if(isWT(r.name)){S.wiz.sections=wtSections();S.wiz.secIdx=0}}go('create/info')},
+ progEdit:(t,e)=>{e?.stopPropagation?.();wizFromRow(t.dataset.id&&findRow(t.dataset.id).row);go('create/info')},
  statusDDL:(t)=>openMenu(t,S.profile.stages,v=>{S.profile.status=v;S.profile.cur=S.profile.stages.indexOf(v);render()},{cur:S.profile.status}),
  stage:(t)=>{const i=+t.dataset.i;S.profile.cur=i;S.profile.status=S.profile.stages[i];render()},
  channel:(t)=>rb()==='lead'?lpChannel(t.dataset.t):toast(t.dataset.t+' — not part of this flow'),
@@ -5588,6 +5588,7 @@ window.addEventListener('hashchange',onHash);
 /* Study Abroad module starts as an independent copy of the Exchange flow state */
 MODST.sa=structuredClone({wiz:S.wiz,core:S.core,profile:S.profile});
 const WIZ0=structuredClone(S.wiz);S.core.doneC=new Set();MODST.sa.core.doneC=new Set();
+const wizFromRow=r=>{resetWiz();if(r){S.wiz.editName=r.name;S.wiz.info.name=r.name;if(isWT(r.name)){S.wiz.sections=wtSections();S.wiz.secIdx=0}}};
 function resetWiz(){const keepHint=S.wiz.coreHint;S.wiz=structuredClone(WIZ0);S.wiz.coreHint=keepHint;S.wiz.stages.forEach(x=>x.id=x.id==='st-visa'?x.id:uid())}
 document.addEventListener('click',e=>{if(!document.body.classList.contains('m-open'))return;if(e.target.closest('#m-scrim')||(e.target.closest('#menu-tabs a[href^="#"]')&&!e.target.closest('[data-act=menuChev],[data-act=menuGroup]')))document.body.classList.remove('m-open')});
 window.addEventListener('resize',()=>{if(innerWidth>767)document.body.classList.remove('m-open')});
@@ -9500,6 +9501,114 @@ if(/^#(my-profile|partner\/)/.test(location.hash))onHash(); /* direct link: thes
 {const _p=H.wpublish;H.wpublish=function(){const L=ruleIssues();if(!L.length)return _p.apply(this,arguments);
  modal({title:L.length===1?'One rule needs your attention':L.length+' rules need your attention',wide:1,body:`<div class="text-sm text-grey-700 mb-3">Fix ${L.length===1?'it':'them'} before you publish the program.</div><div class="flex flex-col gap-2">${L.map(x=>`<button class="w-full min-h-12 px-3 py-2 rounded-xl border border-primary-200 bg-white hover:bg-primary-50 flex items-center gap-3 text-left text-sm" data-act="ruleGo" data-si="${x.si}" data-id="${x.it.id}">${ic('info',18,'#E02424')}<span class="flex-1 min-w-0"><span class="block font-medium text-grey-1000 truncate">${esc(x.it.name||'Untitled rule')} ${x.t}</span><span class="block text-xs text-grey-600 truncate">${esc(x.s.name)}</span></span><span class="text-primary-1000 font-medium shrink-0">Go to rule</span></button>`).join('')}</div>`,actions:[{label:'Close'}]})}}
 H.ruleGo=t=>{const id=t.dataset.id;S.wiz.stageIdx=+t.dataset.si;S.wiz.ruleSel=id;closeModal();go('create/stages');setTimeout(()=>focusNew(`[data-key="${id}"]`),120)};
+</script>
+<script>
+/* ===== 20 Dec 2026 — Program templates (Saeed 18:11): start from a template or blank, save a program as a template. Exchange + Study Abroad.
+   Copied: description, type, country / city, parts included, payment plan and amounts, stages + rules, program sections, documents; Study Abroad: schools, hidden stages (commission always comes from the school).
+   Not copied: program name, start / end dates, fixed due dates, program media, core questions (always from the current Core Application), participants.
+   States to review: ?tpl=empty · error · loading before the # in the address. */
+(()=>{
+const cl=x=>structuredClone(x),KEY='ticlick.ptpl',QS=new URLSearchParams(location.search).get('tpl');
+const mod=()=>isSA()?'sa':'ex',T={ex:[],sa:[]};let retry=0,loaded=0;
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify({ex:T.ex.filter(x=>x.mine),sa:T.sa.filter(x=>x.mine)}))}catch(e){}};
+
+/* ---- content builders for the ready-made templates */
+const q=n=>{const L=LINKED.find(x=>x[0]===n);return mkQ({fixed:true,sysName:n,title:n,type:L[2],answers:defAns(L[2])})},c=(title,type,answers=[],required=false)=>mkQ({title,type,answers,required});
+const sec=(name,qs,stage=null)=>({id:uid(),name,badge:'',stage,qs}),fx=(sys,name,required=true)=>({id:uid(),fixed:true,sysName:sys,name:name||sys,required}),cd=(name,type,required=true)=>({id:uid(),name,type,note:'',file:'',required});
+const st=(name,items=[],id)=>({id:id||uid(),name,desc:'',docName:'',videoName:'',items}),ru=(name,type,o={})=>({id:uid(),kind:'rule',name,type,cond:'=',amount:'',opts:[],pick:0,req:true,vis:'Public',note:'',rems:[],...o}),tf=(n,a,o={})=>ru(n,'True/False',{opts:a,...o});
+const plan=(amount,parts)=>({amount:String(amount),plan:parts?{mode:'inst',unit:'amt',items:parts.map(([name,val,due,x={}])=>({id:uid(),name,val:String(val),due,days:'30',date:'',stage:'',...x}))}:{mode:'full',unit:'amt',items:[]}});
+const info=o=>({desc:'',ptype:'',country:'',city:'',allYear:false,noPay:false,amount:'',inc:{pl:true,visa:true,flight:true},...o});
+const mk=(name,about,wiz,o={})=>({id:'pt'+uid(),name,about,wiz,...o});
+
+/* agency's own: the live CRM's "Summer work and travel" — stages, Registration rules, documents and questions from the live program */
+const wt=()=>{const D=[fx('Passport'),fx('Enrollment Certificate','Proof of Student'),cd('US Embassy Picture','Image'),fx('CV'),fx('Police Clearance','Police record'),fx('Bank Statement','Bank statement')],S2=wtSections(),sw=S2.flatMap(s=>s.qs).find(x=>/can you swim/i.test(x.title));
+ const reg=[tf('Agreement',['Signed','Sent']),ru('Passport','Document type',{did:D[0].id}),ru('Proof of Student','Document type',{did:D[1].id}),ru('CV','Document type',{did:D[3].id}),ru('Application','Application submission'),tf('WhatsApp Channel',['Joined','Not joined']),...(sw?[ru('Lifeguard','Program question',{qid:sw.id,ans:sw.answers[0]||'Yes',req:false})]:[]),tf('Returner',['Yes','No'],{req:false})];
+ return {info:info({ptype:'Work and Travel',country:'United States'}),stages:[st('Registration',reg),...['OPL','Pending JO','Pending Job INT','Hired','DS-2019','Visa App','Visa Fees'].map(n=>st(n)),st('Visa Interview',[],'st-visa'),st('Visa Approved'),st('Visa Received')],sections:S2,docs:D}};
+/* [OUT OF SCOPE – suggestion] ready-made Ticlick templates: sample content until the real list is provided */
+const exT=()=>[
+ mk('Work and Travel','Seasonal jobs in the United States for university students.',(()=>{const D=[fx('Passport'),fx('Enrollment Certificate','Proof of student status'),fx('CV'),fx('DS-2019',null,false)],eng=c('What is your English level?','Radio',['Beginner','Intermediate','Advanced'],true),v=st('Visa',[ru('Visa interview','Meeting'),tf('Visa result',['Approved','Refused'])],'st-visa');
+  return {info:info({ptype:'Work and Travel',country:'United States',...plan(2000,[['Deposit',500,'enroll'],['Second payment',750,'days'],['Final payment',750,'stage',{stage:'st-visa'}]])}),stages:[st('Registration',[ru('Application','Application submission'),ru('Passport','Document type',{did:D[0].id}),ru('CV','Document type',{did:D[2].id})]),st('Job offer',[ru('Employer interview','Meeting'),tf('Job offer',['Accepted','Declined'])]),v,st('Travel',[ru('Flight details','Flight info')])],sections:[sec('Job preferences',[eng,c('Which jobs do you prefer?','Checklist',['Hospitality','Retail','Amusement park','Lifeguard']),c('When can you start?','Date',[],true)]),sec('Emergency Contact',[q('Emergency Contact Name'),q('Emergency Contact Phone')])],docs:D}})()),
+ mk('Internship','Placement with a host company in the student’s field of study.',(()=>{const D=[fx('Passport'),fx('CV'),fx('Cover Letter'),fx('University Transcripts'),fx('Recommendation Letter',null,false)];
+  return {info:info({ptype:'Internship',...plan(1500,[['Deposit',500,'enroll'],['Final payment',1000,'days']])}),stages:[st('Application review',[ru('Application','Application submission'),ru('CV','Document type',{did:D[1].id})]),st('Company matching',[ru('Company interview','Meeting'),tf('Placement',['Confirmed','Not confirmed'])]),st('Visa',[tf('Visa result',['Approved','Refused'])],'st-visa'),st('Travel',[ru('Flight details','Flight info')])],sections:[sec('Internship details',[c('Which field do you want to work in?','Short Answer',[],true),c('How long do you want to stay?','Radio',['3 months','6 months','12 months'],true),c('Portfolio or LinkedIn profile','URL Link')])],docs:D}})()),
+ mk('Camp Counselor','Summer camp jobs working with children.',(()=>{const D=[fx('Passport'),fx('Police Clearance'),fx('Medical Certificate'),cd('Introduction video','Video')],sw=c('Can you swim?','Radio',['Yes','No'],true);
+  return {info:info({ptype:'Camp Counselor',country:'United States',...plan(1200)}),stages:[st('Registration',[ru('Application','Application submission'),ru('Police clearance','Document type',{did:D[1].id}),ru('Can swim','Program question',{qid:sw.id,ans:'Yes',req:false})]),st('Camp interview',[ru('Interview','Meeting')]),st('Visa',[tf('Visa result',['Approved','Refused'])],'st-visa'),st('Travel',[ru('Flight details','Flight info')])],sections:[sec('Camp experience',[sw,c('Have you worked with children before?','Radio',['Yes','No'],true),c('Tell us about your experience','Paragraph')])],docs:D}})())];
+const saSt=()=>__sa.STG.map(n=>({...st(n,[],n==='Visa'?'st-visa':undefined),fixedSt:1,hidden:0}));
+const saT=()=>[
+ mk('Bachelor’s degree','First degree abroad, after high school.',{info:info({}),saFixed:1,stages:saSt(),sections:[sec('Study preferences',[c('Which field do you want to study?','Short Answer',[],true),c('Preferred countries','Multi Country'),c('Preferred intake','Dropdown',['Fall','Spring'],true)])],docs:[fx('Passport'),cd('High school certificate','PDF'),fx('English Test Certificate'),fx('Personal Photo')]}),
+ mk('Master’s degree','Postgraduate study for bachelor’s graduates.',{info:info({}),saFixed:1,stages:saSt(),sections:[sec('Academic background',[q('University'),q('Field of Study'),q('GPA')]),sec('Study preferences',[c('Which field do you want to study?','Short Answer',[],true),c('Preferred countries','Multi Country')])],docs:[fx('Passport'),fx('University Transcripts'),fx('CV'),fx('Recommendation Letter'),fx('English Test Certificate')]}),
+ mk('Foundation year','A preparation year before a bachelor’s degree.',{info:info({}),saFixed:1,stages:saSt(),sections:[sec('Study preferences',[c('Which degree do you plan to study after?','Short Answer',[],true),c('Preferred countries','Multi Country')])],docs:[fx('Passport'),cd('High school certificate','PDF'),fx('Personal Photo')]})];
+let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+T.ex=[...(saved?.ex||[mk('Summer Work & Travel','',wt(),{mine:1,from:'Summer Work & Travel',at:'2026-11-29'})]),...exT()];T.sa=[...(saved?.sa||[]),...saT()];
+const list=()=>QS==='empty'&&!retry?[]:T[mod()],find=id=>T[mod()].find(x=>x.id===id);
+const cnt=t=>({s:t.wiz.stages.filter(x=>!x.hidden).length,q:t.wiz.sections.reduce((a,s)=>a+s.qs.length,0),d:t.wiz.docs.length});
+const pl=(n,w)=>`${n} ${w}${n===1?'':'s'}`;
+
+/* ---- snapshot of a wizard → template content */
+function snap(w){const i=cl({...w.info,images:[]}),o=info({desc:i.desc,ptype:i.ptype,country:i.country,city:i.city,allYear:!!i.allYear,noPay:!!i.noPay,amount:i.amount,inc:i.inc||{pl:true,visa:true,flight:true}});
+ if(i.plan){o.plan=i.plan;o.plan.items.forEach(x=>{x.date=''})}
+ const r={info:o,stages:cl(w.stages),sections:cl(w.sections.filter(s=>s.badge!=='Core')),docs:cl(w.docs)};
+ if(isSA()){r.saFixed=w.saFixed?1:0;if(!w.saFixed){r.stages=saSt();r.saFixed=1;o.plan?.items.forEach(x=>{x.stage=''})}if(w.sch)r.sch={...cl(w.sch),q:''}} /* commission is read from the school, so it is never copied */
+ return r}
+/* ---- new wizard: blank, or filled from a template. Core sections always come from the current Core Application */
+function start(t){resetWiz();const w=S.wiz,core=w.sections.filter(s=>s.badge==='Core'),b=t?cl(t.wiz):{info:{},stages:[],sections:[],docs:[]};
+ Object.assign(w.info,b.info);w.sections=[...core,...b.sections];w.docs=b.docs;w.docSel=-1;w.secIdx=0;w.stageIdx=0;w.ruleSel=null;w.tplName=t?t.name:'';
+ if(isSA()){w.sch=b.sch||{cc:'DE',pick:[],q:''};w.com={};if(t){w.stages=b.stages;w.saFixed=1}}else w.stages=b.stages;
+ S.pone={};S._ptAnim=0;closeModal();go('create/info');if(t)toast('"'+t.name+'" applied. You can change everything.')}
+
+/* ---- wizard header: template name + Save as template */
+const inWiz=()=>/^create\/(?!start)/.test(rb());
+window.ptPill=()=>inWiz()&&S.wiz.tplName?`<span class="pill !h-7 bg-primary-100 text-primary-1000 max-w-[280px]" data-pt-pill><span class="truncate">Template: ${esc(S.wiz.tplName)}</span></span>`:'';
+window.ptHead=()=>inWiz()?`<button class="btn btn-w h-10 px-4 shrink-0" data-act="ptSaveWiz">${vx('layer',18,'#5B31AA')}Save as template</button>`:'';
+
+/* ---- start page */
+const card=t=>{const n=cnt(t),ty=t.wiz.info.ptype,co=t.wiz.info.country;return `<div class="wcard p-4 flex flex-col min-h-[196px] hover:border-primary-300 transition" data-key="${t.id}" data-pt="${t.id}">
+  <div class="flex items-start gap-3"><span class="w-10 h-10 rounded-xl bg-primary-100 inline-flex items-center justify-center shrink-0">${vx('layer',20,'#5B31AA')}</span><div class="flex-1 min-w-0"><div class="text-base font-semibold text-grey-1000 truncate" title="${esc(t.name)}">${esc(t.name)}</div><div class="text-xs text-grey-600 mt-0.5 truncate">${t.mine?`Saved ${esc(fcFmtDate(t.at))}`:esc([ty,co].filter(x=>x&&x!==t.name).join(' · ')||'Ready-made by Ticlick')}</div></div>
+   ${t.mine?`<button class="iconbtn !w-8 !h-8 !border-0" data-act="ptMore" data-id="${t.id}" aria-haspopup="menu" aria-expanded="false" aria-label="More actions for ${esc(t.name)}">${kebab(18)}</button>`:''}</div>
+  <div class="text-sm text-grey-700 mt-3 line-clamp-2">${esc(t.mine?(t.from&&t.from!==t.name?'From the program "'+t.from+'".':[ty,co].filter(Boolean).join(' · ')||'Your own template.'):t.about)}</div>
+  <div class="text-xs text-grey-600 mt-2">${pl(n.s,'stage')} · ${pl(n.q,'question')} · ${pl(n.d,'document')}</div>
+  <div class="flex gap-2 mt-auto pt-4"><button class="btn btn-w h-10 px-4 flex-1 justify-center" data-act="ptView" data-id="${t.id}">Preview</button><button class="btn btn-p h-10 px-4 flex-1 justify-center" data-act="ptUse" data-id="${t.id}">Use template</button></div></div>`};
+const blank=()=>`<button class="dash p-4 flex flex-col items-center justify-center gap-2 text-center min-h-[196px] w-full hover:!border-primary-1000" data-act="ptBlank" data-key="pt-blank"><span class="w-12 h-12 rounded-full bg-white border border-primary-200 inline-flex items-center justify-center">${ic('plus',22,'#5B31AA')}</span><span class="text-base font-semibold text-grey-1000">Blank program</span><span class="text-sm text-grey-600 font-normal">Set up everything yourself, step by step.</span></button>`;
+const grid=x=>`<div class="grid gap-4" style="grid-template-columns:repeat(auto-fill,minmax(280px,1fr))">${x}</div>`;
+const head=(t,n)=>`<div class="flex items-center gap-2 mt-8 mb-3"><h2 class="text-base font-semibold text-grey-1000">${t}</h2>${n!=null?`<span class="pill !h-6 !px-2.5 !text-xs bg-primary-100 text-primary-1000">${n}</span>`:''}</div>`;
+function pgStart(){const L=list(),k=(S.ptq||'').trim().toLowerCase(),hit=L.filter(t=>!k||(t.name+' '+(t.about||'')+' '+t.wiz.info.ptype+' '+t.wiz.info.country).toLowerCase().includes(k)),mine=hit.filter(t=>t.mine),tc=hit.filter(t=>!t.mine);let b;
+ if(!loaded||QS==='loading')b=`<div aria-busy="true" aria-label="Loading templates" class="mt-8"><div class="skel h-5 w-40 mb-3"></div>${grid([0,1,2].map(()=>'<div class="wcard p-4 min-h-[196px]"><div class="flex gap-3"><span class="skel w-10 h-10"></span><div class="flex-1"><div class="skel h-4 w-2/3"></div><div class="skel h-3 w-1/3 mt-2"></div></div></div><div class="skel h-3 w-full mt-5"></div><div class="skel h-3 w-1/2 mt-2"></div></div>').join(''))}</div>`;
+ else if(QS==='error'&&!retry)b=`<div class="wcard mt-8 py-12 flex flex-col items-center gap-2 text-center" role="alert"><span class="w-14 h-14 rounded-full bg-red-50 inline-flex items-center justify-center">${ic('info',24,'#E02424')}</span><div class="font-semibold text-grey-1000">Templates didn't load</div><div class="text-sm text-grey-600">You can try again, or start from a blank program.</div><button class="btn btn-w h-10 px-4 mt-2" data-act="ptRetry">Try again</button></div>`;
+ else if(!L.length)b=`<div class="wcard mt-8 py-12 flex flex-col items-center gap-2 text-center"><span class="w-14 h-14 rounded-full bg-primary-100 inline-flex items-center justify-center">${vx('layer',24,'#5B31AA')}</span><div class="font-semibold text-grey-1000">No templates yet</div><div class="text-sm text-grey-600 max-w-[420px]">Start from a blank program. Then use "Save as template" to reuse it next time.</div></div>`;
+ else if(!hit.length)b=`<div class="wcard mt-8 py-12 flex flex-col items-center gap-2 text-center"><div class="font-semibold text-grey-1000">No templates match "${esc(S.ptq)}"</div><button class="btn btn-w h-10 px-4 mt-2" data-act="ptClear">Clear search</button></div>`;
+ else b=(mine.length||!k?head('My templates',mine.length)+(mine.length?grid(mine.map(card).join('')):`<div class="rounded-xl border border-primary-100 bg-white px-4 py-5 text-sm text-grey-600">No templates of your own yet. Use "Save as template" on any program to add one here.</div>`):'')+(tc.length?head('Ticlick templates',tc.length)+grid(tc.map(card).join('')):'');
+ const body=`<div class="p-6 pb-10 max-w-[1240px] mx-auto"><div class="flex items-end justify-between gap-4 flex-wrap mb-5"><div><div class="text-lg font-semibold text-grey-1000">How do you want to start?</div><div class="text-sm text-grey-600 mt-0.5">Pick a template to fill in the steps for you, or start from a blank program.</div></div>
+   ${loaded&&L.length>5?`<label class="h-10 w-[280px] rounded-xl border border-primary-200 bg-white flex items-center gap-2 px-3 text-grey-600 focus-within:border-primary-1000">${ic('search',16)}<input data-ptq value="${esc(S.ptq||'')}" placeholder="Search templates" class="flex-1 min-w-0 bg-transparent outline-none text-sm text-grey-900" style="border:0;padding:0;box-shadow:none" aria-label="Search templates"></label>`:''}</div>
+  ${k?'':grid(blank())}${b}</div>`;
+ if(!loaded&&QS!=='loading')setTimeout(()=>{if(loaded)return;loaded=1;if(rb()==='create/start')render()},450);
+ return wizFrame(isSA()?'New Study Abroad Program':'New Exchange Program','wizBack','',body,null)}
+ROUTES['create/start']=pgStart;ROUTES['sa/create/start']=pgStart;WORDER.unshift('create/start');
+document.addEventListener('input',e=>{if(e.target.dataset?.ptq===undefined)return;S.ptq=e.target.value;render(1)});
+
+/* ---- preview */
+function view(t){const w=t.wiz,i=w.info,n=cnt(t),row=(a,b)=>`<div class="flex gap-3 py-2 border-b border-primary-100 last:border-0"><span class="w-[120px] shrink-0 text-grey-600">${a}</span><span class="flex-1 min-w-0 text-grey-1000">${b}</span></div>`,h3=(x,k)=>`<div class="text-sm font-semibold text-grey-1000 mt-6 mb-2">${x}${k!=null?` <span class="font-normal text-grey-600">(${k})</span>`:''}</div>`;
+ const li=(name,sub,extra='')=>`<div class="rounded-xl border border-primary-200 px-3 py-2.5 flex items-center gap-2"><span class="flex-1 min-w-0"><span class="block text-grey-1000 truncate">${esc(name)}</span>${sub?`<span class="block text-xs text-grey-600">${sub}</span>`:''}</span>${extra}</div>`;
+ const pay=i.noPay?'No payment':i.plan?.mode==='inst'?`${money(planTotal(i))} in ${i.plan.items.length} installments`:planTotal(i)?`${money(planTotal(i))}, paid in full`:'Not set',vs=w.stages.filter(x=>!x.hidden);
+ modal({drawer:1,title:t.name,body:`${t.about?`<p class="text-grey-700 mb-3">${esc(t.about)}</p>`:''}${isSA()?(w.sch?.pick?.length?row('Schools',pl(w.sch.pick.length,'school')):''):row('Program type',esc(i.ptype||'Not set'))+row('Country',esc([i.country,i.city].filter(Boolean).join(', ')||'Not set'))}${row('Payment',esc(pay))}
+  ${h3('Stages',n.s)}<div class="flex flex-col gap-2">${vs.map((s,k)=>{const r=s.items.filter(x=>x.kind==='rule').length;return li(`${k+1}. ${s.name}`,r?pl(r,'rule'):'')}).join('')||'<span class="text-grey-600">No stages</span>'}</div>
+  ${h3('Application questions',n.q)}<div class="flex flex-col gap-2">${w.sections.map(s=>li(s.name,pl(s.qs.length,'question'))).join('')||'<span class="text-grey-600">No questions of its own</span>'}<span class="text-xs text-grey-600">Your Core Application questions are added on top.</span></div>
+  ${h3('Documents',n.d)}<div class="flex flex-col gap-2">${w.docs.map(d=>li(d.name||'Untitled document',d.fixed?'Fixed document':esc(d.type),d.required?'<span class="text-xs text-grey-600">Required</span>':'')).join('')||'<span class="text-grey-600">No documents</span>'}</div>`,
+  actions:[{label:'Close'},{label:'Use template',cls:'btn-p',fn:()=>setTimeout(()=>start(t),0)}]})}
+
+/* ---- save as template / rename */
+function ask(o){modal({title:o.title,wide:1,body:`<label class="block text-sm font-medium text-grey-1000">Template name<input id="pt-n" class="inp mt-1.5" maxlength="60" value="${esc(o.name)}" placeholder="e.g. Summer program"></label><div id="pt-e" class="text-xs text-red-600 mt-1.5" role="alert" hidden></div>${o.note||''}`,
+  actions:[{label:'Cancel'},{label:o.ok,cls:'btn-p',fn:()=>{const f=$('#pt-n'),v=f.value.trim(),er=!v?'Enter a template name':T[mod()].some(x=>x.mine&&x.id!==o.id&&x.name.toLowerCase()===v.toLowerCase())?'You already have a template with this name':'';if(er){const e=$('#pt-e');e.textContent=er;e.hidden=false;f.classList.add('!border-red-600');f.focus();throw 'keep'}o.done(v)}}]});
+ const f=$('#pt-n');f.focus();f.select();f.addEventListener('input',()=>{$('#pt-e').hidden=true;f.classList.remove('!border-red-600')});f.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#layer .mfoot .btn-p').click()}})}
+function save(w,from){const z=snap(w);if(!z.sections.length&&!z.docs.length&&(isSA()?!z.sch?.pick?.length&&!z.stages.some(s=>s.items.length):!z.stages.length))return toast('Add a stage, a question or a document first');
+ const m=mod(),col=(ic0,c0,t,L)=>`<div class="rounded-xl bg-primary-50 px-4 py-3"><div class="text-sm font-medium text-grey-1000 mb-1.5">${t}</div><ul class="flex flex-col gap-1 text-sm text-grey-700">${L.map(x=>`<li class="flex items-start gap-2"><span class="mt-0.5 shrink-0">${ic(ic0,14,c0)}</span>${x}</li>`).join('')}</ul></div>`;
+ ask({title:'Save as template',ok:'Save template',name:from||'',note:`<div class="grid grid-cols-2 gap-3 mt-5">${col('check','#0E9F6E','Copied',isSA()?['Description and schools','Payment plan and amounts','Stages and rules','Questions and documents']:['Description, type and location','Payment plan and amounts','Stages and rules','Questions and documents'])}${col('x','#827599','Not copied',isSA()?['Program name and media','Fixed due dates','Core questions','Students']:['Program name and media','Start, end and due dates','Core questions','Participants'])}</div>`,
+  done:v=>{const t=mk(v,'',z,{mine:1,from:from||'',at:uaAdd(0)});T[m].unshift(t);store();setTimeout(()=>{if(rb()==='create/start')render();bigToast('"'+v+'" saved as a template',()=>{T[m]=T[m].filter(x=>x!==t);store();render(1)},{sub:'Find it when you add a new program.'})})}})}
+Object.assign(H,{ptBlank:()=>start(null),ptUse:t=>start(find(t.dataset.id)),ptView:t=>view(find(t.dataset.id)),ptRetry:()=>{retry=1;loaded=0;render()},ptClear:()=>{S.ptq='';render()},
+ ptSaveWiz:()=>save(S.wiz,(S.wiz.info.name||'').trim()),
+ ptSaveRow:(t,e)=>{e?.stopPropagation?.();const r=findRow(t.dataset.id).row;if(!r)return;const keep=S.wiz;wizFromRow(r);const w=S.wiz;S.wiz=keep;save(w,r.name)},
+ ptMore:t=>{const x=find(t.dataset.id),m=mod();openMenu(t,[{label:'Rename',icon:'edit'},{label:'Delete',icon:'trash',danger:1}],v=>{if(v==='Rename')return setTimeout(()=>ask({title:'Rename template',ok:'Save',name:x.name,id:x.id,done:n=>{x.name=n;store();setTimeout(()=>{render();toast('Template renamed')})}}));
+  const i=T[m].indexOf(x);T[m].splice(i,1);store();render();undoToast('Template deleted',()=>{T[m].splice(i,0,x);store();render()})},{right:1})}});
+{const _n=H.newProgram;H.newProgram=function(){S.ptq='';return _n.apply(this,arguments)}}
+})();
 </script>
 </body>
 </html>
