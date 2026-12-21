@@ -9960,7 +9960,7 @@ function build(r){const n=idN(r)||0,inv=[],k=n%4;
  /* 21 Dec 17:46 (Saeed): more invoices in the same program, with different statuses */
  if(k===1){const x=mkInv('','extra',35+n%10,[[150,-(10+n%5)]]);payPlan(x,150,n,5);inv.push(x)}
  else if(k===2){const x=mkInv('','extra',30+n%10,[[100,-20],[75,10+n%10],[75,40]]);payPlan(x,100,n,6);inv.push(x)}
- else if(k===3){const x=mkInv('','extra',40+n%10,[[60,-(5+n%5)],[60,25]]);inv.push(x);const y=mkInv('','extra',25+n%10,[[80,-15]]);payPlan(y,80,n,8);inv.push(y)}
+ else if(k===3){const x=mkInv('','extra',40+n%10,[[60,-(5+n%5)],[60,25]]);inv.push(x);const y=mkInv('','extra',90+n%10,[[100,-80],[100,-50],[100,-20],[100,-5]]);payPlan(y,400,n,8);inv.push(y)}
  else if(isSA(r)){inv.push(mkInv('','extra',10+n%5,[[75,10],[75,40]]))}
  const led={r,inv};
  if(exited(r)){/* sample refund states for records already exited */
@@ -9991,7 +9991,7 @@ const curLine=(by,f)=>Object.entries(by).filter(([,v])=>f(v)>0.004).map(([c,v])=
 
 /* ---------- Mark as exit: refund question + cancel the remaining due ---------- */
 let XC={k:'',v:'',cancel:false};/* the choice survives a re-render of the exit dialog */
-function exitBlock(r){const l=led(r),P=allPays(l),dueU=l.inv.reduce((s,i)=>s+due(i),0);if(!can(r)||(!P.length&&dueU<=0))return '';
+function exitBlock(r){const l=led(r),P=allPays(l),dueU=l.inv.reduce((s,i)=>s+due(i),0);if(!can(r)||!P.length)return '';/* 21 Dec 18:14 (Saeed): no 'Cancel the remaining due balance' here — due payments are cancelled from the Refund drawer */
  if(XC.k!==stuKey(r))XC={k:stuKey(r),v:'',cancel:false};
  const by=totals(l),parts=l.inv.filter(i=>i.payments.length).map(i=>`${i.no} ${curLine(totals({inv:[i]}),v=>v.paid)}`).join(' · ');
  const opt=(v,t,h)=>{const on=XC.v===v;return `<button type="button" role="radio" aria-checked="${on}" data-rfc="${v}" class="rf-o text-left rounded-xl border border-primary-200 bg-white px-3 py-2.5 hover:bg-primary-50 ${on?'!border-primary-1000 !bg-primary-100':''}"><span class="block text-sm font-medium text-grey-1000">${t}</span><span class="block text-xs text-grey-600 mt-0.5">${h}</span></button>`};
@@ -10000,23 +10000,22 @@ function exitBlock(r){const l=led(r),P=allPays(l),dueU=l.inv.reduce((s,i)=>s+due
   ${P.length?`<div class="text-xs text-grey-600 mt-0.5">Paid for this program: <b class="font-medium text-grey-900">${curLine(by,v=>v.paid-v.ref)}</b>${parts?' · '+parts:''}</div>
   <div class="grid grid-cols-3 gap-2 mt-3" role="radiogroup" aria-label="Refund">${opt('none','No refund','Nothing goes back to the student')}${opt('now','Refund now','Opens the refund after you confirm')}${opt('later','Refund later','Shows as Refund pending in Exited')}</div>
   <p class="text-xs text-grey-600 mt-2 flex items-center gap-1.5 ${XC.v?'hidden':''}" data-rferr>${ic('info',14,'#827599')}Choose what happens with the payments to continue.</p>`:`<div class="text-xs text-grey-600 mt-0.5">No payments yet for this program.</div>`}
-  ${dueU>0?`<label class="flex items-start gap-2.5 mt-3 cursor-pointer"><input type="checkbox" class="ck mt-0.5" data-rfcan ${XC.cancel?'checked':''}><span class="text-sm text-grey-900">Cancel the remaining due balance <b class="font-medium">${money(dueU)}</b><span class="block text-xs text-grey-600 mt-0.5">${l.inv.filter(i=>due(i)>0).map(i=>`${i.no} ${money(due(i))}`).join(' · ')}</span><span class="block text-xs text-grey-600 mt-0.5">The student no longer owes it. Each invoice keeps what was paid.</span></span></label>`:''}
+  
  </div>`}
 document.addEventListener('click',e=>{const b=e.target.closest?.('#layer [data-rfc]');if(!b)return;const g=b.closest('[data-rfx]');g.dataset.v=XC.v=b.dataset.rfc;g.querySelectorAll('[data-rfc]').forEach(x=>{const on=x===b;x.setAttribute('aria-checked',on);x.classList.toggle('!border-primary-1000',on);x.classList.toggle('!bg-primary-100',on)});g.querySelector('[data-rferr]')?.classList.add('hidden');exitBtn(false)});
-document.addEventListener('change',e=>{const c=e.target.closest?.('#layer [data-rfcan]');if(c)XC.cancel=c.checked});
 /* the exit button stays disabled until a refund option is chosen — kept on #layer so a re-render of the button can't undo it */
 let XBI=-1;function exitBtn(off){const L=$('#layer');if(!L)return;if(off&&XBI>=0)L.dataset.rflock=XBI;else delete L.dataset.rflock;const b=XBI>=0&&$(`#layer [data-act=modalBtn][data-i="${XBI}"]`);if(b){if(off)b.setAttribute('aria-disabled','true');else b.removeAttribute('aria-disabled')}}
 {const st=document.createElement('style');st.textContent=[0,1,2,3].map(i=>`#layer[data-rflock="${i}"] [data-act=modalBtn][data-i="${i}"]`).join(',')+'{opacity:.5;pointer-events:none;cursor:not-allowed}';document.head.appendChild(st)}
 document.addEventListener('click',e=>{const L=$('#layer'),b=e.target.closest?.('#layer [data-act=modalBtn]');if(b&&L?.dataset.rflock===b.dataset.i){e.stopImmediatePropagation();e.preventDefault()}},true);
-function afterExit(r,ch,cancel){let t=0;const iv=setInterval(()=>{if(++t>40)return clearInterval(iv);if(!exited(r))return;clearInterval(iv);const l=led(r);
-  if(cancel)l.inv.forEach(i=>i.items.forEach((x,k)=>{const d=itDue(i,k);if(d>0)x.cancelled+=d}));l.st=ch==='none'?'none':ch?'pending':l.st;render();if(S.pv?.open)pvRender();
+function afterExit(r,ch){let t=0;const iv=setInterval(()=>{if(++t>40)return clearInterval(iv);if(!exited(r))return;clearInterval(iv);const l=led(r);
+  l.st=ch==='none'?'none':ch?'pending':l.st;render();if(S.pv?.open)pvRender();
   if(ch==='now')setTimeout(()=>openRefund(r),700)},100)}
 {const _m=modal;modal=function(o){try{let r=null;
   if(o&&!o.drawer&&(o.title==='Mark as exit'||o.title==='Accept withdrawal request')&&S.exD)r=findRow(S.exD.id).row;
   else if(o&&!o.drawer&&o.title==='Exit application'&&window.__exR&&lastActiveSA(window.__exR))r=window.__exR;
-  XBI=-1;delete $('#layer')?.dataset.rflock;if(r){const blk=exitBlock(r);if(blk){o.body+=blk;const a=(o.actions||[]).find(x=>/Mark as exit|Exit application/.test(x.label));if(a&&allPays(led(r)).length)XBI=o.actions.indexOf(a);if(a&&!a._rf){const f=a.fn;a._rf=1;a.fn=function(){const g=$('#layer [data-rfx]'),hasP=!!g?.querySelector('[data-rfc]'),ch=g?.dataset.v||'',cancel=!!g?.querySelector('[data-rfcan]')?.checked;
+  XBI=-1;delete $('#layer')?.dataset.rflock;if(r){const blk=exitBlock(r);if(blk){o.body+=blk;const a=(o.actions||[]).find(x=>/Mark as exit|Exit application/.test(x.label));if(a&&allPays(led(r)).length)XBI=o.actions.indexOf(a);if(a&&!a._rf){const f=a.fn;a._rf=1;a.fn=function(){const g=$('#layer [data-rfx]'),hasP=!!g?.querySelector('[data-rfc]'),ch=g?.dataset.v||'';
      if(hasP&&!ch){g.querySelector('[data-rferr]')?.classList.remove('hidden');g.scrollIntoView({block:'nearest'});throw 'keep'}
-     afterExit(r,ch,cancel);return f.apply(this,arguments)}}}}}catch(err){console.warn('refund exit',err)}const res=_m.apply(this,arguments);try{if(XBI>=0)exitBtn(!XC.v)}catch(err){}return res}}
+     afterExit(r,ch);return f.apply(this,arguments)}}}}}catch(err){console.warn('refund exit',err)}const res=_m.apply(this,arguments);try{if(XBI>=0)exitBtn(!XC.v)}catch(err){}return res}}
 
 /* ---------- Refund drawer ---------- */
 let RS=null;
