@@ -9949,9 +9949,10 @@ const mkInv=(title,kind,cBack,plan)=>{const nm=itNames(plan.length),items=plan.m
 const payIt=(inv,k,usd,daysBack,i,n)=>{const p=pay(inv,usd,daysBack,i,n);p.item=k;inv.payments.push(p);return p};
 const payPlan=(inv,paid,n,base)=>{let lf=paid;inv.items.forEach((x,k)=>{if(lf<=0)return;const v=Math.min(x.amount,lf);lf-=v;payIt(inv,k,v,50-k*15+n%10,base+k,n)})};
 function build(r){const n=idN(r)||0,inv=[],k=n%4;
- const fees=mkInv('','fees',70+n%20,[[isSA(r)?300:200,-(40+n%20)]]);
- const op=isSA(r)?(n%4===3?0:n%4===2?150:300):(n%5===4?0:200);
- if(op){if(op===300&&n%2){payIt(fees,0,150,66+n%20,0,n);payIt(fees,0,150,45+n%20,1,n)}else payIt(fees,0,op,64+n%20,0,n)}
+ /* 21 Dec 18:44 (Saeed): the first invoice is paid in several payments of $100 (SA 3 × $100, CE 2 × $100), each refundable on its own */
+ const fees=mkInv('','fees',70+n%20,(isSA(r)?[-60,-40,-20]:[-50,-30]).map(d=>[100,d-n%20]));
+ const op=isSA(r)?(n%4===3?0:n%4===2?100:300):(n%5===4?0:200);
+ payPlan(fees,op,n,0);
  inv.push(fees);
  if(!isSA(r)){const a=invAmt(r),tot=a.tot,q=Math.round(tot/4/50)*50,amts=[q,q,q,tot-3*q];
   const pi=mkInv(r.program||'Program','program',60+n%20,amts.map((v,j)=>[v,-45+j*30+n%10]));
@@ -10037,7 +10038,7 @@ function paint(){const B=$('#rf-b');if(!B)return;const r=RS.r,l=led(r),by=totals
 `;
  const payRow=p=>{const s=RS.sel[p.no],lf=left(p),dis=!ok||lf<=0;return `<div class="rounded-xl border ${s?'border-primary-1000 bg-primary-50/60':'border-primary-100 bg-white'} p-3">
    <label class="flex items-start gap-3 ${dis?'opacity-60 cursor-not-allowed':'cursor-pointer'}"><input type="checkbox" class="ck mt-0.5" data-rfp="${p.no}" ${s?'checked':''} ${dis?'disabled':''} aria-label="Refund ${p.no}">
-    <span class="flex-1 min-w-0"><span class="flex items-center gap-2"><span class="text-sm font-medium text-grey-1000">${p.no}</span>${payState(p)?pill(payState(p),1):''}</span><span class="block text-xs text-grey-600 mt-0.5">${p.inv.items[p.item]?esc(p.inv.items[p.item].name)+' · ':''}Paid ${uaDate(p.date)} · ${esc(p.method)}${p.ref?' · '+esc(p.ref):''}</span></span>
+    <span class="flex-1 min-w-0"><span class="flex items-center gap-2"><span class="text-sm font-medium text-grey-1000">${p.no}</span>${pill(payState(p)||'Paid',1)}</span><span class="block text-xs text-grey-600 mt-0.5">${p.inv.items[p.item]?esc(p.inv.items[p.item].name)+' · ':''}Paid ${uaDate(p.date)} · ${esc(p.method)}${p.ref?' · '+esc(p.ref):''}</span></span>
     <span class="text-right shrink-0"><span class="block text-sm font-semibold text-grey-1000 tnum">${money(p.amt,p.cur)}</span>${p.refunds.length?`<span class="block text-xs text-grey-600">Left ${money(lf,p.cur)}</span>`:''}</span></label>
    ${p.refunds.map(x=>`<div class="flex items-center gap-2 text-xs text-grey-600 mt-2 pl-[30px]">${vx('rotate-left',14,'#827599')}<span class="flex-1 min-w-0 truncate">${x.no} · ${uaDate(x.date)} · ${esc(x.method)} · ${esc(x.by)}</span><span class="tnum">−${money(x.amt,p.cur)}</span></div>`).join('')}
    ${s?`<div class="mt-3 pl-[30px] flex flex-col gap-2"><div class="grid grid-cols-2 w-full h-10 p-1 rounded-xl bg-white border border-primary-200 gap-1" role="radiogroup" aria-label="Amount">${['full','custom'].map(m=>`<button type="button" role="radio" aria-checked="${s.mode===m}" data-rfm="${p.no}" data-v="${m}" class="h-full min-w-0 px-3 rounded-lg text-sm font-medium truncate ${s.mode===m?'bg-primary-100 text-primary-1000':'text-grey-700 hover:text-primary-1000'}">${m==='full'?'Full '+money(lf,p.cur):'Custom amount'}</button>`).join('')}</div>
@@ -10055,7 +10056,6 @@ function paint(){const B=$('#rf-b');if(!B)return;const r=RS.r,l=led(r),by=totals
  const dd=(k,v,ph,lab)=>`<div><div class="text-sm font-medium text-grey-1000 mb-1.5">${lab} <span class="text-red-600">*</span></div><button type="button" class="h-11 w-full rounded-xl border ${RS.err&&!v?'border-red-600':'border-primary-200'} bg-white px-3 flex items-center justify-between gap-2 text-sm text-left" data-rfd="${k}" aria-haspopup="menu" aria-expanded="false"><span class="truncate ${v?'text-grey-1000':'text-grey-500'}">${esc(v||ph)}</span>${ic('chevD',16)}</button></div>`;
  const fields=`<div class="flex flex-col gap-4">
    ${Object.keys(RS.sel).length?`<div class="grid grid-cols-2 gap-3"><label class="block text-sm font-medium text-grey-1000">Refund date <span class="text-red-600">*</span>${uaIn('date',RS.date,'data-rff="date"').replace('class="','class="mt-1.5 ')}</label>${dd('method',RS.method,'Select a method','Refund method')}</div>
-   <label class="block text-sm font-medium text-grey-1000">Reference <span class="font-normal text-grey-600">(optional)</span><input data-rff="ref" class="inp mt-1.5" value="${esc(RS.ref)}" placeholder="e.g. TRX-48120"></label>
    <div><div class="text-sm font-medium text-grey-1000 mb-1.5">Receipt <span class="font-normal text-grey-600">(optional)</span></div>${upField(RS.file,'JPG, PNG, PDF · Max 5 MB','<input type="file" class="hidden" accept=".jpg,.jpeg,.png,.pdf" data-rffile aria-label="Upload receipt">','data-rffx aria-label="Remove file" data-tip="Remove file"')}</div>`:''}
    ${dd('reason',RS.reason,'Select a reason','Reason')}
    <label class="block text-sm font-medium text-grey-1000">Note <span class="font-normal text-grey-600">(optional)</span><textarea data-rff="note" rows="2" class="inp mt-1.5 !h-auto py-2.5 resize-none" placeholder="Anything the team should know">${esc(RS.note)}</textarea></label>
@@ -10070,7 +10070,7 @@ function paint(){const B=$('#rf-b');if(!B)return;const r=RS.r,l=led(r),by=totals
 function doRefund(){if(!can(RS.r))throw 'keep';const e=valid();if(e){sync();throw 'keep'}
  const tot0=selTotal(),cx0=cxTotal(),r=RS.r,l=led(r),snap=JSON.stringify(l.inv.map(i=>i.payments.map(p=>p.refunds))),snapC=l.inv.map(i=>i.items.map(x=>x.cancelled)),st0=l.st,done=[];
  Object.keys(RS.cx).forEach(key=>{const [no,k]=key.split('|'),i=l.inv.find(x=>x.no===no);if(!i)return;const d=itDue(i,+k);if(d>0){i.items[+k].cancelled+=d;i.items[+k].cxBy={by:ADMIN_NAME,date:uaAdd(0),reason:RS.reason,note:RS.note}}});
- allPays(l).forEach(p=>{const s=RS.sel[p.no];if(!s)return;const v=s.mode==='full'?left(p):+(+s.v).toFixed(2);if(v<=0)return;p.refunds.push({no:'#RF-26-'+pad(nR++,4),amt:v,usd:p.usd*v/p.amt,date:RS.date,method:RS.method,ref:RS.ref,file:RS.file,reason:RS.reason,note:RS.note,by:ADMIN_NAME,mail:RS.mail});done.push(money(v,p.cur))});
+ allPays(l).forEach(p=>{const s=RS.sel[p.no];if(!s)return;const v=s.mode==='full'?left(p):+(+s.v).toFixed(2);if(v<=0)return;p.refunds.push({no:'#RF-26-'+pad(nR++,4),amt:v,usd:p.usd*v/p.amt,date:RS.date,method:RS.method,file:RS.file,reason:RS.reason,note:RS.note,by:ADMIN_NAME,mail:RS.mail});done.push(money(v,p.cur))});
  if(done.length&&(l.st==='pending'||l.st==='none'))l.st='';RS=null;render();if(S.pv?.open)pvRender();
  const back=()=>{const S0=JSON.parse(snap);l.inv.forEach((i,a)=>{i.payments.forEach((p,b)=>p.refunds=S0[a][b]);i.items.forEach((x,b)=>x.cancelled=snapC[a][b])});l.st=st0;render();if(S.pv?.open)pvRender()};
  const msg=[done.length?`Refunded ${Object.entries(tot0).filter(([,v])=>v>0).map(([c,v])=>money(v,c)).join(' + ')}`:'',cx0>0?`${money(cx0)} due cancelled`:''].filter(Boolean).join(' · ');
