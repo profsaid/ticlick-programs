@@ -9910,5 +9910,16 @@ H.saApSt=(t,e)=>{e?.stopPropagation?.();const r=S.T.saSch.find(x=>x.id===t.datas
   undoToast(`${r.name}: application ${v.toLowerCase()}`,()=>{for(const k in r)delete r[k];Object.assign(r,p);render();S.pv?.open&&pvRender?.()})})};
 })();
 </script>
+<style>/* 21 Dec 16:39 (Saeed): no zoom on the Application status ring; it fills from 0 to its percentage instead */
+.app-ring svg,.app-ring svg *{animation:none!important;transform-box:view-box}</style>
+<script>
+(()=>{let last=null;
+ const fill=cell=>{const c=cell.querySelectorAll('.app-ring circle')[1];if(!c||!c.animate)return;const v=c.getAttribute('stroke-dasharray');if(!v)return;const [,C]=v.split(' ');const b=cell.querySelector('.app-ring b'),pc=parseInt(b?.textContent)||0;
+  c.animate([{strokeDasharray:`0 ${C}`},{strokeDasharray:v}],{duration:600,easing:'cubic-bezier(.22,1,.36,1)'});
+  if(b&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const t0=performance.now(),step=t=>{const k=Math.min(1,(t-t0)/600),e=1-Math.pow(1-k,3);b.textContent=Math.round(pc*e);if(k<1)requestAnimationFrame(step);else b.textContent=pc};requestAnimationFrame(step)}};
+ document.addEventListener('mouseover',e=>{const cell=e.target.closest?.('.app-cell');if(!cell||cell===last)return;last=cell;fill(cell)});
+ document.addEventListener('mouseout',e=>{const cell=e.target.closest?.('.app-cell');if(cell&&!cell.contains(e.relatedTarget))last=null});
+})();
+</script>
 </body>
 </html>
