@@ -7782,8 +7782,9 @@ const hasCom=r=>{try{return window.saPlanOf?window.saPlanOf(r).type!=='none':!!(
 const stgsOf=r=>STG.filter(s=>!hidden(r).includes(s)&&(s!=='Commission'||hasCom(r)));
 const nextOf=r=>{const L=stgsOf(r),i=L.indexOf(r.stg);return i>=0&&i<L.length-1?L[i+1]:null};
 /* ---- menu: Schools applications merged into Applications */
-GROUPS.sa.subs=[['track','Tracker','sa/tracker'],['docs','Documents','sa/documents'],['apps','Applications','sa/applications']];
-REDIR['sa/school-applications']='sa/applications';
+/* 21 Dec 16:46 (Saeed): no Applications tab — the agency review is in Tracker › Shortlist (Review lead) and the application review in Preparing (Application status) */
+GROUPS.sa.subs=[['track','Tracker','sa/tracker'],['docs','Documents','sa/documents']];
+REDIR['sa/school-applications']='sa/tracker';REDIR['sa/applications']='sa/tracker';REDIR['sa/participants']='sa/tracker';
 /* ---- seeding: stage + participant status from the current school-application status */
 const MAPX={'Rejected by agency':'Not eligible','Rejected by school':'Rejected by school','Declined by student':'Withdrawn by student','Withdrawn by student':'Withdrawn by student','Accepted another offer':'Accepted another offer','Deadline passed':'Deadline passed','Not eligible':'Not eligible','Visa refused':'Visa refused'};
 const STOF={Shortlisted:'Shortlist',Preparing:'Preparing',Submitted:'Offer','Offer received':'Offer','Offer accepted':'Deposit',Confirmed:'Visa',Enrolled:'Join',Closed:'Shortlist'};
