@@ -9942,21 +9942,26 @@ const exited=r=>isSA(r)?r.pst==='Exited':pstOf(r)==='Exited';
 const L={};let nI=880,nP=1380,nR=1;
 const pad=(n,w)=>String(n).padStart(w,'0');
 function pay(inv,usd,daysBack,i,n){return {no:'#PY-26-'+pad(nP++,4),inv,date:uaAdd(-daysBack),method:PM[(n+i)%PM.length],ref:'TRX-'+(48120+n*7+i),cur:'USD',amt:usd,usd,refunds:[]}}
-const mkInv=(title,kind,amount,cBack,dOff)=>({no:'#INV-26-0'+pad(nI++,3),title,kind,amount,created:uaAdd(-cBack),due:uaAdd(dOff),cancelled:0,payments:[]});
-function build(r){const n=idN(r)||0,inv=[];
- const office=mkInv('','fees',isSA(r)?300:200,70+n%20,-(40+n%20));
+/* 21 Dec 18:03 (Saeed): every invoice lists all its payments — paid ones and the ones still due (the program's payment schedule:
+   Deposit / Installment n / Final payment). A due payment can be cancelled from the Refund drawer ("Cancel due balance"). */
+const itNames=n=>n===1?['Full payment']:Array.from({length:n},(_,k)=>k===0?'Deposit':k===n-1?'Final payment':'Installment '+(k+1));
+const mkInv=(title,kind,cBack,plan)=>{const nm=itNames(plan.length),items=plan.map(([amount,dOff],k)=>({name:nm[k],amount,due:uaAdd(dOff),cancelled:0}));return {no:'#INV-26-0'+pad(nI++,3),title,kind,amount:items.reduce((t,x)=>t+x.amount,0),created:uaAdd(-cBack),due:items[items.length-1].due,items,payments:[]}};
+const payIt=(inv,k,usd,daysBack,i,n)=>{const p=pay(inv,usd,daysBack,i,n);p.item=k;inv.payments.push(p);return p};
+const payPlan=(inv,paid,n,base)=>{let lf=paid;inv.items.forEach((x,k)=>{if(lf<=0)return;const v=Math.min(x.amount,lf);lf-=v;payIt(inv,k,v,50-k*15+n%10,base+k,n)})};
+function build(r){const n=idN(r)||0,inv=[],k=n%4;
+ const fees=mkInv('','fees',70+n%20,[[isSA(r)?300:200,-(40+n%20)]]);
  const op=isSA(r)?(n%4===3?0:n%4===2?150:300):(n%5===4?0:200);
- if(op){if(op===300&&n%2){office.payments.push(pay(office,150,66+n%20,0,n),pay(office,150,45+n%20,1,n))}else office.payments.push(pay(office,op,64+n%20,0,n))}
- inv.push(office);
- if(!isSA(r)){const a=invAmt(r),tot=a.tot,paid=a.paid;const pi={no:'#INV-26-0'+pad(nI++,3),title:r.program||'Program',kind:'program',amount:tot,created:uaAdd(-(60+n%20)),due:uaAdd(10+n%30),cancelled:0,payments:[]};
-  if(paid>0){const k=Math.min(3,1+n%3),base=Math.floor(paid/k/50)*50;let left=paid;for(let i=0;i<k;i++){const v=i===k-1?left:base;left-=v;if(v>0)pi.payments.push(pay(pi,v,50-i*15+n%10,i+1,n))}}
-  inv.push(pi)}
+ if(op){if(op===300&&n%2){payIt(fees,0,150,66+n%20,0,n);payIt(fees,0,150,45+n%20,1,n)}else payIt(fees,0,op,64+n%20,0,n)}
+ inv.push(fees);
+ if(!isSA(r)){const a=invAmt(r),tot=a.tot,q=Math.round(tot/4/50)*50,amts=[q,q,q,tot-3*q];
+  const pi=mkInv(r.program||'Program','program',60+n%20,amts.map((v,j)=>[v,-45+j*30+n%10]));
+  /* k===3: 2 payments paid + 2 still due, next to a fully unpaid invoice and a fully paid one */
+  payPlan(pi,k===3?amts[0]+amts[1]:a.paid,n,1);inv.push(pi)}
  /* 21 Dec 17:46 (Saeed): more invoices in the same program, with different statuses */
- const k=n%4;
- if(k===1){const a=mkInv('','extra',150,35+n%10,-(10+n%5));a.payments.push(pay(a,150,20+n%5,5,n));inv.push(a)}
- else if(k===2){const a=mkInv('','extra',250,30+n%10,15+n%10);a.payments.push(pay(a,100,12+n%5,6,n));inv.push(a)}
- else if(k===3){const a=mkInv('','extra',120,40+n%10,-(5+n%5));inv.push(a);const b=mkInv('','extra',80,25+n%10,20);b.payments.push(pay(b,80,10+n%5,7,n));inv.push(b)}
- else if(isSA(r)){inv.push(mkInv('','extra',150,10+n%5,25))}
+ if(k===1){const x=mkInv('','extra',35+n%10,[[150,-(10+n%5)]]);payPlan(x,150,n,5);inv.push(x)}
+ else if(k===2){const x=mkInv('','extra',30+n%10,[[100,-20],[75,10+n%10],[75,40]]);payPlan(x,100,n,6);inv.push(x)}
+ else if(k===3){const x=mkInv('','extra',40+n%10,[[60,-(5+n%5)],[60,25]]);inv.push(x);const y=mkInv('','extra',25+n%10,[[80,-15]]);payPlan(y,80,n,8);inv.push(y)}
+ else if(isSA(r)){inv.push(mkInv('','extra',10+n%5,[[75,10],[75,40]]))}
  const led={r,inv};
  if(exited(r)){/* sample refund states for records already exited */
   const m=n%3;if(m===0)led.st='pending';else if(m===2)led.st='none';else{const p=inv.flatMap(x=>x.payments)[0];if(p){p.refunds.push({no:'#RF-26-'+pad(nR++,4),amt:p.amt/2,usd:p.usd/2,date:uaAdd(-2),method:p.method,ref:'',reason:'Student exited the program',by:r.assigned||ADMIN_NAME})}else led.st='none'}
@@ -9966,10 +9971,13 @@ const led=r=>L[stuKey(r)]||(L[stuKey(r)]=build(r));
 const refd=p=>p.refunds.reduce((s,x)=>s+x.amt,0),refdU=p=>p.refunds.reduce((s,x)=>s+x.usd,0),left=p=>Math.max(0,+(p.amt-refd(p)).toFixed(2));
 const payState=p=>!p.refunds.length?'':left(p)<=0?'Refunded':'Partially refunded';
 const paidU=i=>i.payments.reduce((s,p)=>s+p.usd,0),refU=i=>i.payments.reduce((s,p)=>s+refdU(p),0);
-const due=i=>Math.max(0,+(i.amount-paidU(i)-i.cancelled).toFixed(2));
-const invSt=i=>{const rf=refU(i),pd=paidU(i);if(rf>0)return rf>=pd-0.01?'Refunded':'Partially refunded';if(due(i)<=0)return pd<=0&&i.cancelled>0?'Cancelled':'Paid';if(i.due<uaAdd(0))return 'Overdue';return pd>0?'Partially paid':'Unpaid'};
+const itPaid=(i,k)=>i.payments.filter(p=>p.item===k).reduce((t,p)=>t+p.usd,0);
+const itDue=(i,k)=>Math.max(0,+(i.items[k].amount-itPaid(i,k)-i.items[k].cancelled).toFixed(2));
+const cnl=i=>i.items.reduce((t,x)=>t+x.cancelled,0);
+const due=i=>+i.items.reduce((t,_,k)=>t+itDue(i,k),0).toFixed(2);
+const invSt=i=>{const rf=refU(i),pd=paidU(i);if(rf>0)return rf>=pd-0.01?'Refunded':'Partially refunded';if(due(i)<=0)return pd<=0&&cnl(i)>0?'Cancelled':'Paid';if(i.items.some((x,k)=>itDue(i,k)>0&&x.due<uaAdd(0)))return 'Overdue';return pd>0?'Partially paid':'Unpaid'};
 const invName=i=>i.title?`${i.no} · ${i.title}`:i.no;
-const ST_C={'Paid':'bg-green-100 text-green-700','Partially paid':'bg-yellow-100 text-yellow-800','Unpaid':'bg-grey-100 text-grey-700','Overdue':'bg-red-100 text-red-700','Cancelled':'bg-grey-100 text-grey-700','Partially refunded':'bg-orange-100 text-orange-700','Refunded':'bg-primary-100 text-primary-1000','Refund pending':'bg-orange-100 text-orange-700','No refund':'bg-grey-100 text-grey-700'};
+const ST_C={'Paid':'bg-green-100 text-green-700','Partially paid':'bg-yellow-100 text-yellow-800','Unpaid':'bg-grey-100 text-grey-700','Overdue':'bg-red-100 text-red-700','Due':'bg-yellow-100 text-yellow-800','Will be cancelled':'bg-red-100 text-red-700','Cancelled':'bg-grey-100 text-grey-700','Partially refunded':'bg-orange-100 text-orange-700','Refunded':'bg-primary-100 text-primary-1000','Refund pending':'bg-orange-100 text-orange-700','No refund':'bg-grey-100 text-grey-700'};
 const pill=(t,sm)=>t?`<span class="pill ${sm?'!h-6 !text-[12px] !px-2.5':''} ${ST_C[t]||'bg-grey-100 text-grey-700'} whitespace-nowrap">${esc(t)}</span>`:'<span class="text-grey-500">—</span>';
 const allPays=l=>l.inv.flatMap(i=>i.payments);
 const refState=r=>{const l=led(r),P=allPays(l);if(P.some(p=>p.refunds.length))return P.every(p=>left(p)<=0)?'Refunded':'Partially refunded';return l.st==='pending'?'Refund pending':l.st==='none'?'No refund':''};
@@ -10001,7 +10009,7 @@ let XBI=-1;function exitBtn(off){const L=$('#layer');if(!L)return;if(off&&XBI>=0
 {const st=document.createElement('style');st.textContent=[0,1,2,3].map(i=>`#layer[data-rflock="${i}"] [data-act=modalBtn][data-i="${i}"]`).join(',')+'{opacity:.5;pointer-events:none;cursor:not-allowed}';document.head.appendChild(st)}
 document.addEventListener('click',e=>{const L=$('#layer'),b=e.target.closest?.('#layer [data-act=modalBtn]');if(b&&L?.dataset.rflock===b.dataset.i){e.stopImmediatePropagation();e.preventDefault()}},true);
 function afterExit(r,ch,cancel){let t=0;const iv=setInterval(()=>{if(++t>40)return clearInterval(iv);if(!exited(r))return;clearInterval(iv);const l=led(r);
-  if(cancel)l.inv.forEach(i=>{const d=due(i);if(d>0)i.cancelled+=d});l.st=ch==='none'?'none':ch?'pending':l.st;render();if(S.pv?.open)pvRender();
+  if(cancel)l.inv.forEach(i=>i.items.forEach((x,k)=>{const d=itDue(i,k);if(d>0)x.cancelled+=d}));l.st=ch==='none'?'none':ch?'pending':l.st;render();if(S.pv?.open)pvRender();
   if(ch==='now')setTimeout(()=>openRefund(r),700)},100)}
 {const _m=modal;modal=function(o){try{let r=null;
   if(o&&!o.drawer&&(o.title==='Mark as exit'||o.title==='Accept withdrawal request')&&S.exD)r=findRow(S.exD.id).row;
@@ -10012,14 +10020,16 @@ function afterExit(r,ch,cancel){let t=0;const iv=setInterval(()=>{if(++t>40)retu
 
 /* ---------- Refund drawer ---------- */
 let RS=null;
-function openRefund(r,preNo){if(!can(r))return;const l=led(r);RS={r,sel:{},date:uaAdd(0),method:'',ref:'',file:'',reason:'',note:'',mail:true,err:0};
+function openRefund(r,preNo){if(!can(r))return;const l=led(r);RS={r,sel:{},cx:{},date:uaAdd(0),method:'',ref:'',file:'',reason:'',note:'',mail:true,err:0};
  if(preNo)allPays(l).forEach(p=>{if(p.no===preNo&&left(p)>0)RS.sel[p.no]={mode:'full',v:''}});
  modal({drawer:1,title:'Refund',body:`<div id="rf-b"></div>`,actions:[{label:'Refund',cls:'btn-p',fn:doRefund}]});paint()}
 function selTotal(){const l=led(RS.r),by={};allPays(l).forEach(p=>{const s=RS.sel[p.no];if(!s)return;const v=s.mode==='full'?left(p):+s.v||0;by[p.cur]=(by[p.cur]||0)+v});return by}
-function valid(){const l=led(RS.r),ps=allPays(l).filter(p=>RS.sel[p.no]);if(!ps.length)return 'Choose at least one payment';for(const p of ps){const s=RS.sel[p.no];if(s.mode==='custom'){const v=+s.v;if(!v||v<=0)return 'Enter the amount for '+p.no;if(v>left(p)+0.004)return `${p.no}: up to ${money(left(p),p.cur)}`}}if(!RS.date)return 'Pick the refund date';if(!RS.method)return 'Pick the refund method';if(!RS.reason)return 'Pick a reason';return ''}
+const cxTotal=()=>{const l=led(RS.r);return Object.keys(RS.cx).reduce((t,key)=>{const [no,k]=key.split('|'),i=l.inv.find(x=>x.no===no);return t+(i?itDue(i,+k):0)},0)};
+function valid(){const l=led(RS.r),ps=allPays(l).filter(p=>RS.sel[p.no]),cx=Object.keys(RS.cx).length;if(!ps.length&&!cx)return 'Choose a payment to refund or a due balance to cancel';for(const p of ps){const s=RS.sel[p.no];if(s.mode==='custom'){const v=+s.v;if(!v||v<=0)return 'Enter the amount for '+p.no;if(v>left(p)+0.004)return `${p.no}: up to ${money(left(p),p.cur)}`}}if(ps.length){if(!RS.date)return 'Pick the refund date';if(!RS.method)return 'Pick the refund method'}if(!RS.reason)return 'Pick a reason';return ''}
 /* 21 Dec 17:48 (Saeed): the Refund button stays disabled until every required field is filled; a line says what's missing */
-function sync(){if(!RS)return;const tb=selTotal(),btn=$('#layer .mdrawer [data-act=modalBtn]'),any=Object.values(tb).some(v=>v>0),P=allPays(led(RS.r)),e=P.length?valid():'',h=$('#rf-b [data-rfhint]');
- if(btn){btn.textContent=any?'Refund '+Object.entries(tb).filter(([,v])=>v>0).map(([c,v])=>money(v,c)).join(' + '):'Refund';const off=!can(RS.r)||!P.length||!!e;btn.disabled=off;btn.classList.toggle('opacity-50',off);btn.classList.toggle('pointer-events-none',off);if(off)btn.setAttribute('aria-disabled','true');else btn.removeAttribute('aria-disabled')}
+function sync(){if(!RS)return;const tb=selTotal(),btn=$('#layer .mdrawer [data-act=modalBtn]'),any=Object.values(tb).some(v=>v>0),P=allPays(led(RS.r)),e=valid(),h=$('#rf-b [data-rfhint]');
+ const cx=cxTotal(),hasDue=led(RS.r).inv.some(i=>due(i)>0);
+ if(btn){btn.textContent=any&&cx>0?'Refund and confirm':any?'Refund '+Object.entries(tb).filter(([,v])=>v>0).map(([c,v])=>money(v,c)).join(' + '):cx>0?`Cancel ${money(cx)} due`:'Refund';const off=!can(RS.r)||(!P.length&&!hasDue)||!!e;btn.disabled=off;btn.classList.toggle('opacity-50',off);btn.classList.toggle('pointer-events-none',off);if(off)btn.setAttribute('aria-disabled','true');else btn.removeAttribute('aria-disabled')}
  if(h){h.classList.toggle('hidden',!e);const t=h.querySelector('span');if(t)t.textContent=e}}
 function paint(){const B=$('#rf-b');if(!B)return;const r=RS.r,l=led(r),by=totals(l),P=allPays(l),ok=can(r);
  const stat=(t,v)=>`<div class="rounded-xl bg-primary-50 px-3 py-2.5 min-w-0"><div class="text-xs text-grey-600">${t}</div><div class="text-sm font-semibold text-grey-1000 truncate" title="${esc(v)}">${v}</div></div>`;
@@ -10028,36 +10038,44 @@ function paint(){const B=$('#rf-b');if(!B)return;const r=RS.r,l=led(r),by=totals
 `;
  const payRow=p=>{const s=RS.sel[p.no],lf=left(p),dis=!ok||lf<=0;return `<div class="rounded-xl border ${s?'border-primary-1000 bg-primary-50/60':'border-primary-100 bg-white'} p-3">
    <label class="flex items-start gap-3 ${dis?'opacity-60 cursor-not-allowed':'cursor-pointer'}"><input type="checkbox" class="ck mt-0.5" data-rfp="${p.no}" ${s?'checked':''} ${dis?'disabled':''} aria-label="Refund ${p.no}">
-    <span class="flex-1 min-w-0"><span class="flex items-center gap-2"><span class="text-sm font-medium text-grey-1000">${p.no}</span>${payState(p)?pill(payState(p),1):''}</span><span class="block text-xs text-grey-600 mt-0.5">${uaDate(p.date)} · ${esc(p.method)}${p.ref?' · '+esc(p.ref):''}</span></span>
+    <span class="flex-1 min-w-0"><span class="flex items-center gap-2"><span class="text-sm font-medium text-grey-1000">${p.no}</span>${payState(p)?pill(payState(p),1):''}</span><span class="block text-xs text-grey-600 mt-0.5">${p.inv.items[p.item]?esc(p.inv.items[p.item].name)+' · ':''}Paid ${uaDate(p.date)} · ${esc(p.method)}${p.ref?' · '+esc(p.ref):''}</span></span>
     <span class="text-right shrink-0"><span class="block text-sm font-semibold text-grey-1000 tnum">${money(p.amt,p.cur)}</span>${p.refunds.length?`<span class="block text-xs text-grey-600">Left ${money(lf,p.cur)}</span>`:''}</span></label>
    ${p.refunds.map(x=>`<div class="flex items-center gap-2 text-xs text-grey-600 mt-2 pl-[30px]">${vx('rotate-left',14,'#827599')}<span class="flex-1 min-w-0 truncate">${x.no} · ${uaDate(x.date)} · ${esc(x.method)} · ${esc(x.by)}</span><span class="tnum">−${money(x.amt,p.cur)}</span></div>`).join('')}
    ${s?`<div class="mt-3 pl-[30px] flex flex-col gap-2"><div class="grid grid-cols-2 w-full h-10 p-1 rounded-xl bg-white border border-primary-200 gap-1" role="radiogroup" aria-label="Amount">${['full','custom'].map(m=>`<button type="button" role="radio" aria-checked="${s.mode===m}" data-rfm="${p.no}" data-v="${m}" class="h-full min-w-0 px-3 rounded-lg text-sm font-medium truncate ${s.mode===m?'bg-primary-100 text-primary-1000':'text-grey-700 hover:text-primary-1000'}">${m==='full'?'Full '+money(lf,p.cur):'Custom amount'}</button>`).join('')}</div>
      ${s.mode==='custom'?`<div class="flex flex-col gap-1"><div data-rfw="${p.no}" class="h-10 w-full rounded-xl focus-within:ring-2 focus-within:ring-primary-200 border ${+s.v>lf+0.004?'border-red-600':'border-primary-200'} bg-white flex items-center px-3 gap-1"><span class="text-sm text-grey-600">$</span><input data-rfv="${p.no}" inputmode="decimal" class="flex-1 min-w-0 h-full !outline-none !shadow-none !ring-0 !border-0 !p-0 text-sm bg-transparent" placeholder="e.g. ${Math.round(lf/2)}" value="${esc(s.v)}" aria-label="Refund amount for ${p.no}"></div><span data-rfwe="${p.no}" class="text-xs text-red-600 ${+s.v>lf+0.004?'':'hidden'}" role="alert">Up to ${money(lf,p.cur)}</span></div>`:''}</div>`:''}</div>`};
  const invCard=i=>`<div class="rounded-2xl border border-primary-200 p-3"><div class="flex items-center gap-2"><span class="text-sm font-semibold text-grey-1000">${i.no}</span><span class="text-sm text-grey-700 truncate flex-1 min-w-0">${i.title?'· '+esc(i.title):''}</span>${pill(invSt(i),1)}</div>
-   <div class="text-xs text-grey-600 mt-1">Invoice ${money(i.amount)} · Paid ${money(paidU(i))}${due(i)>0?' · Due '+money(due(i)):''}${i.cancelled?' · '+money(i.cancelled)+' cancelled':''}</div>
-   ${ok&&due(i)>0?`<button type="button" class="mt-2 inline-flex items-center gap-1.5 text-sm font-medium text-primary-1000 hover:underline" data-rfcx="${i.no}">${ic('x',14,'#5B31AA',2)}Cancel remaining due ${money(due(i))}</button>`:''}
-   <div class="flex flex-col gap-2 mt-3">${i.payments.length?i.payments.map(payRow).join(''):'<div class="text-xs text-grey-500">No payments on this invoice.</div>'}</div></div>`;
+   <div class="text-xs text-grey-600 mt-1">Invoice ${money(i.amount)} · Paid ${money(paidU(i))}${due(i)>0?' · Due '+money(due(i)):''}${cnl(i)?' · '+money(cnl(i))+' cancelled':''}</div>
+   <div class="flex flex-col gap-2 mt-3">${i.items.map((x,k)=>i.payments.filter(p=>p.item===k).map(payRow).join('')+(itDue(i,k)>0?dueRow(i,k):'')+(x.cancelled>0?doneRow(x):'')).join('')}</div></div>`;
+ const dueRow=(i,k)=>{const x=i.items[k],key=i.no+'|'+k,on=RS.cx[key]!=null,d=itDue(i,k),pd=itPaid(i,k),od=x.due<uaAdd(0),st=on?'line-through text-grey-500':'text-grey-1000';
+  return `<div class="rounded-xl border ${on?'border-red-200 bg-red-50/40':'border-dashed border-primary-200 bg-white'} p-3" data-rfdue="${key}">
+   <div class="flex items-start gap-3"><span class="w-[18px] shrink-0" aria-hidden="true"></span>
+    <span class="flex-1 min-w-0"><span class="flex items-center gap-2"><span class="text-sm font-medium ${st}">${esc(x.name)}</span>${pill(on?'Will be cancelled':od?'Overdue':'Due',1)}</span><span class="block text-xs text-grey-600 mt-0.5 ${on?'line-through':''}">Due ${uaDate(x.due)}${pd>0?' · '+money(pd)+' of '+money(x.amount)+' paid':''}</span></span>
+    <span class="text-sm font-semibold tnum shrink-0 ${st}">${money(d)}</span></div>
+   ${ok?`<div class="mt-2 pl-[30px]">${on?`<button type="button" class="h-8 inline-flex items-center gap-1.5 text-sm font-medium text-primary-1000 hover:underline" data-rfcx="${key}">${vx('rotate-left',14,'#5B31AA')}Undo</button>`:`<button type="button" class="h-8 px-3 rounded-lg border border-red-200 bg-white inline-flex items-center gap-1.5 text-sm font-medium text-red-600 hover:bg-red-50" data-rfcx="${key}" aria-label="Cancel due balance ${money(d)} — ${esc(x.name)}">${ic('x',14,'#E02424',2)}Cancel due balance</button>`}</div>`:''}</div>`};
+ const doneRow=x=>`<div class="rounded-xl border border-primary-100 bg-grey-50 px-3 py-2.5 flex items-center gap-3"><span class="w-[18px] shrink-0" aria-hidden="true"></span><span class="flex-1 min-w-0 text-sm text-grey-500 line-through truncate">${esc(x.name)} · Due ${uaDate(x.due)}</span><span class="text-xs text-grey-600 shrink-0">${money(x.cancelled)} cancelled</span></div>`;
  const dd=(k,v,ph,lab)=>`<div><div class="text-sm font-medium text-grey-1000 mb-1.5">${lab} <span class="text-red-600">*</span></div><button type="button" class="h-11 w-full rounded-xl border ${RS.err&&!v?'border-red-600':'border-primary-200'} bg-white px-3 flex items-center justify-between gap-2 text-sm text-left" data-rfd="${k}" aria-haspopup="menu" aria-expanded="false"><span class="truncate ${v?'text-grey-1000':'text-grey-500'}">${esc(v||ph)}</span>${ic('chevD',16)}</button></div>`;
  const fields=`<div class="flex flex-col gap-4">
-   <div class="grid grid-cols-2 gap-3"><label class="block text-sm font-medium text-grey-1000">Refund date <span class="text-red-600">*</span>${uaIn('date',RS.date,'data-rff="date"').replace('class="','class="mt-1.5 ')}</label>${dd('method',RS.method,'Select a method','Refund method')}</div>
+   ${Object.keys(RS.sel).length?`<div class="grid grid-cols-2 gap-3"><label class="block text-sm font-medium text-grey-1000">Refund date <span class="text-red-600">*</span>${uaIn('date',RS.date,'data-rff="date"').replace('class="','class="mt-1.5 ')}</label>${dd('method',RS.method,'Select a method','Refund method')}</div>
    <label class="block text-sm font-medium text-grey-1000">Reference <span class="font-normal text-grey-600">(optional)</span><input data-rff="ref" class="inp mt-1.5" value="${esc(RS.ref)}" placeholder="e.g. TRX-48120"></label>
-   <div><div class="text-sm font-medium text-grey-1000 mb-1.5">Receipt <span class="font-normal text-grey-600">(optional)</span></div>${upField(RS.file,'JPG, PNG, PDF · Max 5 MB','<input type="file" class="hidden" accept=".jpg,.jpeg,.png,.pdf" data-rffile aria-label="Upload receipt">','data-rffx aria-label="Remove file" data-tip="Remove file"')}</div>
+   <div><div class="text-sm font-medium text-grey-1000 mb-1.5">Receipt <span class="font-normal text-grey-600">(optional)</span></div>${upField(RS.file,'JPG, PNG, PDF · Max 5 MB','<input type="file" class="hidden" accept=".jpg,.jpeg,.png,.pdf" data-rffile aria-label="Upload receipt">','data-rffx aria-label="Remove file" data-tip="Remove file"')}</div>`:''}
    ${dd('reason',RS.reason,'Select a reason','Reason')}
    <label class="block text-sm font-medium text-grey-1000">Note <span class="font-normal text-grey-600">(optional)</span><textarea data-rff="note" rows="2" class="inp mt-1.5 !h-auto py-2.5 resize-none" placeholder="Anything the team should know">${esc(RS.note)}</textarea></label>
    <label class="flex items-center gap-2.5 text-sm text-grey-900 cursor-pointer"><input type="checkbox" class="ck" data-rfmail ${RS.mail?'checked':''}>Send an email to the student</label>
    <p class="text-xs text-grey-600 flex items-center gap-1.5" data-rfhint aria-live="polite">${ic('info',14,'#827599')}<span></span></p></div>`;
  const top=B.parentElement.scrollTop;
- const IV=l.inv.filter(i=>i.payments.length||i.cancelled||due(i)>0);
- B.innerHTML=`<div class="flex flex-col gap-4">${head}<div class="text-sm font-medium text-grey-1000">Choose the payments to refund</div>${P.length?'':`<div class="rounded-2xl border border-dashed border-primary-200 py-10 text-center"><div class="font-semibold text-grey-1000">No payments to refund</div><div class="text-sm text-grey-600 mt-1">Nothing has been paid for this program yet.</div></div>`}${IV.map(invCard).join('')}
-   ${P.length?`<div class="h-px bg-primary-200"></div>${fields}`:''}</div>`;
+ const IV=l.inv,hasDue=IV.some(i=>due(i)>0);
+ B.innerHTML=`<div class="flex flex-col gap-4">${head}<div class="text-sm font-medium text-grey-1000">${hasDue?'Choose payments to refund or due balances to cancel':'Choose the payments to refund'}</div>${P.length||hasDue?'':`<div class="rounded-2xl border border-dashed border-primary-200 py-10 text-center"><div class="font-semibold text-grey-1000">No payments to refund</div><div class="text-sm text-grey-600 mt-1">Nothing has been paid for this program yet.</div></div>`}${IV.map(invCard).join('')}
+   ${P.length||hasDue?`<div class="h-px bg-primary-200"></div>${fields}`:''}</div>`;
  B.parentElement.scrollTop=top;
  sync()}
 function doRefund(){if(!can(RS.r))throw 'keep';const e=valid();if(e){sync();throw 'keep'}
- const tot0=selTotal(),r=RS.r,l=led(r),snap=JSON.stringify(l.inv.map(i=>i.payments.map(p=>p.refunds))),st0=l.st,done=[];
+ const tot0=selTotal(),cx0=cxTotal(),r=RS.r,l=led(r),snap=JSON.stringify(l.inv.map(i=>i.payments.map(p=>p.refunds))),snapC=l.inv.map(i=>i.items.map(x=>x.cancelled)),st0=l.st,done=[];
+ Object.keys(RS.cx).forEach(key=>{const [no,k]=key.split('|'),i=l.inv.find(x=>x.no===no);if(!i)return;const d=itDue(i,+k);if(d>0){i.items[+k].cancelled+=d;i.items[+k].cxBy={by:ADMIN_NAME,date:uaAdd(0),reason:RS.reason,note:RS.note}}});
  allPays(l).forEach(p=>{const s=RS.sel[p.no];if(!s)return;const v=s.mode==='full'?left(p):+(+s.v).toFixed(2);if(v<=0)return;p.refunds.push({no:'#RF-26-'+pad(nR++,4),amt:v,usd:p.usd*v/p.amt,date:RS.date,method:RS.method,ref:RS.ref,file:RS.file,reason:RS.reason,note:RS.note,by:ADMIN_NAME,mail:RS.mail});done.push(money(v,p.cur))});
- if(l.st==='pending'||l.st==='none')l.st='';RS=null;render();if(S.pv?.open)pvRender();
- const back=()=>{const S0=JSON.parse(snap);l.inv.forEach((i,a)=>i.payments.forEach((p,b)=>p.refunds=S0[a][b]));l.st=st0;render();if(S.pv?.open)pvRender()};
- setTimeout(()=>bigToast(`Refunded ${Object.entries(tot0).map(([c,v])=>money(v,c)).join(' + ')}`,back,{sub:`${r.name} · ${refState(r)}`}),50)}
+ if(done.length&&(l.st==='pending'||l.st==='none'))l.st='';RS=null;render();if(S.pv?.open)pvRender();
+ const back=()=>{const S0=JSON.parse(snap);l.inv.forEach((i,a)=>{i.payments.forEach((p,b)=>p.refunds=S0[a][b]);i.items.forEach((x,b)=>x.cancelled=snapC[a][b])});l.st=st0;render();if(S.pv?.open)pvRender()};
+ const msg=[done.length?`Refunded ${Object.entries(tot0).filter(([,v])=>v>0).map(([c,v])=>money(v,c)).join(' + ')}`:'',cx0>0?`${money(cx0)} due cancelled`:''].filter(Boolean).join(' · ');
+ setTimeout(()=>bigToast(msg,back,{sub:`${r.name}${refState(r)?' · '+refState(r):''}`}),50)}
 document.addEventListener('change',e=>{if(!RS||!e.target.closest?.('#rf-b'))return;const t=e.target;
  if(t.dataset.rfp){if(t.checked)RS.sel[t.dataset.rfp]={mode:'full',v:''};else delete RS.sel[t.dataset.rfp];paint()}
  else if(t.dataset.rff==='date'){RS.date=t.value;paint()}
@@ -10067,7 +10085,7 @@ document.addEventListener('input',e=>{if(!RS||!e.target.closest?.('#rf-b'))retur
  if(t.dataset.rfv){t.value=t.value.replace(/[^\d.]/g,'');const no=t.dataset.rfv;RS.sel[no].v=t.value;const p=allPays(led(RS.r)).find(x=>x.no===no),bad=p&&+t.value>left(p)+0.004;$(`#rf-b [data-rfw="${no}"]`)?.classList.toggle('border-red-600',!!bad);$(`#rf-b [data-rfw="${no}"]`)?.classList.toggle('border-primary-200',!bad);$(`#rf-b [data-rfwe="${no}"]`)?.classList.toggle('hidden',!bad);sync()}
  else if(t.dataset.rff==='ref')RS.ref=t.value;else if(t.dataset.rff==='note')RS.note=t.value;else if(t.dataset.rff==='date'){RS.date=t.value;sync()}});
 document.addEventListener('click',e=>{if(!RS)return;const t=e.target.closest?.('#rf-b [data-rfm],#rf-b [data-rfd],#rf-b [data-rffx],#rf-b [data-rfcx]');if(!t)return;e.stopPropagation();
- if(t.dataset.rfcx){const r=RS.r,i=led(r).inv.find(x=>x.no===t.dataset.rfcx),d=i?due(i):0;if(!d)return;i.cancelled+=d;render();if(S.pv?.open)pvRender();paint();undoToast(`${money(d)} cancelled on ${i.no}`,()=>{i.cancelled=Math.max(0,i.cancelled-d);render();if(S.pv?.open)pvRender();if(RS)paint()});return}
+ if(t.dataset.rfcx){const key=t.dataset.rfcx;if(RS.cx[key]!=null)delete RS.cx[key];else RS.cx[key]=1;paint();$(`#rf-b [data-rfcx="${key}"]`)?.focus();return}
  if(t.dataset.rfm){RS.sel[t.dataset.rfm].mode=t.dataset.v;paint();if(t.dataset.v==='custom')$(`#rf-b [data-rfv="${t.dataset.rfm}"]`)?.focus()}
  else if(t.dataset.rfd){const k=t.dataset.rfd,Lx=k==='method'?PM:RSN;openMenu(t,Lx,(v,i)=>{RS[k]=Lx[i];paint()},{cur:RS[k],fit:1,search:false})}
  else if(t.hasAttribute('data-rffx')){const v=RS.file;RS.file='';paint();undoToast('File removed',()=>{if(RS){RS.file=v;paint()}})}},true);
@@ -10086,7 +10104,7 @@ const who=r=>typeof npWho==='function'?npWho(r.name):`<span class="cell">${esc(r
 {const _a=pgAccounting;pgAccounting=function(){const cur=npTab('accounting',['Invoices','Payments','Products']);if(cur==='Products')return _a.apply(this,arguments);
   const R=recs(),Ls=R.map(led);let body;
   if(cur==='Invoices'){const rows=Ls.flatMap(l=>l.inv.map(i=>({l,i}))).sort((a,b)=>b.i.created.localeCompare(a.i.created));
-   body=npTbl(['Invoice','Customer','Created','Due Date','Products','Amount ($)','Balance Due ($)','Status','Actions'],rows.map(({l,i})=>[`<span class="cell text-primary-1000 font-medium">${i.no}</span>`,who(l.r),txtC(uaDate(i.created)),txtC(uaDate(i.due)),txtC(i.title||'—'),`<span class="tnum">${i.amount.toFixed(2)}</span>`,`<span class="tnum">${due(i).toFixed(2)}</span>`,`<div class="leading-tight">${pill(invSt(i),1)}${i.cancelled?`<div class="text-[11px] text-grey-600 mt-1">${money(i.cancelled)} cancelled</div>`:''}</div>`,npAct('eye','edit')]),{views:true,export:true,add:'Add Invoice',total:rows.length})}
+   body=npTbl(['Invoice','Customer','Created','Due Date','Products','Amount ($)','Balance Due ($)','Status','Actions'],rows.map(({l,i})=>[`<span class="cell text-primary-1000 font-medium">${i.no}</span>`,who(l.r),txtC(uaDate(i.created)),txtC(uaDate(i.due)),txtC(i.title||'—'),`<span class="tnum">${i.amount.toFixed(2)}</span>`,`<span class="tnum">${due(i).toFixed(2)}</span>`,`<div class="leading-tight">${pill(invSt(i),1)}${cnl(i)?`<div class="text-[11px] text-grey-600 mt-1">${money(cnl(i))} cancelled</div>`:''}</div>`,npAct('eye','edit')]),{views:true,export:true,add:'Add Invoice',total:rows.length})}
   else{const rows=Ls.flatMap(l=>allPays(l).map(p=>({l,p}))).sort((a,b)=>b.p.date.localeCompare(a.p.date));
    body=npTbl(['Payment','Invoice','Customer','Created','Products','Amount','Method','Status','Actions'],rows.map(({l,p})=>{const mine=can(l.r),ok=mine&&left(p)>0,why=left(p)<=0?'Fully refunded':'Refund';
     return [`<span class="cell text-primary-1000 font-medium">${p.no}</span>`,txtC(p.inv.no.slice(1)),who(l.r),txtC(uaDate(p.date)),txtC(p.inv.title||'—'),`<div class="leading-tight"><span class="tnum">${money(p.amt,p.cur)}</span>${p.refunds.length?`<div class="text-[11px] text-grey-600 tnum">−${money(refd(p),p.cur)} refunded</div>`:''}</div>`,txtC(p.method),pill(payState(p),1),
