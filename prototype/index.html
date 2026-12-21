@@ -1103,7 +1103,7 @@ function openMenu(anchor,items,pick,o={}){
   closePop();anchor.setAttribute('aria-expanded','true');
   const p=document.createElement('div');p.className='popover ddm';p.setAttribute('role','menu');
   /* unified dropdown: search when there are more than 5 options, tick on the current one */
-  const srch=(o.search&&(items.length>0||o.create))||items.filter(x=>!x.group).length>5||/assign/i.test(String(o.field||'')); /* 6 Dec: employee lists always have search */const TK=ic('tickCircle',16,'#5B31AA');
+  const srch=o.search!==false&&((o.search&&(items.length>0||o.create))||items.filter(x=>!x.group).length>5||/assign/i.test(String(o.field||''))); /* 6 Dec: employee lists always have search */const TK=ic('tickCircle',16,'#5B31AA');
   p.innerHTML=(srch?`<div class="ddm-s"><input placeholder="${esc(o.field?'Search '+String(o.field).toLowerCase()+'…':'Search…')}" aria-label="Search options"></div>`:'')+`<div class="ddm-l">${items.map((it,i)=>{if(it&&it.group)return `<div class="ddm-g">${esc(it.group)}</div>`;const str=typeof it==='string',lab=str?it:it.label;const sub=str?'':it.sub||'';/* 20 Dec: a string has a built-in .sub() — only objects carry helper text */const on=o.cur===lab;const cls=[(on?'on':''),(it.danger?'danger':''),(it.disabled?'dis':''),(sub?'ddm-2':'')].join(' ');return `<button type="button" role="menuitem" data-i="${i}" class="${cls}" ${it.disabled?`aria-disabled="true" ${it.tip?`data-tip="${esc(it.tip)}"`:''}`:''}>${it.svg?it.svg:it.icon?ic(it.icon,18):''}${sub?`<span class="flex-1 min-w-0 flex flex-col gap-0.5"><span class="truncate font-medium">${esc(lab)}</span><span class="truncate text-xs text-grey-600 font-normal">${esc(sub)}</span></span>`:`<span class="flex-1 truncate">${esc(lab)}</span>`}${it.badge?`<span class="pill !h-6 !px-2 !text-[11px] bg-green-100 text-green-700 shrink-0 inline-flex items-center gap-1">${ic('tickCircle',12,'#0E9F6E')}${esc(it.badge)}</span>`:''}${on?`<span class="shrink-0 inline-flex">${TK}</span>`:''}</button>`}).join('')}<div class="ddm-none" ${items.length?'hidden':''}>${items.length?'No results':esc(o.empty||'No options')}</div></div>${o.create?`<button type="button" class="ddm-new" data-new hidden>${ic('plus',16,'#5B31AA')}<span class="truncate">Add <b></b></span></button>`:''}`;
   document.body.appendChild(p);
   const r=anchor.getBoundingClientRect();p.style.minWidth=(o.fit?r.width:160)+'px';
@@ -6213,7 +6213,7 @@ const APP_HELP={'Waiting screening':'Applied and waiting for the screening call'
  const r=t.getBoundingClientRect();let left=Math.max(8,Math.min(r.left,innerWidth-p.offsetWidth-8));p.style.left=left+'px';
  let top=r.bottom+4;if(top+p.offsetHeight>innerHeight-8)top=Math.max(8,r.top-p.offsetHeight-4);p.style.top=top+'px'}}
 document.head.insertAdjacentHTML('beforeend',`<style>
-.ddm.app-st{width:300px}.ddm.app-st .ddm-l button{flex-wrap:wrap;height:auto;min-height:40px;padding-top:8px;padding-bottom:8px;row-gap:2px}.ddm-l button.ddm-2{min-height:56px;padding-top:10px;padding-bottom:10px}
+.ddm.app-st{width:360px}.ddm.app-st .ddm-l button{flex-wrap:wrap;height:auto;min-height:40px;padding-top:8px;padding-bottom:8px;row-gap:2px}.ddm-l button.ddm-2{min-height:56px;padding-top:10px;padding-bottom:10px}
 .ddm.app-st .ddm-l button[data-h]::after{content:attr(data-h);flex-basis:100%;font-size:12px;line-height:16px;font-weight:400;color:#827599;white-space:normal}.app-st .ddm-l button[data-h]:has(>svg:first-child)::after{padding-left:26px}
 </style>`);
 
@@ -9887,7 +9887,8 @@ window.APF={FLOW,HEX,HELP,CLS,ACTS,
  tip:(st,r)=>{const pt=r.partner||'the partner',when=r.apAt||ago[(appN?.(r)||0)%ago.length];return st==='Approved by partner'?`Approved by ${pt} · ${when}`:st==='Returned to partner'?`Returned to ${pt} · ${when}`:st==='Returned'?`Returned to the participant · ${when}`:st==='Under review'?`Submitted · ${when}`:st==='Approved'?`Final approval · ${when}`:HELP[st]||''},
  /* 21 Dec 14:30 (Saeed): any status can be picked at any time — every status with its icon, colour and description; ✓ on the current one */
  menu:(t,st,apply,list)=>{const L=list||FLOW;const IC={'Waiting screening':'clock','In progress':'clock','Under review':'clock','Returned':'back','Approved by partner':'tick','Returned to partner':'back','Approved':'tick'};
-  openMenu(t,L.map(v=>({label:v,svg:svg(IC[v]||'clock',HEX[v]||'#5B31AA')})),(_,ix)=>{const v=L[ix];if(v&&v!==st)apply(v,v)},{cur:st,field:'application status'});
+  /* 21 Dec 16:31 (Saeed): admin actions read as verbs — Return → Returned, Approve → Approved; no search; wider */const VERB={'Returned':'Return','Approved':'Approve','Returned to partner':'Return to partner'};
+  openMenu(t,L.map(v=>({label:v===st?v:(VERB[v]||v),svg:svg(IC[v]||'clock',HEX[v]||'#5B31AA')})),(_,ix)=>{const v=L[ix];if(v&&v!==st)apply(v,v)},{cur:st,field:'application status',search:false});
   const m=[...document.querySelectorAll('.popover.ddm')].pop();if(!m)return;m.classList.add('app-st');m.querySelectorAll('.ddm-l button').forEach((b,i)=>{const h=HELP[L[i]];if(h)b.dataset.h=h;else b.removeAttribute('data-h')});
   const rc=t.getBoundingClientRect();m.style.left=Math.max(8,Math.min(rc.left,innerWidth-m.offsetWidth-8))+'px';let top=rc.bottom+4;if(top+m.offsetHeight>innerHeight-8)top=Math.max(8,rc.top-m.offsetHeight-4);m.style.top=top+'px'}};
 /* ---- Cultural Exchange: statuses in place (Sent by partner → Approved by partner, + Returned to partner) ---- */
