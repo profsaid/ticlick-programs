@@ -432,7 +432,7 @@ tailwind.config = {
   .ddm .ddm-l{padding:6px;max-height:280px;overflow:auto}
   /* T-005 (2 Dec): the dropdown box never scrolls — the search stays put, only the list scrolls */
   .popover.ddm{overflow:hidden;display:flex;flex-direction:column}
-  .ddm .ddm-l [hidden]{display:none!important}.popover.ddm>.ddm-s{flex-shrink:0}.ddm .ddm-new{display:flex;align-items:center;gap:8px;flex-shrink:0;height:40px;padding:0 16px;border-top:1px solid #EFEAF6;font-size:13px;color:#5B31AA;text-align:left}.ddm .ddm-new[hidden]{display:none}.ddm .ddm-new:hover{background:#F7F5FB}.ddm .ddm-new b{font-weight:600}
+  .ddm .ddm-l [hidden]{display:none!important}[data-rem-line] .iconbtn{background:transparent}[data-rem-line] .iconbtn:hover{background:#DED6EE}.popover.ddm>.ddm-s{flex-shrink:0}.ddm .ddm-new{display:flex;align-items:center;gap:8px;flex-shrink:0;height:40px;padding:0 16px;border-top:1px solid #EFEAF6;font-size:13px;color:#5B31AA;text-align:left}.ddm .ddm-new[hidden]{display:none}.ddm .ddm-new:hover{background:#F7F5FB}.ddm .ddm-new b{font-weight:600}
   .popover.ddm>.ddm-l{flex:1 1 auto;min-height:0;max-height:none}
   /* T-008 (2 Dec): name line = markers + name, centred */
   .tbl td .leading-tight>span.nm-line{display:flex;align-items:center;gap:6px;overflow:visible}
@@ -1063,7 +1063,7 @@ const QTYPES=[['Short Answer','qText'],['Paragraph','qPara'],['Checklist','qChec
 const LINKED=[['Passport Full Name','userP','Short Answer'],['Email','mail','Email'],['Marital Status','heart','Dropdown'],['Date of Birth','dobCal','Date'],
  ['First Name','userP','Short Answer'],['Last Name','userP','Short Answer'],['Phone Number','qPhone','Phone Number'],['Gender','userP','Dropdown'],['Nationality','globe','Dropdown'],['Country of Residence','globe','Dropdown'],['City','pin','Short Answer'],['Address','pin','Paragraph'],['Place of Birth','pin','Short Answer'],['Native Language','globe','Dropdown'],
  ['Passport Number','idcard','Short Answer'],['Passport Issue Date','calendar','Date'],['Passport Expiry Date','calendar','Date'],['National ID Number','idcard','Short Answer'],
- ['Education Level','dropdown','Dropdown'],['University','building','Short Answer'],['Field of Study','building','Short Answer'],['Graduation Date','calendar','Date'],['GPA','math','Short Answer'],['English Level','globe','Dropdown'],['Work Experience','brief','Paragraph'],['Previous Exchange Participation','globe','Radio'],
+ ['Education Level','dropdown','Dropdown'],['University','building','Dropdown'],['Field of Study','building','Short Answer'],['Graduation Date','calendar','Date'],['GPA','math','Short Answer'],['English Level','globe','Dropdown'],['Work Experience','brief','Paragraph'],['Previous Exchange Participation','globe','Radio'],
  ['Emergency Contact Name','userP','Short Answer'],['Emergency Contact Phone','qPhone','Phone Number'],['Medical Conditions','heart','Paragraph'],['Dietary Restrictions','heart','Checklist'],['Smoker','qCheck','Radio'],["Driver's License",'idcard','Radio'],['Previous Visa Refusal','qCheck','Radio']];
 const CHOICE=['Checklist','Radio','Dropdown'];
 const defAns=t=>CHOICE.includes(t)?['','']:[];
@@ -1171,7 +1171,7 @@ function successModal({title,body,actions}){const rm=matchMedia('(prefers-reduce
   $('#layer')._acts=actions;(focus!=null?$$('#layer .modal button.btn')[focus]:$('#layer .modal button.btn:last-child'))?.focus();if(!rm)setTimeout(playTic,380)}
 
 /* ============================================================ shell */
-const MENU=[['L','dashboard','Dashboard','tc-dashboard'],['L','leads','Leads','tc-leads'],['G','programs'],['G','ce'],['G','sa'],['G','schools'],['G','plc'],['L','reminders','Reminders','tc-reminder'],['L','tasks','Tasks','taskSquare'],['L','universities','Local Universities','tc-graduate'],['L','announcements','Announcements','tc-broadcast'],['L','system-users','System Users','personalcard'],['L','accounting','Accounting','math'],/* 21 Dec (Saeed): Commissions hidden for now — ['L','commissions','Commissions','tc-commission'], */['G','setup'],['L','knowledge-center','Knowledge Center','tc-knowledge-center'],['L','settings','Settings','setting']];
+const MENU=[['L','dashboard','Dashboard','tc-dashboard'],['L','leads','Leads','tc-leads'],['G','programs'],['G','ce'],['G','sa'],['G','schools'],['G','plc'],['L','reminders','Reminders','tc-reminder'],['L','tasks','Tasks','taskSquare'],['L','accounting','Accounting','math'],/* 21 Dec (Saeed): Commissions hidden for now — ['L','commissions','Commissions','tc-commission'], */['G','setup'],['L','knowledge-center','Knowledge Center','tc-knowledge-center'],['G','other']];
 /* Sidebar groups — Leads / Programs / Participants each split by module; System Setup sits above Settings */
 /* IA v3: Leads is one list for every lead (no module split); each module gets its own group */
 const GROUPS={
@@ -1180,11 +1180,12 @@ const GROUPS={
   sa:{label:'Study Abroad',icon:'tc-study-abroad-program',subs:[['track','Tracker','sa/tracker'],['docs','Documents','sa/documents'],['sch','Schools applications','sa/school-applications'],['apps','Applications','sa/applications']]},
   schools:{label:'Schools & Majors',icon:'tc-university',subs:[['finder','Program Finder','sa/finder'],['schools','Schools','sa/schools']]},
   plc:{label:'Placements',icon:'tc-placement',subs:[['view','View Placements','all-placements'],['hosts','Host Companies','host-companies']]},
+  other:{label:'Other',icon:'more-circle',subs:[['settings','Settings','settings'],['users','System Users','system-users'],['ann','Announcements','announcements'],['unis','Local Universities','universities']]}, /* 23 Dec (Saeed) — replaces "Settings last" (17 Dec) */
   setup:{label:'System Setup',icon:'tc-system-setup',subs:[['core','Core Application','core/creation'],['catalog','Catalog Setup','sa/catalog']]}
 };
 const isSA=()=>route.startsWith('sa/'),rb=()=>route.replace(/^sa\//,'');
 function menuActive(r){const sa=r.startsWith('sa/'),b=r.replace(/^sa\//,'');
-  if(r==='all-placements')return['plc','view'];if(r==='host-companies')return['plc','hosts'];if(['dashboard','reminders','tasks','universities','announcements','system-users','accounting','commissions','settings','knowledge-center'].includes(r))return[r,null];
+  if(r==='all-placements')return['plc','view'];if(r==='host-companies')return['plc','hosts'];const OT={settings:'settings','system-users':'users',announcements:'ann',universities:'unis'};if(OT[r.split('/')[0]])return['other',OT[r.split('/')[0]]];if(['dashboard','reminders','tasks','accounting','commissions','knowledge-center'].includes(r))return[r,null];
   if(b==='leads'||b==='lead'||b==='leads/follow-ups')return['leads',null];
   if(b==='programs'||b.startsWith('create'))return['programs',sa?'sa':'ex'];
   if(b==='profile'&&S.ppFrom==='tracker')return[sa?'sa':'ce','track'];
@@ -2489,13 +2490,15 @@ function remDlg(o){/* o:{rule|null, stage, rem|null, save(n)} */
   M.querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{const k=b.dataset.seg;st[k]=k==='view'?(b.dataset.v==='Live Preview'?'live':'msg'):b.dataset.v;paint()});
   M.querySelectorAll('[data-seg="view"]').forEach(b=>b.setAttribute('aria-checked',String((b.dataset.v==='Live Preview')===(st.view==='live'))));
   M.querySelectorAll('[data-seg="view"]').forEach(b=>{const on=(b.dataset.v==='Live Preview')===(st.view==='live');b.className=`h-9 px-3 rounded-lg text-sm font-medium ${on?'bg-white text-primary-1000 shadow-sm':'text-grey-700 hover:text-primary-1000'}`});
-  $('#rm-t').onclick=e=>openMenu(e.currentTarget,REM_TPL[st.ch].map(x=>({label:x.n,sub:(x.sub||x.b).slice(0,60)+((x.sub||x.b).length>60?'…':'')})),(_,i)=>{st.tpl=REM_TPL[st.ch][i].n;if(!st.name.trim())st.name=st.tpl.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase());paint()},{cur:st.tpl,search:1});
+  $('#rm-t').onclick=e=>openMenu(e.currentTarget,REM_TPL[st.ch].map(x=>({label:x.n,sub:(x.sub||x.b).slice(0,60)+((x.sub||x.b).length>60?'…':'')})),(_,i)=>{st.tpl=REM_TPL[st.ch][i].n;if(!st.name.trim())st.name=remNice(st.tpl);paint()},{cur:st.tpl,search:1});
   const a=$('#rm-a');if(a)a.onchange=()=>{const f=a.files[0];if(!f)return;if(f.size>10485760)return toast('The file is larger than 10 MB');st.att=f.name;paint();toast('File attached')};
   const ax=$('#rm-ax');if(ax)ax.onclick=()=>{const v=st.att;st.att='';paint();undoToast('File removed',()=>{st.att=v;paint()})}};
  modal({title:o.rem?'Edit reminder':'Create New Reminder',body:`<div class="flex gap-6"><div class="flex-1 min-w-0" id="rm-L"></div><div class="w-[264px] shrink-0 rounded-2xl bg-primary-50 p-3" id="rm-P"></div></div>`,
   actions:[{label:o.rem?'Save reminder':'Add reminder',cls:'btn-p',fn:()=>{if(!ok())throw 'keep';const n={name:st.name.trim(),ch:st.ch,tpl:st.tpl,att:st.ch==='SMS'?'':st.att,days:String(+st.days||0),mode:st.mode};if(st.mode==='date'){n.when=st.when;if(type==='Flight info')n.ref=st.ref}setTimeout(()=>o.save(n))}}]});
  const M=$('#layer .modal');M.style.width='860px';M.style.maxWidth='calc(100vw - 32px)';const F=M.querySelector('.mfoot');F.classList.remove('justify-end');F.querySelector('button').classList.add('w-full','justify-center');paint();$('#rm-n').focus();setTimeout(btn,60);setTimeout(btn,300)}
-const remLine=(r,type,act,i,j)=>`<div class="h-11 rounded-xl border border-primary-200 pl-3 pr-1 flex items-center gap-2 text-sm"><span class="text-primary-1000">${vx(REM_ICO[r.ch]||'sms',18)}</span><span class="flex-1 min-w-0 truncate text-grey-900"><b class="font-medium">${esc(r.name||r.tpl||'Reminder')}</b> <span class="text-grey-600">· ${esc(r.ch)} · ${esc(remWhen(r,type))}${type?' · '+esc(type):''}</span></span><button class="iconbtn !w-9 !h-9 !border-0" data-act="${act}" data-i="${i}" ${j!=null?`data-j="${j}"`:''} aria-label="Edit reminder" data-tip="Edit">${ic('edit',16)}</button><button class="iconbtn !w-9 !h-9 !border-0" data-act="${act}Del" data-i="${i}" ${j!=null?`data-j="${j}"`:''} aria-label="Delete reminder" data-tip="Delete">${ic('trash',16)}</button></div>`;
+/* 23 Dec (Saeed): SMS in capital letters */
+const remNice=s=>String(s||'').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()).replace(/\bsms\b/gi,'SMS').replace(/\bwhatsapp\b/gi,'WhatsApp');
+const remLine=(r,type,act,i,j)=>`<div class="h-11 rounded-xl border border-primary-200 bg-primary-50 pl-3 pr-1 flex items-center gap-2 text-sm" data-rem-line><span class="text-primary-1000">${vx(REM_ICO[r.ch]||'sms',18)}</span><span class="flex-1 min-w-0 truncate text-grey-900"><b class="font-medium">${esc(remNice(r.name||r.tpl)||'Reminder')}</b> <span class="text-grey-600">· ${esc(r.ch)} · ${esc(remWhen(r,type))}${type?' · '+esc(type):''}</span></span><button class="iconbtn !w-9 !h-9 !border-0" data-act="${act}" data-i="${i}" ${j!=null?`data-j="${j}"`:''} aria-label="Edit reminder" data-tip="Edit">${ic('edit',16)}</button><button class="iconbtn !w-9 !h-9 !border-0" data-act="${act}Del" data-i="${i}" ${j!=null?`data-j="${j}"`:''} aria-label="Delete reminder" data-tip="Delete">${ic('trash',16)}</button></div>`;
 const newRule=()=>({id:uid(),kind:'rule',name:'',type:isSA()?'Payment':'True/False',cond:'=',amount:'',opts:isSA()?[]:['Yes','No'],pick:0,req:true,vis:'Public',note:'',rems:[]});
 const curItems=()=>S.wiz.stages[S.wiz.stageIdx].items;
 /* rules that stop publishing: no name, or required and not linked */
@@ -2517,7 +2520,7 @@ function qCard(q,ctx,si,qi){
      <div class="flex items-center justify-between mt-3"><span class="pill !h-7 bg-grey-100 text-grey-700 !text-[13px]">Core</span>
      <div class="flex items-center text-sm text-grey-600">${prevBtn(qi)}<span class="w-px h-5 bg-primary-200 mx-3"></span>${footBtn(hidden?'eyeOff':'eye',hidden?'Show in this program':'Hide from this program','toggleHide',qi)}<span class="w-px h-5 bg-primary-200 mx-3"></span>${footBtn('copy','Duplicate','dupQ',qi)}<span class="w-px h-5 bg-primary-200 mx-3"></span>${reqToggle(q,qi)}</div></div></div>`;
   }
-  const choice=CHOICE.includes(q.type);
+  const isUni=isUniQ(q),choice=CHOICE.includes(q.type)&&!isUni;
   if(!sel)return `<div ${root} data-act="selQ" data-i="${qi}" role="button" tabindex="0" aria-label="Select question ${esc(q.title||'Untitled question')}" class="wcard qdef p-4 mb-3 transition">${drag}
    <div class="flex items-center gap-3"><div class="flex-1 min-w-0"><div class="text-sm ${q.title?'text-grey-1000':'text-grey-500'} truncate">${esc(q.title||'Untitled question')}${q.required?' <span class="text-red-600">*</span>':''}</div>${sysLbl(q)}</div>
    <span class="inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-primary-50 text-sm text-grey-800 shrink-0"><span class="text-primary-1000">${ic(ti,18)}</span>${esc(q.type)}</span></div>
@@ -2528,7 +2531,7 @@ function qCard(q,ctx,si,qi){
    <button class="h-12 w-[220px] rounded-xl border ${q.fixed?'border-primary-100 bg-grey-50 text-grey-500 cursor-not-allowed':'border-primary-200 bg-white text-grey-1000 hover:bg-primary-50'} px-3 flex items-center gap-2 text-sm font-medium" ${q.fixed?'disabled aria-disabled="true" title="Fixed questions keep their type"':`data-act="qType" data-i="${qi}" aria-haspopup="menu" aria-expanded="false"`}><span class="text-primary-1000">${ic(ti,20)}</span><span class="flex-1 text-left truncate">${esc(q.type)}</span><svg width="8" height="5" viewBox="0 0 8 5" fill="#2E1955"><path d="M0 0h8L4 5Z"/></svg></button></div>
   ${q.noteOpen?`<div class="fl mt-3"><label>Note</label><input data-bind="${base}.note" value="${esc(q.note)}" placeholder="Helper text shown to the student"></div>`:''}
   ${fileChip(q.file,`<input type="file" class="hidden" data-qfile="${base}" aria-label="Upload file">`,base+'.file')}
-  ${choice?`<div class="text-sm font-medium text-grey-1000 mt-4 mb-3">Answers :</div><div class="flex flex-col gap-3">${q.answers.map((a,j)=>`<div class="flex items-center gap-2"><span class="cursor-grab">${dragV}</span><input class="inp !bg-white flex-1 !h-12" data-bind="${base}.answers.${j}" value="${esc(a)}" aria-label="Answer ${j+1}">${q.parent?'':(()=>{const n=kidsOf(curSecOf(ctx),q.id).filter(k=>k.when===j).length;return `<button class="h-10 px-3 rounded-lg border border-dashed border-primary-300 text-primary-1000 text-xs font-medium inline-flex items-center gap-1 hover:bg-primary-50 shrink-0" data-act="addFu" data-i="${qi}" data-j="${j}" aria-haspopup="menu" aria-expanded="false">${ic('plus',14,'currentColor',2)}Follow-up${n?` <span class="ml-0.5 px-1.5 rounded-full bg-primary-100">${n}</span>`:''}</button>`})()}<button class="p-2 rounded hover:bg-red-100" data-act="delAns" data-i="${qi}" data-j="${j}" aria-label="Remove answer">${ic('trash',18,'#584777')}</button></div>`).join('')}
+  ${isUni?uniNote():''}${choice?`<div class="text-sm font-medium text-grey-1000 mt-4 mb-3">Answers :</div><div class="flex flex-col gap-3">${q.answers.map((a,j)=>`<div class="flex items-center gap-2"><span class="cursor-grab">${dragV}</span><input class="inp !bg-white flex-1 !h-12" data-bind="${base}.answers.${j}" value="${esc(a)}" aria-label="Answer ${j+1}">${q.parent?'':(()=>{const n=kidsOf(curSecOf(ctx),q.id).filter(k=>k.when===j).length;return `<button class="h-10 px-3 rounded-lg border border-dashed border-primary-300 text-primary-1000 text-xs font-medium inline-flex items-center gap-1 hover:bg-primary-50 shrink-0" data-act="addFu" data-i="${qi}" data-j="${j}" aria-haspopup="menu" aria-expanded="false">${ic('plus',14,'currentColor',2)}Follow-up${n?` <span class="ml-0.5 px-1.5 rounded-full bg-primary-100">${n}</span>`:''}</button>`})()}<button class="p-2 rounded hover:bg-red-100" data-act="delAns" data-i="${qi}" data-j="${j}" aria-label="Remove answer">${ic('trash',18,'#584777')}</button></div>`).join('')}
    <button class="dash h-12 inline-flex items-center justify-center gap-2" data-act="addAns" data-i="${qi}">${ic('addSq',16,'#5B31AA')}Add Another Answer</button></div>`
    :''}
   <div class="flex items-center ${q.fixed?'justify-between':'justify-end'} mt-4 text-sm text-grey-600">${q.fixed?fixedTagS:''}<div class="flex items-center">${prevBtn(qi)}<span class="w-px h-5 bg-primary-200 mx-3"></span>${footBtn('trash','Delete','delQ',qi)}<span class="w-px h-5 bg-primary-200 mx-3"></span>${footBtn('copy','Duplicate','dupQ',qi)}<span class="w-px h-5 bg-primary-200 mx-3"></span>${reqToggle(q,qi)}</div></div></div>`;
@@ -4625,7 +4628,12 @@ function smartRender(root,html){
     if(Math.abs(dx)>1||Math.abs(dy)>1)e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:'none'}],{duration:240,easing:'cubic-bezier(.4,0,.2,1)'});
   });
 }
-function render(keep=true){
+/* 23 Dec (Saeed): the fixed University question is a single select whose options are the Local Universities table — a fixed list, students can't add one */
+const isUniQ=q=>!!q&&q.fixed&&q.sysName==='University';
+const uniList=()=>{if(!S.T?.univ)try{pgUniversities()}catch(e){}return (S.T?.univ||[]).map(r=>r.name).filter(Boolean)};
+const syncUnis=()=>{const L=uniList();[S.core,S.wiz].forEach(w=>(w?.sections||[]).forEach(s=>s.qs.forEach(q=>{if(isUniQ(q)){q.type='Dropdown';q.answers=L.slice()}})))};
+const uniNote=()=>`<div class="mt-4 rounded-xl bg-primary-50 px-4 py-3 flex items-center gap-3 text-sm" data-uni-note>${ic('building',20,'#5B31AA')}<span class="flex-1 min-w-0 text-grey-800">Students pick one of the <b class="font-medium">${uniList().length} universities</b> in Local Universities. To add one, add it there.</span><button class="text-sm font-medium text-primary-1000 hover:underline shrink-0" data-act="goUnis">Open Local Universities</button></div>`;
+function render(keep=true){syncUnis();
   const page=$('#page'),ws=$('#wiz-scroll');const st=keep?[page.scrollTop,ws?.scrollTop||0]:[0,0];const twS=keep?$$('#page [data-tw]').map(w=>[w.getAttribute('data-tw'),w.scrollLeft,w.scrollTop]):[]; /* keep table scroll (both axes) through filters/search/edits */
   const lockSA=!S.saSub&&isSA();const fn=lockSA?pgNoSub:(ROUTES[route]||pgLeads);const wiz=/^(create|core)/.test(rb())&&!(lockSA&&!rb().startsWith('core'));
   $('#statusbar').style.display=wiz?'none':'';page.style.overflow=wiz?'hidden':'auto';if(lockSA){const h=$('#sa-host');if(h)h.style.display='none';page.style.display=''}else syncFrame();
@@ -5260,6 +5268,7 @@ const H={
  psearch:(t)=>{const k=t.dataset.t;if(S.psr[k]===undefined){pSet(k,true);S.psr[k]='';render(1);setTimeout(()=>document.querySelector(`[data-psq="${k}"]`)?.focus(),30)}else{delete S.psr[k];render(1)}},
  selQ:(t)=>{const w=cx(),s=curSec(),q=s&&s.qs[+t.dataset.i];if(!q||w.qSel===q.id)return;w.qSel=q.id;render(1)},
  addQ:(t)=>{const s=curSec();if(!s)return toast('Add a section first');const nq=mkQ({title:'',type:t.dataset.t,answers:defAns(t.dataset.t)});s.qs.push(nq);cx().qSel=nq.id;render();toast('Question added');revealQ(nq.id)},
+ goUnis:()=>go('universities'),
  addLinked:(t)=>{const s=curSec();if(!s)return toast('Add a section first');const nq=mkQ({fixed:true,sysName:t.dataset.l,title:t.dataset.l,type:t.dataset.t,answers:CHOICE.includes(t.dataset.t)?['','']:[]});s.qs.push(nq);cx().qSel=nq.id;render();toast(t.dataset.l+' added');revealQ(nq.id)},
  qType:(t)=>{const s=curSec(),q=s.qs[+t.dataset.i];if(q.fixed)return;openMenu(t,QTYPES.map(([label,icon])=>({label,icon})),v=>{
    const apply=()=>{q.type=v;if(CHOICE.includes(v)&&!q.answers.length)q.answers=defAns(v);render()};const kids=kidsOf(s,q.id);
@@ -9901,7 +9910,7 @@ window.APF={FLOW,HEX,HELP,CLS,ACTS,
  /* 21 Dec 14:30 (Saeed): any status can be picked at any time — every status with its icon, colour and description; ✓ on the current one */
  menu:(t,st,apply,list)=>{const L=list||FLOW;const IC={'Waiting screening':'clock','In progress':'clock','Under review':'clock','Returned':'back','Approved by partner':'tick','Returned to partner':'back','Approved':'tick'};
   /* 21 Dec 16:31 (Saeed): admin actions read as verbs — Return → Returned, Approve → Approved; no search; wider */const VERB={'Returned':'Return','Approved':'Approve','Returned to partner':'Return to partner'};
-  openMenu(t,L.map(v=>({label:v===st?v:(VERB[v]||v),svg:svg(IC[v]||'clock',HEX[v]||'#5B31AA')})),(_,ix)=>{const v=L[ix];if(v&&v!==st)apply(v,v)},{cur:st,field:'application status',search:false});
+  openMenu(t,L.map(v=>({label:VERB[v]||v,svg:svg(IC[v]||'clock',HEX[v]||'#5B31AA')})),(_,ix)=>{const v=L[ix];if(v&&v!==st)apply(v,v)},{cur:st,field:'application status',search:false});
   const m=[...document.querySelectorAll('.popover.ddm')].pop();if(!m)return;m.classList.add('app-st');m.querySelectorAll('.ddm-l button').forEach((b,i)=>{const h=HELP[L[i]];if(h)b.dataset.h=h;else b.removeAttribute('data-h')});
   const rc=t.getBoundingClientRect();m.style.left=Math.max(8,Math.min(rc.left,innerWidth-m.offsetWidth-8))+'px';let top=rc.bottom+4;if(top+m.offsetHeight>innerHeight-8)top=Math.max(8,rc.top-m.offsetHeight-4);m.style.top=top+'px'}};
 /* ---- Cultural Exchange: statuses in place (Sent by partner → Approved by partner, + Returned to partner) ---- */
