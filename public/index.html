@@ -6858,7 +6858,35 @@ tr.tia-flash td{animation:tiaFlash 1.8s ease-out}
 #tia .tx-file.bad,#tia .tx-file.fail{border-color:#F5C2C2;background:#FDF3F3}#tia .tx-file.bad .tx-fic,#tia .tx-file.fail .tx-fic{background:#FBE0E0;color:#9B1C1C}#tia .tx-file.bad .tx-fm>span,#tia .tx-file.fail .tx-fm>span{color:#9B1C1C}
 #tia .tx-fr{font:600 12px Poppins;color:#5B31AA;padding:6px 10px;border-radius:8px}#tia .tx-fr:hover{background:#EDE7F8}
 #tia .tx-fx{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#827599;flex:none}#tia .tx-fx:hover{background:#EFEAF6}
-#tia .tx-mf{display:inline-flex;align-items:center;gap:6px;max-width:100%}#tia .tx-mf b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tia .tx-mf small{font-size:11px;color:#827599}
+#tia .tx-mfc{display:inline-flex;align-items:center;gap:6px;max-width:100%}#tia .tx-mfc b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tia .tx-mfc small{font-size:11px;color:#827599}
+/* v1.11: several files + bulk review */
+#tia .tx-fql{display:flex;flex-direction:column;gap:6px;max-height:176px;overflow:auto;scrollbar-width:thin}#tia .tx-fql .tx-file{flex:none}
+#tia .tx-fqh{display:flex;justify-content:space-between;padding:0 4px 6px;font:500 12px Poppins;color:#6D5E88}#tia .tx-fqh button{color:#5B31AA}
+#tia .tx-mfs{display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:100%}#tia .tx-mfs>small{font-size:11px;color:#827599}
+#tia .bk-in{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;min-width:0}#tia .bk-in .lc-l{padding:0}#tia .bk-in .lc-r{padding:6px 4px}
+#tia .bk-n{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#tia .bk-n span{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;background:#F7F5FB;font:400 11.5px/1.3 Poppins;color:#6D5E88}
+#tia .bk-n b{font:600 18px/1.2 Poppins;color:#2E1955}#tia .bk-n .ok b{color:#03543F}#tia .bk-n .fix b{color:#C81E1E}#tia .bk-n .dup b{color:#AA5600}
+#tia .bk-p{display:inline-block;font:500 11px/1 Poppins;padding:6px 10px;border-radius:999px;white-space:nowrap}#tia .bk-p.ok{background:#DEF7EC;color:#03543F}#tia .bk-p.fix{background:#FDE8E8;color:#9B1C1C}#tia .bk-p.dup{background:#FFF2E5;color:#AA5600}
+#tia .bk-left{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border:1px solid #EDE9F4;border-radius:12px;font:400 13px Poppins;color:#584777}
+#tia .bk-pick{display:flex;flex-wrap:wrap;gap:8px}#tia .bk-pick .btn{gap:8px}
+#tia .tx-md.bk-md{width:min(1240px,calc(100vw - 48px));height:min(760px,calc(100vh - 48px))}
+#tia .bk-md .tx-mb{overflow:hidden}#tia .bk-md .tx-mf{display:flex;max-width:none;align-items:center;border-top:1px solid #EDE9F4;padding:12px 16px}#tia .bk-sum{flex:1;font:400 14px Poppins;color:#584777}
+#tia .bk-md .btn:disabled,#tia .tx-conf .btn:disabled{cursor:not-allowed}
+#tia .bk-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}#tia .bk-tabs{display:flex;gap:4px;flex-wrap:wrap}
+#tia .bk-tabs button{display:flex;gap:6px;align-items:center;height:36px;padding:0 12px;border-radius:10px;font:500 13px Poppins;color:#6D5E88}#tia .bk-tabs button:hover{background:#F7F5FB}#tia .bk-tabs button[aria-selected=true]{background:#F0ECF8;color:#5B31AA}#tia .bk-tabs b{font-weight:500;color:#C76500}
+#tia .bk-map{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px 20px;padding:12px;border-radius:12px;background:#F7F5FB;max-height:200px;overflow:auto;flex:none}#tia .bk-map[hidden]{display:none}
+#tia .bk-mc{display:grid;grid-template-columns:1fr 14px 170px;gap:8px;align-items:center;font:400 13px Poppins;color:#2E1955}#tia .bk-mc>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tia .bk-mc .sel-btn.off{color:#827599}
+#tia .bk-tw{flex:1;min-height:0;overflow:auto;border:1px solid #EDE9F4;border-radius:12px}#tia .bk-none{padding:40px 16px;max-width:420px;margin:0 auto}
+#tia .bk-tw table{table-layout:fixed;width:100%}#tia .bk-tw thead th{position:sticky;top:0;z-index:2}
+#tia .bk-tw tbody td{height:auto;padding:8px;vertical-align:top;white-space:normal}#tia .bk-tw td.bk-ck,#tia .bk-tw thead th:first-child{padding:0 0 0 20px}#tia .bk-tw .tbl td.bk-ck{padding:18px 0 0 20px!important;vertical-align:top}#tia .bk-tw td.bk-st{padding-top:14px}#tia .bk-tw td.bk-src{padding-top:17px;font:400 13px Poppins}
+#tia .bk-tw td small{display:block;margin-top:5px;font:400 11.5px/1.35 Poppins;color:#6D5E88}#tia .bk-src .tx-lnk{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#tia .bk-tw .tbl th:last-child,#tia .bk-tw .tbl td:last-child{position:static;box-shadow:none}#tia .bk-tw .tbl thead th:last-child{position:sticky;right:auto}
+#tia .bk-tw .tbl .ck{opacity:1!important;position:static!important;transform:none!important}#tia .bk-tw .ck:disabled{opacity:.4!important;cursor:not-allowed}
+#tia .bk-tw .tbl tr>:nth-child(1),#tia .bk-tw .tbl tr>:nth-child(2),#tia .bk-tw .tbl tr>:nth-child(3){position:sticky;background:#fff;z-index:1}#tia .bk-tw .tbl tr>:nth-child(1){left:0}#tia .bk-tw .tbl tr>:nth-child(2){left:56px}#tia .bk-tw .tbl tr>:nth-child(3){left:206px;box-shadow:6px 0 8px -6px rgba(46,25,85,.12)}#tia .bk-tw .tbl thead tr>:nth-child(-n+3){z-index:3}
+@media (max-width:900px){#tia .bk-tw .tbl tr>:nth-child(2),#tia .bk-tw .tbl tr>:nth-child(3){left:auto;position:static;box-shadow:none}#tia .bk-tw .tbl thead tr>:nth-child(2),#tia .bk-tw .tbl thead tr>:nth-child(3){position:sticky;z-index:2}}
+#tia .bk-c .inp,#tia .bk-c .sel-btn{width:100%;height:40px;font-size:13px}#tia .bk-c em{display:block;margin-top:4px;font:400 11.5px/1.35 Poppins;color:#827599}#tia .bk-c em:empty{display:none}
+#tia .bk-c.bad .inp,#tia .bk-c.bad .sel-btn{border-color:#E02424}#tia .bk-c.bad em{color:#C81E1E}#tia .bk-tw tr.off .bk-c{opacity:.55}
+@media (max-width:640px){#tia .bk-md .bk-sum{flex-basis:100%}#tia .bk-md .tx-mf{flex-wrap:wrap}}
 [data-act=askTia]{position:relative}
 [data-act=askTia].tia-hear::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#0E9F6E;box-shadow:0 0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){#tia-glow i{animation:none!important}}
@@ -6963,7 +6991,7 @@ Object.assign(IC,{menu:vi('menu'),back:vi('back'),plus:vi('plus'),close:vi('clos
 Object.assign(VP,{kfile:VPX('document-text')||[],ktext:['M3 6H21','M3 11H15','M3 16H21','M3 21H12'],kfaq:VPX('message-question')||[],kweb:VPX('global')||[],ksearch:VPX('search-normal')||[],kq:VPX('message-question')||[],ka:VPX('message-text')||[]});
 const wrap=document.querySelector('body > .flex.h-screen');
 const tia=document.createElement('aside');tia.id='tia';tia.hidden=true;tia.setAttribute('aria-label','Tia, your AI assistant');
-tia.innerHTML=`<div class="tx-pan" id="tiaPan"><div class="tx-th" id="tiaTh"></div><div class="tx-body" id="tiaBody" role="log" aria-live="polite"></div><div class="tx-foot"><div id="tiaCtx"></div><div class="tx-cmd" id="tiaCmd" role="listbox" aria-label="Commands" hidden></div><form class="tx-inp" id="tiaFrm"><button type="button" class="tx-ib tx-clip" id="tiaClip" aria-label="Attach PDF" data-tip="Attach PDF">${IC.clip}</button><div class="tx-tw"><textarea id="tiaQ" dir="auto" rows="1" aria-label="Message Tia" autocomplete="off"></textarea><div class="tx-ph" id="tiaPh" aria-hidden="true"></div></div><div class="tx-wave" id="tiaWave" aria-hidden="true">${"<i></i>".repeat(18)}</div><div class="tx-act2"><button type="button" class="tx-mic" id="tiaMicB" aria-label="Speak to Tia" data-tip="Speak to Tia">${IC.mic}</button><button class="tx-send" id="tiaSend" aria-label="Send" disabled>${IC.send}</button></div></form><div class="tx-hintrow"><span><kbd>/</kbd> commands · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line</span><span><kbd>Esc</kbd> close</span></div></div></div><div class="tx-rz" id="tiaRz" role="separator" aria-orientation="vertical" aria-label="Resize Tia" tabindex="0"><span class="tx-lt"></span><div class="tx-rztip" id="tiaRzTip" role="tooltip"><div>Close <kbd>Esc</kbd></div><div>Resize <kbd>Drag</kbd></div><div>Reset <kbd>Double Click</kbd></div></div></div>`;
+tia.innerHTML=`<div class="tx-pan" id="tiaPan"><div class="tx-th" id="tiaTh"></div><div class="tx-body" id="tiaBody" role="log" aria-live="polite"></div><div class="tx-foot"><div id="tiaCtx"></div><div class="tx-cmd" id="tiaCmd" role="listbox" aria-label="Commands" hidden></div><form class="tx-inp" id="tiaFrm"><button type="button" class="tx-ib tx-clip" id="tiaClip" aria-label="Attach files" data-tip="Attach PDF, Excel or CSV files">${IC.clip}</button><div class="tx-tw"><textarea id="tiaQ" data-noph dir="auto" rows="1" aria-label="Message Tia" autocomplete="off"></textarea><div class="tx-ph" id="tiaPh" aria-hidden="true"></div></div><div class="tx-wave" id="tiaWave" aria-hidden="true">${"<i></i>".repeat(18)}</div><div class="tx-act2"><button type="button" class="tx-mic" id="tiaMicB" aria-label="Speak to Tia" data-tip="Speak to Tia">${IC.mic}</button><button class="tx-send" id="tiaSend" aria-label="Send" disabled>${IC.send}</button></div></form><div class="tx-hintrow"><span><kbd>/</kbd> commands · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line</span><span><kbd>Esc</kbd> close</span></div></div></div><div class="tx-rz" id="tiaRz" role="separator" aria-orientation="vertical" aria-label="Resize Tia" tabindex="0"><span class="tx-lt"></span><div class="tx-rztip" id="tiaRzTip" role="tooltip"><div>Close <kbd>Esc</kbd></div><div>Resize <kbd>Drag</kbd></div><div>Reset <kbd>Double Click</kbd></div></div></div>`;
 wrap.appendChild(tia);
 const pan=q$('#tiaPan'),body=q$('#tiaBody'),q=q$('#tiaQ'),sendB=q$('#tiaSend'),th=q$('#tiaTh');
 const askBtn=()=>q$('[data-act=askTia]');
@@ -6972,10 +7000,10 @@ const chats=[{t:'Give me a summary for today.',d:'Today'},{t:'Which leads are Qu
 const tiaModX=()=>q$('#tiaM')?.remove();
 function tiaMod(o){tiaModX();const m=document.createElement('div');m.id='tiaM';m.className='tx-mo';m.setAttribute('role','dialog');m.setAttribute('aria-modal','true');m.setAttribute('aria-label',o.title);
   m.innerHTML=`<div class="tx-md${o.cls?' '+o.cls:''}"><div class="tx-mh"><div><h3>${o.title}</h3>${o.sub?`<p>${o.sub}</p>`:''}</div><button type="button" class="tx-hb" id="tiaMx" aria-label="Close">${IC.close}</button></div>${o.tabs||''}<div class="tx-mb" id="tiaMb">${o.body||''}</div><div class="tx-mf">${o.foot||''}</div></div>`;
-  tia.appendChild(m);let warned=false;const dirty=()=>[...m.querySelectorAll('#tiaMb input:not([type=file]),#tiaMb textarea')].some(e=>e.value.trim()&&e.type!=='hidden');m.addEventListener('input',()=>{warned=false});const x=()=>{if(!warned&&dirty()){warned=true;hint('You have unsaved text — press Esc or × again to discard it');return}tiaModX();o.onClose&&o.onClose()};
+  tia.appendChild(m);let warned=false;const dirty=()=>!o.live&&[...m.querySelectorAll('#tiaMb input:not([type=file]),#tiaMb textarea')].some(e=>e.value.trim()&&e.type!=='hidden');m.addEventListener('input',()=>{warned=false});const x=()=>{if(!warned&&dirty()){warned=true;hint('You have unsaved text — press Esc or × again to discard it');return}tiaModX();o.onClose&&o.onClose()};
   m.onmousedown=e=>{if(e.target===m)x()};q$('#tiaMx').onclick=x;
   m.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();x()}});
-  const md=m.querySelector('.tx-md');md.tabIndex=-1;setTimeout(()=>(m.querySelector('#tiaMb input:not([type=file]),#tiaMb textarea')||md).focus(),30);return m}
+  const md=m.querySelector('.tx-md');md.tabIndex=-1;setTimeout(()=>(!o.live&&m.querySelector('#tiaMb input:not([type=file]),#tiaMb textarea')||md).focus(),30);return m}
 function hint(t){pan.querySelector('.tx-hint')?.remove();const s=document.createElement('div');s.className='tx-hint';s.setAttribute('role','status');s.textContent=t;pan.appendChild(s);setTimeout(()=>s.remove(),1800)}
 function head(){
   if(view==='kb'||view==='kbnew'||view==='kbd'||view==='settings'){th.innerHTML=`<button class="tx-hb" id="tiaHBack" aria-label="Back">${IC.back}</button><h2>${view==='settings'?'Settings':view==='kb'?'Knowledge Base':view==='kbd'?esc(KBS[kbCur]?.name||'Knowledge Base'):'New Knowledge Base'}</h2><button class="tx-hb" id="tiaHClose" aria-label="Close Tia" title="Close (Esc)">${IC.close}</button>`;q$('#tiaHBack').onclick=()=>{view=view==='kb'?(msgsHTML?'chat':'empty'):view==='settings'?'history':'kb';draw()};q$('#tiaHClose').onclick=closeTia;return}
@@ -7086,7 +7114,7 @@ document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLower
 q.oninput=()=>{compSync();cmdSync()};
 
 
-q$('#tiaFrm').onsubmit=e=>{e.preventDefault();if(busy){stop();sfx('stop');return}const v=q.value.trim();if(typeof PF!=='undefined'&&PF&&PF.st==='up'){toast('Wait for the upload to finish');return}if(typeof fileReady==='function'&&fileReady()){q.value='';compSync();cmdHide();sentFx();return sendFile(v)}if(!v){nudge();return}q.value='';compSync();cmdHide();sentFx();
+q$('#tiaFrm').onsubmit=e=>{e.preventDefault();if(busy){stop();sfx('stop');return}const v=q.value.trim();if(fileUp()){toast('Wait for the upload to finish');return}if(typeof fileReady==='function'&&fileReady()){q.value='';compSync();cmdHide();sentFx();return sendFile(v)}if(!v){nudge();return}q.value='';compSync();cmdHide();sentFx();
   const w=/^(?:hey|hi|ok|okay)[\s,.!:;-]*tia\b[\s,.!:;-]*/i.exec(v); /* typed "Hey Tia …" behaves like the voice command (also the way to try it where the microphone is blocked) */
   if(w){const cmd=v.slice(w[0].length).trim();voiceTurn=true;Glow.on(cmd?'reply':'listen');if(cmd){run(cmd);setTimeout(()=>{if(!busy&&mode!=='cap'){voiceTurn=false;Glow.off()}},1500)}else{hint('Listening…');setTimeout(()=>{voiceTurn=false;Glow.off()},2200)}return}
   run(v)};
@@ -7099,7 +7127,7 @@ function save(){if(view==='chat')msgsHTML=snap()}
 function scroll(){body.scrollTop=body.scrollHeight}
 function addUser(t){if(view!=='chat'){releaseEng();view='chat';body.innerHTML='';msgsHTML=''}const d=document.createElement('div');d.className='tx-mu fly';d.dir='auto';d.textContent=t;body.appendChild(d);scroll()}
 const ENG={thinking:'thinking',searching:'thinking',asking:'thinking',typing:'typing',doing:'doing'};
-function setBusy(phase){busy=phase;pan.classList.toggle('busy',!!phase);pan.dataset.phase=phase||'';tia.classList.toggle('busy',!!phase);tia.dataset.phase=phase||'';frm.classList.toggle('busy',!!phase);engS(phase?ENG[phase]||'thinking':'success');try{Glow.work(!!phase)}catch(e){}if(!phase&&voiceTurn&&mode!=='cap'){setTimeout(()=>{if(!busy&&mode!=='cap'){voiceTurn=false;Glow.off()}},900)}sendB.disabled=!phase&&!q.value.trim();sendB.classList.toggle('stop',!!phase);sendB.innerHTML=phase?IC.stop:IC.send;sendB.setAttribute('aria-label',phase?'Stop':'Send')}
+function setBusy(phase){busy=phase;pan.classList.toggle('busy',!!phase);pan.dataset.phase=phase||'';tia.classList.toggle('busy',!!phase);tia.dataset.phase=phase||'';frm.classList.toggle('busy',!!phase);engS(phase?ENG[phase]||'thinking':'success');try{Glow.work(!!phase)}catch(e){}if(!phase&&voiceTurn&&mode!=='cap'){setTimeout(()=>{if(!busy&&mode!=='cap'){voiceTurn=false;Glow.off()}},900)}sendB.disabled=!phase&&!q.value.trim()&&!(typeof fileReady==='function'&&fileReady());sendB.classList.toggle('stop',!!phase);sendB.innerHTML=phase?IC.stop:IC.send;sendB.setAttribute('aria-label',phase?'Stop':'Send')}
 function stop(silent){timers.forEach(clearTimeout);timers=[];if(busy&&!silent){const m=body.querySelector('.tx-mt:last-child');if(m){m.querySelector('.tx-status')?.remove();m.insertAdjacentHTML('beforeend','<div class="tx-txt">Stopped.</div>');m.querySelector('.tx-ring')?.classList.remove('live')}}setBusy(null);save()}
 function speak(t){if(!voice)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t).replace(/<[^>]+>/g,''));u.lang='en-US';const r=body.querySelector('.tx-mt:last-child .tx-ring');r&&r.classList.add('speak');u.onend=()=>r&&r.classList.remove('speak');speechSynthesis.speak(u)}catch(e){}}
 function tiaMsg(){const m=document.createElement('div');m.className='tx-mt';m.innerHTML=`<div class="tx-who"><span class="tx-ring live"><span>${headMarkup()}</span></span><span class="tx-status"><span class="tx-shim" data-st>Thinking…</span></span></div>`;body.appendChild(m);scroll();liveHead(m);return m}
@@ -7150,6 +7178,7 @@ function run(text){
   if(navigator.onLine===false||/offline|network|time ?out|timed out|connection/.test(t))return R.offline(text);
   if(/tool (fail|error)|step (fail|error)|stopped at/.test(t))return R.stepFail();
   if(/error|fail/.test(t))return R.error();
+  if(bulkAsk(t))return;
   const sb=subRow();
   if(/answers?\b/.test(t)&&/program|application|submission|show|their/.test(t))return sb?R.answers():R.noSub();
   if(sb&&/application|submission|this/.test(t)&&/summar|this|overview/.test(t))return R.subSummary();
@@ -7290,7 +7319,7 @@ const F=(k,l,t,o)=>Object.assign({k,l,t},o||{});
 const leadNames=()=>S.leads.filter(l=>!l.archived).slice(0,8).map(l=>l.name);
 const EXPN=()=>EXP.map(p=>typeof p==='string'?p:p.name||String(p));
 const whoOpts=()=>{const l=ctxLead();return [...new Set([...(l?[l.name]:[]),...leadNames()])]};
-const uidT=()=>Date.now().toString(36);
+let uidN=0;const uidT=()=>Date.now().toString(36)+(uidN++).toString(36);
 const FL={
  participant:{title:'New participant',steps:['Reading your message','Checking active programs'],
   intro:`Fill in the details — I'll invite them once you confirm.`,
@@ -7530,26 +7559,242 @@ scrim.onclick=()=>closeTia();
 addEventListener('resize',ovSync);new MutationObserver(ovSync).observe(tia,{attributes:true,attributeFilter:['hidden']});ovSync();
 /* ---------- Attach PDF ---------- */
 const PDF_MAX=20*1048576; /* [OUT OF SCOPE – suggestion] same 20 MB limit the Knowledge Base uses */
-const fin=document.createElement('input');fin.type='file';fin.accept='application/pdf,.pdf';fin.hidden=true;fin.id='tiaFile';tia.appendChild(fin);
+/* ---------- v1.11 (24 Dec, Saeed): several files at once → Tia reads them → review → confirm.
+   PDF = one placement per file · .xlsx / .csv = one record per row (placements, leads, participants).
+   Nothing is written before the admin confirms. ---------- */
+VP.upload=['M12 16V4','M7.5 8.5L12 4L16.5 8.5','M4 20H20'];
+const FILE_MAX=20,ROW_MAX=500; /* [OUT OF SCOPE – suggestion] */
+const fin=document.createElement('input');fin.type='file';fin.multiple=true;fin.accept='.pdf,application/pdf,.xlsx,.csv,text/csv';fin.hidden=true;fin.id='tiaFile';tia.appendChild(fin);
 const fbox=document.createElement('div');fbox.id='tiaFileBox';q$('.tx-foot').insertBefore(fbox,q$('#tiaCtx').nextSibling);
-let PF=null,pfT=0;
+let FQ=[],fqN=0,wantKind='',lastSend=null;
 const fsz=n=>n<1048576?Math.max(1,Math.round(n/1024))+' KB':(n/1048576).toFixed(1)+' MB';
-function fileDraw(){clearTimeout(pfT);if(!PF){fbox.innerHTML='';compSync();return}
-  const st=PF.st,bar=st==='up'?`<span class="tx-fbar"><i style="width:${PF.p}%"></i></span>`:'';
-  const msg=st==='up'?`Uploading… ${PF.p}%`:st==='ok'?fsz(PF.size):PF.err;
-  fbox.innerHTML=`<div class="tx-file ${st}" role="status"><span class="tx-fic">${vi(st==='bad'||st==='fail'?'warn':'file',18)}</span><span class="tx-fm"><b>${esc(PF.name)}</b><span>${esc(msg)}</span>${bar}</span>${st==='fail'?'<button type="button" class="tx-fr" data-fretry>Retry</button>':''}<button type="button" class="tx-fx" aria-label="Remove file" data-fx>${vi('x',12)}</button></div>`;
-  fbox.querySelector('[data-fx]').onclick=()=>{PF=null;fin.value='';fileDraw()};const rb=fbox.querySelector('[data-fretry]');if(rb)rb.onclick=()=>{PF.st='up';PF.p=0;PF.nofail=true;fileDraw();fUp()};
+const isPdf=f=>/\.pdf$/i.test(f.name),isSheet=f=>/\.(xlsx|csv)$/i.test(f.name);
+const fileUp=()=>FQ.some(x=>x.st==='up');
+const fileReady=()=>!fileUp()&&FQ.some(x=>x.st==='ok');
+const fMsg=x=>x.st==='up'?`Uploading… ${x.p}%`:x.st==='ok'?fsz(x.f.size):x.err;
+function fileDraw(){
+  fbox.innerHTML=(FQ.length>1?`<div class="tx-fqh"><span>${FQ.length} files</span><button type="button" data-fclr>Remove all</button></div>`:'')+(FQ.length?`<div class="tx-fql">${FQ.map(x=>`<div class="tx-file ${x.st}" data-fid="${x.id}"><span class="tx-fic">${vi(x.st==='bad'||x.st==='fail'?'warn':isSheet(x.f)?'task':'file',18)}</span><span class="tx-fm"><b>${esc(x.f.name)}</b><span>${esc(fMsg(x))}</span>${x.st==='up'?`<span class="tx-fbar"><i style="width:${x.p}%"></i></span>`:''}</span>${x.st==='fail'?'<button type="button" class="tx-fr" data-fretry>Retry</button>':''}<button type="button" class="tx-fx" aria-label="Remove ${esc(x.f.name)}" data-fx>${vi('x',12)}</button></div>`).join('')}</div>`:'');
+  fbox.querySelectorAll('[data-fid]').forEach(el=>{const x=FQ.find(y=>y.id===+el.dataset.fid);
+    el.querySelector('[data-fx]').onclick=()=>{clearTimeout(x.t);FQ=FQ.filter(y=>y!==x);fileDraw()};
+    const rb=el.querySelector('[data-fretry]');if(rb)rb.onclick=()=>{x.st='up';x.p=0;x.nofail=true;fileDraw();fUp(x)}});
+  const c=fbox.querySelector('[data-fclr]');if(c)c.onclick=()=>{FQ.forEach(x=>clearTimeout(x.t));FQ=[];fileDraw()};
   compSync()}
-function fUp(){if(!PF||PF.st!=='up')return;PF.p=Math.min(100,PF.p+17);if(!PF.nofail&&/fail|error/i.test(PF.name)&&PF.p>=51){PF.st='fail';PF.err="Upload failed — check your connection and try again";fileDraw();return}if(PF.p>=100){PF.st='ok';fileDraw();return}fileDraw();pfT=setTimeout(fUp,260)}
-q$('#tiaClip').onclick=()=>{if(PF&&PF.st==='up'){toast('Wait for the upload to finish');return}fin.click()};
-fin.onchange=()=>{const f=fin.files&&fin.files[0];if(!f)return;
-  if(!(/\.pdf$/i.test(f.name)||f.type==='application/pdf')){PF={name:f.name,size:f.size,st:'bad',err:'Only PDF files can be attached'};fileDraw();return}
-  if(f.size>PDF_MAX){PF={name:f.name,size:f.size,st:'bad',err:`Too large (${fsz(f.size)}) — the limit is 20 MB`};fileDraw();return}
-  PF={name:f.name,size:f.size,st:'up',p:0};fileDraw();pfT=setTimeout(fUp,220)};
-const fileReady=()=>!!(PF&&PF.st==='ok');
-function sendFile(v){const f=PF;PF=null;fin.value='';fileDraw();if(tia.hidden)openTia();if(view!=='chat'){releaseEng();view='chat';body.innerHTML='';msgsHTML=''}
-  const d=document.createElement('div');d.className='tx-mu fly';d.dir='auto';d.innerHTML=`<span class="tx-mf">${vi('file',14)}<b>${esc(f.name)}</b><small>${fsz(f.size)}</small></span>${v?`<div></div>`:''}`;if(v)d.lastChild.textContent=v;body.appendChild(d);scroll();
-  respond(['Reading the PDF'],m=>stream(m,`Got <b>${esc(f.name)}</b> (${fsz(f.size)}). Tell me what you'd like me to do with it.`,()=>finish(m,null,['Summary for today'])),'asking')}
+function fTick(x){const el=fbox.querySelector(`[data-fid="${x.id}"]`);if(!el||x.st!=='up'){fileDraw();return}el.querySelector('.tx-fm>span').textContent=fMsg(x);el.querySelector('.tx-fbar i').style.width=x.p+'%'}
+function fUp(x){if(x.st!=='up'||!FQ.includes(x))return;x.p=Math.min(100,x.p+17);
+  if(!x.nofail&&/fail|error/i.test(x.f.name)&&x.p>=51){x.st='fail';x.err='Upload failed — check your connection and try again'}
+  else if(x.p>=100)x.st='ok';
+  fTick(x);if(x.st==='up')x.t=setTimeout(()=>fUp(x),200)}
+function addFiles(list){let over=0;[...list].forEach(f=>{if(FQ.length>=FILE_MAX){over++;return}if(FQ.some(x=>x.f.name===f.name&&x.f.size===f.size))return;
+    const x={id:++fqN,f,p:0,st:'up'};
+    if(!isPdf(f)&&!isSheet(f)){x.st='bad';x.err=/\.xls$/i.test(f.name)?'Old Excel format — save it as .xlsx and attach it again':'Only PDF, Excel (.xlsx) or CSV files'}
+    else if(f.size>PDF_MAX){x.st='bad';x.err=`Too large (${fsz(f.size)}) — the limit is 20 MB`}
+    else if(!f.size){x.st='bad';x.err='This file is empty'}
+    FQ.push(x)});
+  fileDraw();FQ.filter(x=>x.st==='up'&&!x.t).forEach(x=>{x.t=setTimeout(()=>fUp(x),180)});
+  if(over)toast(`You can attach up to ${FILE_MAX} files at a time`);fbox.querySelector('.tx-fql')?.scrollTo(0,1e5)}
+q$('#tiaClip').onclick=()=>fin.click();
+fin.onchange=()=>{addFiles(fin.files||[]);fin.value='';q.focus()};
+
+/* ---- what can be added in bulk ---- */
+const BD={
+ placement:{one:'placement',many:'placements',ttl:'Placements',ic:'building',go:'all-placements',fields:()=>FL.placement.fields(),name:v=>v.pos,meta:v=>[v.host,v.loc].filter(Boolean).join(' · '),
+  syn:{prog:['program','programme','programname'],pos:['position','positiontitle','jobtitle','job','role'],ptype:['positiontype','employmenttype','jobtype'],start:['startwindow','startdate','start','from'],end:['endwindow','enddate','end','to'],eng:['languagelevel','englishlevel','englishlvl','english'],gen:['gender','genderpreference'],host:['hostcompany','host','company','employer','hostemployer'],loc:['location','worklocation','city'],dl:['applicationdeadline','deadline'],ex:['extras','notes','comments']}},
+ lead:{one:'lead',many:'leads',ttl:'Leads',ic:'user',go:'leads',fields:()=>[F('n','Full name','text',{req:1}),F('e','Email','email',{req:1}),F('p','Phone Number','text'),F('prog','Programs','dd',{opts:PROG_OPTS})],name:v=>v.n,meta:v=>v.e,
+  syn:{n:['fullname','name','lead','leadname','studentname'],e:['email','emailaddress','mail'],p:['phonenumber','phone','mobile','mobilenumber','telephone'],prog:['programs','program','programme','interestedin']}},
+ participant:{one:'participant',many:'participants',ttl:'Participants',ic:'user',go:'all-participants',fields:()=>FL.participant.fields().filter(f=>f.k!=='lead'),name:v=>(v.fn+' '+v.ln).trim(),meta:v=>v.e,
+  syn:{fn:['firstname','givenname'],ln:['lastname','surname','familyname'],e:['email','emailaddress','mail'],p:['phonenumber','phone','mobile','mobilenumber','telephone'],prog:['program','programs','programme','programname']}}
+};
+const plu=(d,n)=>`${n} ${n===1?d.one:d.many}`;
+const nk=s=>String(s||'').toLowerCase().replace(/\(.*?\)/g,'').replace(/[^\p{L}\p{N}]/gu,'');
+const fd=s=>String(s||'').toLowerCase().replace(/\s+/g,' ').trim();
+const keyOf=(kind,h)=>{const n=nk(h),s=BD[kind].syn;if(!n)return '';if(kind==='lead'&&n==='firstname')return '_fn';if(kind==='lead'&&n==='lastname')return '_ln';if(kind==='participant'&&['fullname','name','participant','participantname','studentname'].includes(n))return '_n';return Object.keys(s).find(k=>s[k].includes(n))||''};
+
+/* ---- readers: .csv, .xlsx, .pdf ---- */
+function csvRows(buf){let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('windows-1256').decode(buf)}t=t.replace(/^\uFEFF/,'');
+  const l1=t.split(/\r?\n/)[0],sep=[',',';','\t'].sort((a,b)=>l1.split(b).length-l1.split(a).length)[0];const out=[];let r=[],c='',qo=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];if(qo){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else qo=false}else c+=ch}else if(ch==='"'&&!c)qo=true;else if(ch===sep){r.push(c);c=''}else if(ch==='\n'){r.push(c.replace(/\r$/,''));out.push(r);r=[];c=''}else c+=ch}
+  if(c||r.length){r.push(c.replace(/\r$/,''));out.push(r)}return out}
+async function unzip(buf){const d=new DataView(buf),u=new Uint8Array(buf);let e=u.length-22;while(e>=0&&d.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw Error('zip');
+  const n=d.getUint16(e+10,true);let p=d.getUint32(e+16,true);const M={};
+  for(let i=0;i<n;i++){const m=d.getUint16(p+10,true),cs=d.getUint32(p+20,true),nl=d.getUint16(p+28,true),xl=d.getUint16(p+30,true),cl=d.getUint16(p+32,true),lo=d.getUint32(p+42,true);const name=new TextDecoder().decode(u.subarray(p+46,p+46+nl));
+    M[name]=async()=>{const s=lo+30+d.getUint16(lo+26,true)+d.getUint16(lo+28,true),b=u.slice(s,s+cs);if(!m)return new TextDecoder().decode(b);return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()};p+=46+nl+xl+cl}
+  return M}
+async function xlsxRows(buf){const z=await unzip(buf),xml=async n=>new DOMParser().parseFromString(await z[n](),'application/xml'),tg=(x,n)=>[...x.getElementsByTagNameNS('*',n)];
+  const wb=await xml('xl/workbook.xml'),shs=tg(wb,'sheet'),rid=shs[0].getAttribute('r:id'),rel=tg(await xml('xl/_rels/workbook.xml.rels'),'Relationship').find(r=>r.getAttribute('Id')===rid).getAttribute('Target');
+  const ss=z['xl/sharedStrings.xml']?tg(await xml('xl/sharedStrings.xml'),'si').map(s=>tg(s,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('')):[];
+  const sh=await xml(rel.startsWith('/')?rel.slice(1):'xl/'+rel),out=[];
+  tg(sh,'row').forEach(r=>{const a=[];tg(r,'c').forEach((c,i)=>{const m=/^[A-Z]+/.exec(c.getAttribute('r')||''),ix=m?[...m[0]].reduce((s,x)=>s*26+x.charCodeAt(0)-64,0)-1:i,t=c.getAttribute('t'),v=tg(c,'v')[0]?.textContent||'';a[ix]=t==='s'?ss[+v]||'':t==='inlineStr'?tg(c,'t').map(x=>x.textContent).join(''):t==='e'?'':v});out[(+r.getAttribute('r')||out.length+1)-1]=Array.from(a,x=>x||'')});
+  const rows=Array.from(out,x=>x||[]);rows.tabs=shs.length;return rows}
+let pdfLib=null;
+const loadPdf=()=>pdfLib||(pdfLib=new Promise((ok,no)=>{const B='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/',s=document.createElement('script');s.src=B+'pdf.min.js';s.crossOrigin='anonymous';s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';ok(window.pdfjsLib)};s.onerror=()=>{pdfLib=null;no(Error('lib'))};document.head.appendChild(s)}));
+async function pdfLines(buf){const L=await loadPdf(),doc=await L.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,out=[];
+  for(let p=1;p<=Math.min(doc.numPages,10);p++){const its=(await (await doc.getPage(p)).getTextContent()).items.filter(i=>i.str&&i.str.trim()),rows=[];
+    its.forEach(i=>{const y=i.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,a:[]});r.a.push({x:i.transform[4],w:i.width,s:i.str})});
+    rows.sort((a,b)=>b.y-a.y).forEach(r=>{let s='',end=null;r.a.sort((a,b)=>a.x-b.x).forEach(i=>{s+=(end===null?'':i.x-end>8?'   ':i.x-end>1?' ':'')+i.s;end=i.x+i.w});out.push(s.trim())})}
+  doc.destroy();return out}
+/* only values that stand next to a known label are used — nothing is guessed */
+function pdfFields(lines){const raw={};lines.forEach((l,i)=>{const m=/^([^:]{2,32}?)\s*:\s*(.*)$/.exec(l)||/^(.{2,32}?)\s{3,}(.+)$/.exec(l);const k=keyOf('placement',m?m[1]:l);if(!k||raw[k])return;let v=m?m[2].trim():'';
+    if(!v){const nx=lines[i+1]||'';if(nx&&!/:/.test(nx)&&!keyOf('placement',nx))v=nx.trim()}if(v)raw[k]=v.replace(/\s{2,}/g,' ')});return raw}
+
+/* ---- values and checks ---- */
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function toDate(s){s=String(s).trim();const mk=(y,m,d)=>{const t=new Date(Date.UTC(y,m-1,d));return t.getUTCMonth()===m-1&&t.getUTCDate()===d?{v:t.toISOString().slice(0,10)}:null};let m;
+  if(/^\d{5}(\.\d+)?$/.test(s))return{v:new Date(Date.UTC(1899,11,30)+Math.floor(+s)*864e5).toISOString().slice(0,10)};
+  if(m=/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/.exec(s))return mk(+m[1],+m[2],+m[3]);
+  if(m=/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(s)){const a=+m[1],b=+m[2];if(a<=12&&b<=12&&a!==b)return{amb:1};return a>12?mk(+m[3],b,a):mk(+m[3],a,b)}
+  if(m=/^(\d{1,2})(?:st|nd|rd|th)?[\s-]+([a-z]{3})[a-z]*\.?,?[\s-]+(\d{4})$/i.exec(s))return mk(+m[3],MON.indexOf(m[2].toLowerCase())+1,+m[1]);
+  if(m=/^([a-z]{3})[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/i.exec(s))return mk(+m[3],MON.indexOf(m[1].toLowerCase())+1,+m[2]);return null}
+function putV(kind,r,k,raw){raw=String(raw??'').trim();const f=BD[kind].fields().find(x=>x.k===k);if(!f)return;delete r.note[k];
+  if(!raw||raw==='—'||raw==='-'){r.v[k]='';return}
+  if(f.t==='date'){const d=toDate(raw);r.v[k]=d&&d.v||'';if(!r.v[k])r.note[k]=d&&d.amb?`“${raw}” can be read two ways — pick the date`:`“${raw}” is not a date I can read`;return}
+  if(f.t==='dd'){const o=f.opts(),x=fd(raw),y=x.replace(/\s*(19|20)\d\d\s*$/,''),h=o.find(a=>fd(a)===x)||o.find(a=>fd(a)===y)||(k==='gen'?({m:'Male',f:'Female',both:'Any'})[x]:'')||(k==='host'&&(z=>z.length===1?z[0]:'')(o.filter(a=>x.startsWith(fd(a)+' '))));
+    r.v[k]=h||'';if(!h)r.note[k]=`“${raw}” is not in your ${f.k==='host'?'host companies':f.k==='prog'?'programs':'options'}`;else if(fd(h)!==x)r.from[k]=raw;return}
+  r.v[k]=f.t==='email'?raw.toLowerCase():raw.slice(0,f.t==='area'?500:80)}
+const dg=p=>String(p||'').replace(/\D/g,'').slice(-9);
+const rowRef=r=>r.pdf?r.src.name:'row '+r.line;
+const isoOf=s=>{const d=toDate(s);return d&&d.v||''};
+function checkAll(b){const d=BD[b.kind],fs=d.fields(),seen=[];b.rows.forEach((r,i)=>{const e={},v=r.v;
+    fs.forEach(f=>{const x=v[f.k];if(!x&&r.note[f.k]&&(f.req||r.note[f.k]))e[f.k]=r.note[f.k];else if(f.req&&!x)e[f.k]='This field is required';else if(f.t==='email'&&x){const z=FC_DEF.email.valid(x);if(z!==true)e[f.k]=z}});
+    if(v.start&&v.end&&v.end<v.start)e.end='End must be after the start';r.err=e;r.dup='';
+    if(b.kind==='placement'){if(v.pos&&v.host&&v.start){const key=[fd(v.pos),fd(v.host),v.start].join('|');const K=x=>[fd(x.pos),fd(x.host),x.start].join('|');if([...PL_LIST.map(p=>({pos:p.pos,host:p.host,start:isoOf(p.start)})),...TR.plc.map(x=>x.v).filter(Boolean)].some(x=>K(x)===key))r.dup='Already in Placements';else{const s=seen.find(x=>x[0]===key);if(s)r.dup='Same as '+s[1]}seen.push([key,rowRef(r)])}}
+    else{const p=dg(v.p);const list=b.kind==='lead'?S.leads:PAX,ph=x=>dg(b.kind==='lead'?phoneOf(x):x.phone);const h=(v.e||p.length>8)&&list.find(x=>(v.e&&fd(x.email)===v.e)||(p.length>8&&ph(x)===p));if(h)r.dup=`Already in ${d.ttl}: ${h.name}`;else{const s=seen.find(x=>(v.e&&x[0]===v.e)||(p.length>8&&x[1]===p));if(s)r.dup='Same as '+s[2]}if(v.e||p)seen.push([v.e,p,rowRef(r)])}
+    r.st=Object.keys(e).length?'fix':r.dup?'dup':'ready';r.inc=r.st!=='fix'&&(r.u??r.st==='ready')});
+  return b}
+const cnt=b=>({all:b.rows.length,ready:b.rows.filter(r=>r.st==='ready').length,fix:b.rows.filter(r=>r.st==='fix').length,dup:b.rows.filter(r=>r.st==='dup').length,inc:b.rows.filter(r=>r.inc).length});
+const newRow=o=>Object.assign({v:{},note:{},from:{},err:{},dup:'',st:'fix'},o);
+
+/* ---- reading a set of files into one batch ---- */
+const BK={};let bkN=0;
+async function readFiles(files,text){const out={sheets:[],pdfs:[],bad:[]};
+  for(const f of files){try{const buf=await f.arrayBuffer();if(isPdf(f)){let lines=[],msg='';try{lines=await pdfLines(buf)}catch(e){if(e.message==='lib')throw e;msg=/password/i.test(e.name+e.message)?'This PDF is locked with a password':"This PDF can't be opened"}
+        const raw=pdfFields(lines);out.pdfs.push({f,raw,n:Object.keys(raw).length,msg:msg||(!lines.length?'No readable text in this PDF — it may be a scan':'')})}
+      else{const rows=/\.csv$/i.test(f.name)?csvRows(buf):await xlsxRows(buf);out.sheets.push({f,rows,tabs:rows.tabs||1})}}
+    catch(e){if(e.message==='lib')throw e;out.bad.push(f.name)}}
+  return out}
+const hdrOf=(rows,kind)=>{let best=-1,sc=0;rows.slice(0,8).forEach((r,i)=>{const s=new Set(r.map(h=>keyOf(kind,h)).filter(Boolean)).size;if(s>sc){sc=s;best=i}});return{i:best,sc}};
+function kindOf(sh,text){const T=(text||'').toLowerCase(),nm=sh.f.name.toLowerCase(),by=s=>/placement/.test(s)?'placement':/participant/.test(s)?'participant':/\bleads?\b|leads?[_\W]/.test(s)?'lead':'';
+  const said=by(T)||wantKind;if(said)return said;const p=hdrOf(sh.rows,'placement'),r=sh.rows[p.i]||[],ks=r.map(h=>keyOf('placement',h));if(ks.includes('pos')&&ks.includes('host'))return 'placement';return by(nm)||(hdrOf(sh.rows,'lead').sc>1?'person':'')}
+function sheetBatch(sheets,kind){const b={kind,rows:[],files:sheets.map(s=>s.f),cols:[],skip:0,cut:0,tabs:sheets.some(s=>s.tabs>1)};
+  sheets.forEach((s,si)=>{const h=hdrOf(s.rows,kind),hi=Math.max(0,h.i>=0?h.i:s.rows.findIndex(r=>r.some(x=>x))),head=s.rows[hi]||[],used=new Set();
+    const cols=head.map((t,ci)=>{let k=keyOf(kind,t);if(k&&used.has(k))k='';if(k)used.add(k);return{si,ci,t:String(t).trim()||'Column '+xcol(ci),k}}).filter(c=>s.rows.slice(hi).some(r=>r[c.ci]));b.cols.push(...cols);
+    s.rows.slice(hi+1).forEach((r,ri)=>{if(!r.some(x=>String(x).trim())){b.skip++;return}if(b.rows.length>=ROW_MAX){b.cut++;return}const o=newRow({src:s.f,si,line:hi+ri+2,raw:r});b.rows.push(o);cols.forEach(c=>c.k&&mapPut(kind,o,c.k,r[c.ci]))})});
+  return b}
+function mapPut(kind,o,k,val){val=String(val??'').trim();const sp=val.split(/\s+/);
+  if(k==='_n'){putV(kind,o,'fn',sp[0]||'');putV(kind,o,'ln',sp.slice(1).join(' '))}
+  else if(k==='_fn'||k==='_ln'){o[k]=val;putV(kind,o,'n',[o._fn,o._ln].filter(Boolean).join(' '))}
+  else putV(kind,o,k,val)}
+function pdfBatch(pdfs){const b={kind:'placement',rows:[],files:pdfs.map(p=>p.f),cols:[],skip:0,cut:0,pdf:true};pdfs.forEach(p=>{const o=newRow({src:p.f,pdf:true,msg:p.msg||(!p.n?'No placement details found in this PDF':'')});Object.keys(p.raw).forEach(k=>putV('placement',o,k,p.raw[k]));b.rows.push(o)});return b}
+const srcLab=b=>{const n=b.files.length;return n===1?b.files[0].name:`${n} ${b.files.every(isPdf)?'PDF files':b.files.every(isSheet)?'sheets':'files'}`};
+
+/* ---- the conversation ---- */
+function filesBubble(files,v){if(tia.hidden)openTia();if(view!=='chat'){releaseEng();view='chat';body.innerHTML='';msgsHTML=''}
+  const d=document.createElement('div');d.className='tx-mu fly';d.dir='auto';d.innerHTML=`<span class="tx-mfs">${files.slice(0,4).map(f=>`<span class="tx-mfc">${vi(isSheet(f)?'task':'file',14)}<b>${esc(f.name)}</b><small>${fsz(f.size)}</small></span>`).join('')}${files.length>4?`<small>+${files.length-4} more files</small>`:''}</span>${v?'<div></div>':''}`;if(v)d.lastChild.textContent=v;body.appendChild(d);scroll()}
+function sendFile(v){const files=FQ.filter(x=>x.st==='ok').map(x=>x.f);FQ=[];fileDraw();filesBubble(files,v);bulkRead(files,v)}
+/* waits for real work inside the step animation; Stop cancels it because it runs on the same timers */
+const until=(p,ok,no)=>{let s=0,r;p.then(x=>{r=x;s=1},e=>{r=e;s=2});const t=()=>s===1?ok(r):s===2?no(r):later(t,120);t()};
+const failMsg=(m,ttl,sub,name,meta)=>{pan.classList.add('err');later(()=>pan.classList.remove('err'),3000);add(m,resHTML('err',{kind:'file',ttl,sub,name,meta,ic:'file',retry:'Read the files again'}));setBusy(null);save()};
+function bulkRead(files,text){lastSend={files,text};const job=readFiles(files,text),n=files.length;job.catch(()=>{});
+  respond([n>1?`Reading ${n} files`:'Reading the file',files.every(isSheet)?'Matching the columns':'Finding the details','Checking for duplicates'],m=>until(job,o=>{
+    if(!o.sheets.length&&!o.pdfs.length){stream(m,`I couldn't read ${n>1?'these files':'this file'}.`,()=>failMsg(m,"Couldn't read the "+(n>1?'files':'file'),'Nothing was added.',o.bad[0],'The file may be damaged. Save it again and retry.'));return}
+    const kinds=[...new Set([...(o.pdfs.length?['placement']:[]),...o.sheets.map(s=>kindOf(s,text))])];if(kinds.includes('person')&&(kinds.includes('lead')||kinds.includes('participant')))kinds.splice(kinds.indexOf('person'),1);
+    if(kinds.filter(Boolean).length>1){stream(m,`These files hold different records (${kinds.filter(Boolean).map(k=>BD[k]?.many||'people').join(' and ')}). Send one kind at a time, so you can review each list on its own.`,()=>finish(m,null,['Import from files']));return}
+    if(o.pdfs.length&&!o.sheets.length&&!/placement/i.test(text)&&wantKind!=='placement'&&!o.pdfs.some(p=>p.n>1)){
+      stream(m,`Got ${n>1?`<b>${n} files</b>`:`<b>${esc(files[0].name)}</b> (${fsz(files[0].size)})`}, but I don't see placement details in ${n>1?'them':'it'}. Tell me what you'd like me to do.`,()=>finish(m,null,['Add placements from these files','Summary for today']));return}
+    const kind=kinds.find(k=>k&&k!=='person');
+    if(!kind){setBusy(null);stream(m,`I read <b>${esc(srcLab({files}))}</b>. One question before I show you the list.`,()=>{setBusy(null);engS('asking');finish(m,null,null);
+      askSheet([{q:'What should I add from this sheet?',opts:['Leads','Participants','Placements']}],a=>{const k=/partic/i.test(a[0])?'participant':/place/i.test(a[0])?'placement':'lead';respond(['Matching the columns','Checking for duplicates'],m2=>bulkBuild(m2,o,k))},()=>respond(['Reading your message'],m2=>stream(m2,'No problem — nothing was added.',()=>finish(m2,null,['Read the files again'])),'asking'))});return}
+    bulkBuild(m,o,kind)
+  },()=>stream(m,`I couldn't open the PDF reader.`,()=>failMsg(m,"Couldn't read the files",'Nothing was added.',srcLab({files}),'Check your connection and try again.'))))}
+function bulkBuild(m,o,kind){wantKind='';const b=o.sheets.length?sheetBatch(o.sheets,kind):pdfBatch(o.pdfs);if(o.sheets.length&&o.pdfs.length){const p=pdfBatch(o.pdfs);b.rows.push(...p.rows);b.files.push(...p.files)}
+  b.bad=o.bad;const d=BD[kind];
+  if(!b.rows.length){stream(m,`<b>${esc(srcLab(b))}</b> has no rows under its header.`,()=>{add(m,emptyCard('No rows found',`Add one ${d.one} per row, then attach the file again.`,d.ic));finish(m,null,['Import from files'])});return}
+  const pf=d.fields().find(f=>f.k==='prog'),miss=b.rows.filter(r=>!r.v.prog&&!r.note.prog).length;
+  if(pf.req&&miss){stream(m,`I found <b>${plu(d,b.rows.length)}</b>, but ${miss===b.rows.length?(miss>1?'none of them names':"it doesn't name"):`${miss} ${miss>1?"don't":"doesn't"} name`} a program.`,()=>{setBusy(null);finish(m,null,null);
+    askSheet([{q:miss>1?`Which program are these ${miss} ${d.many} for?`:`Which program is this ${d.one} for?`,opts:pf.opts().slice(0,4)}],a=>{b.rows.forEach(r=>{if(!r.v.prog&&!r.note.prog)putV(kind,r,'prog',a[0])});respond(['Preparing the review'],m2=>bulkCard(m2,b))},()=>respond(['Preparing the review'],m2=>bulkCard(m2,b)))});return}
+  bulkCard(m,b)}
+function bulkCard(m,b){checkAll(b);const id='b'+(++bkN);BK[id]=b;b.id=id;const d=BD[b.kind],c=cnt(b),x=[];
+  if(c.fix)x.push(`${c.fix} ${c.fix>1?'need':'needs'} fixing`);if(c.dup)x.push(`${c.dup} ${c.dup>1?'look':'looks'} like ${c.dup>1?'duplicates':'a duplicate'}`);
+  stream(m,`I found <b>${plu(d,c.all)}</b>. ${x.length?`${c.ready} ${c.ready===1?'is':'are'} ready, ${x.join(' and ')}.`:c.all>1?'All of them are ready.':'It is ready.'} Nothing is added until you confirm.`,()=>{
+    CK.bulk={ic:d.ic};waitCard(m,'bulk',`Add ${d.many} — ${srcLab(b)}`,`<div class="bk-in" data-bk="${id}"></div>`);bkDraw(b);scroll();save()})}
+const BST={ready:['Ready','ok'],fix:['Needs fixing','fix'],dup:['Duplicate','dup']};
+const bkPill=r=>`<span class="bk-p ${BST[r.st][1]}">${BST[r.st][0]}</span>`;
+const bkTell=r=>r.st==='fix'?(r.msg&&!Object.keys(r.v).some(k=>k!=='prog'&&r.v[k])?r.msg:Object.keys(r.err).length>1?`${Object.keys(r.err).length} fields to fix`:''):r.dup;
+const addLab=b=>{const n=cnt(b).inc;return n?`Add ${plu(BD[b.kind],n)}`:'Nothing to add yet'};
+function bkDraw(b){const el=body.querySelector(`[data-bk="${b.id}"]`);if(!el)return;const c=cnt(b),d=BD[b.kind],ord={fix:0,dup:1,ready:2},top=[...b.rows].sort((x,y)=>ord[x.st]-ord[y.st]).slice(0,3),out=c.all-c.inc;
+  el.innerHTML=`<div class="bk-n"><span class="ok"><b>${c.ready}</b>Ready</span><span class="${c.fix?'fix':''}"><b>${c.fix}</b>Needs fixing</span><span class="${c.dup?'dup':''}"><b>${c.dup}</b>Duplicate</span></div>
+   <ul class="lc-l">${top.map(r=>`<li><div class="lc-r st"><span class="lc-m"><b>${esc(d.name(r.v)||(r.pdf?r.src.name:'Row '+r.line))}</b><span>${esc(bkTell(r)||Object.values(r.err)[0]||d.meta(r.v)||'')}</span></span><span class="lc-x">${bkPill(r)}</span></div></li>`).join('')}</ul>
+   <button type="button" class="lc-open" data-bkopen><span>Review ${c.all>1?`all ${c.all}`:'the details'}</span>${vi('arrow',16)}</button>
+   ${out||b.bad?.length||b.cut||b.tabs||b.kind==='participant'?`<div class="tx-note">${[b.kind==='participant'&&c.inc?`${c.inc} invitation${c.inc>1?'s go':' goes'} out when you confirm.`:'',out?`${out} ${out>1?'stay':'stays'} out until you fix or include ${out>1?'them':'it'}.`:'',b.bad?.length?`Couldn't read: ${esc(b.bad.join(', '))}.`:'',b.cut?`Only the first ${ROW_MAX} rows are here — ${b.cut} more are in the file.`:'',b.tabs?'Only the first tab of the workbook was read.':''].filter(Boolean).join(' ')}</div>`:''}`;
+  el.querySelector('[data-bkopen]').onclick=()=>bkOpen(b);
+  const ok=el.closest('.tx-conf')?.querySelector('[data-ok]');if(ok&&ok.textContent!=='Saving…'){ok.textContent=addLab(b);ok.disabled=!c.inc}}
+
+/* ---- the review: every row in the system's table style, editable before anything is saved ---- */
+let bkF='all';
+function bkOpen(b){bkF='all';const d=BD[b.kind],un=b.cols.filter(c=>!c.k).length;
+  const m=tiaMod({title:`Review ${d.many}`,sub:`${esc(srcLab(b))} · nothing is added until you confirm`,cls:'bk-md',live:1,body:`<div class="bk-bar"><div class="bk-tabs" role="tablist"></div>${b.cols.length?`<button type="button" class="btn btn-w h-9 px-3 !text-sm" id="bkCols" aria-expanded="false">Columns${un?` · ${un} not matched`:''}</button>`:''}</div><div class="bk-map" hidden></div><div class="tbl-wrap bk-tw"></div>`,foot:`<span class="bk-sum" role="status"></span><button type="button" class="btn btn-w h-10 px-4" data-bkx>Back to chat</button><button type="button" class="btn btn-p h-10 px-4" data-bkgo></button>`,onClose:()=>{bkDraw(b);save()}});
+  const shut=()=>{closePop();tiaModX();bkDraw(b);save()};
+  m.querySelector('[data-bkx]').onclick=shut;m.querySelector('[data-bkgo]').onclick=()=>{shut();body.querySelector(`[data-bk="${b.id}"]`)?.closest('.tx-conf')?.querySelector('[data-ok]')?.click()};
+  /* Esc closes the open menu first, then the review — never Tia itself, even when the focus was lost */
+  const esk=e=>{if(!m.isConnected){document.removeEventListener('keydown',esk,true);return}if(e.key!=='Escape')return;e.preventDefault();e.stopImmediatePropagation();if(q$('.popover'))closePop();else shut()};document.addEventListener('keydown',esk,true);
+  const cb=m.querySelector('#bkCols');if(cb)cb.onclick=()=>{const p=m.querySelector('.bk-map');p.hidden=!p.hidden;cb.setAttribute('aria-expanded',!p.hidden)};
+  bkMap(m,b);bkTable(m,b)}
+function bkMap(m,b){const p=m.querySelector('.bk-map'),fs=BD[b.kind].fields(),NO="Don't import",lab=k=>k==='_n'?'Full name':k==='_fn'?'First name':k==='_ln'?'Last name':fs.find(f=>f.k===k)?.l||NO;if(!b.cols.length)return;
+  p.innerHTML=b.cols.map((c,i)=>`<div class="bk-mc"><span title="${esc(c.t)}">${esc(c.t)}</span>${vi('arrow',14)}<button type="button" class="sel-btn${c.k?'':' off'}" data-i="${i}" aria-haspopup="menu" aria-label="Field for column ${esc(c.t)}"><span>${esc(lab(c.k))}</span>${ic('chevD',16)}</button></div>`).join('');
+  p.querySelectorAll('.sel-btn').forEach(x=>x.onclick=()=>{const c=b.cols[+x.dataset.i];openMenu(x,[NO,...fs.map(f=>f.l)],v=>{const k=fs.find(f=>f.l===v)?.k||'',rows=b.rows.filter(r=>r.raw&&r.si===c.si),clr=o=>rows.forEach(r=>(o==='_n'?['fn','ln']:o==='_fn'||o==='_ln'?['n']:[o]).forEach(z=>putV(b.kind,r,z,'')));
+      if(k===c.k)return;if(c.k)clr(c.k);b.cols.forEach(y=>{if(y!==c&&y.si===c.si&&k&&y.k===k)y.k=''});c.k=k;if(k)rows.forEach(r=>mapPut(b.kind,r,k,r.raw[c.ci]));checkAll(b);bkMap(m,b);bkTable(m,b);
+      const un=b.cols.filter(y=>!y.k).length;m.querySelector('#bkCols').textContent='Columns'+(un?` · ${un} not matched`:'')},{cur:lab(c.k),fit:true})})}
+function bkTabs(m,b){const c=cnt(b),T=[['all','All',c.all],['ready','Ready',c.ready],['fix','Needs fixing',c.fix],['dup','Duplicates',c.dup]];const t=m.querySelector('.bk-tabs');
+  t.innerHTML=T.map(x=>`<button type="button" role="tab" data-tico="1" aria-selected="${bkF===x[0]}" data-t="${x[0]}">${x[1]}<b>${x[2]}</b></button>`).join('');t.querySelectorAll('button').forEach(x=>x.onclick=()=>{bkF=x.dataset.t;bkTable(m,b);t.querySelector('[aria-selected=true]').focus()});
+  m.querySelector('.bk-sum').textContent=`${c.inc} of ${c.all} will be added`;const g=m.querySelector('[data-bkgo]');g.textContent=addLab(b);g.disabled=!c.inc}
+const bkW={prog:230,pos:220,host:190,e:240,n:200,loc:180,ex:220,ptype:150,gen:130,eng:190,start:170,end:170,dl:170};
+function bkTable(m,b){bkTabs(m,b);const d=BD[b.kind],fs=d.fields(),W=m.querySelector('.bk-tw'),L=b.rows.map((r,i)=>[r,i]).filter(([r])=>bkF==='all'||r.st===bkF);
+  if(!L.length){W.innerHTML=`<div class="bk-none">${emptyCard(bkF==='fix'?'Nothing to fix':bkF==='dup'?'No duplicates':'No ready rows',bkF==='ready'?'Fix a row and it moves here.':'Every row passed this check.',d.ic)}</div>`;return}
+  const w=[56,150,170,...fs.map(f=>bkW[f.k]||170)];
+  W.innerHTML=`<table class="tbl" style="min-width:${w.reduce((a,x)=>a+x,0)}px"><colgroup>${w.map(x=>`<col style="width:${x}px">`).join('')}</colgroup><thead><tr><th><span class="sr-only">Include</span></th><th><div class="th-in"><span class="cell">Status</span></div></th><th><div class="th-in"><span class="cell">${b.rows.some(r=>r.pdf)?'File':'Row'}</span></div></th>${fs.map(f=>`<th><div class="th-in"><span class="cell">${esc(f.l.replace(' (optional)',''))}${f.req?' <span class="tx-req">*</span>':''}</span></div></th>`).join('')}</tr></thead><tbody>${L.map(([r,i])=>`<tr data-r="${i}"><td class="bk-ck"><input type="checkbox" class="ck" aria-label="Add row ${i+1}"></td><td class="bk-st"></td><td class="bk-src">${r.pdf?`<button type="button" class="tx-lnk" data-pdf data-tip="Open the PDF">${esc(r.src.name)}</button>`:`<span class="cell">Row ${r.line}</span>${b.files.length>1?`<small>${esc(r.src.name)}</small>`:''}`}</td>${fs.map(f=>`<td class="bk-c" data-k="${f.k}">${f.t==='dd'?`<button type="button" class="sel-btn" aria-haspopup="menu" aria-label="${esc(f.l)}, row ${i+1}"><span></span>${ic('chevD',16)}</button>`:`<input class="inp" data-noph type="${f.t==='date'?'date':'text'}" maxlength="${f.t==='area'?500:80}" aria-label="${esc(f.l)}, row ${i+1}">`}<em></em></td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  W.querySelectorAll('tr[data-r]').forEach(tr=>{const r=b.rows[+tr.dataset.r];
+    fs.forEach(f=>{const td=tr.querySelector(`[data-k="${f.k}"]`),i=td.querySelector('input'),x=td.querySelector('button');const set=v=>{r.v[f.k]=v;delete r.note[f.k];delete r.from[f.k];r.ed=1;checkAll(b);bkPaint(m,b)};
+      if(i){i.value=r.v[f.k]||'';i.onchange=()=>set(f.t==='email'?i.value.trim().toLowerCase():i.value.trim())}
+      else x.onclick=()=>openMenu(x,[...(f.req?[]:['—']),...f.opts()],v=>{set(v==='—'?'':v);x.focus()},{cur:r.v[f.k]||'—',fit:true,field:f.l})});
+    tr.querySelector('.ck').onchange=e=>{r.u=e.target.checked;checkAll(b);bkPaint(m,b)};
+    const p=tr.querySelector('[data-pdf]');if(p)p.onclick=()=>{r.url=r.url||URL.createObjectURL(r.src);window.open(r.url,'_blank','noopener')}});
+  bkPaint(m,b)}
+/* repaint in place, so typing and Tab never lose their field */
+function bkPaint(m,b){bkTabs(m,b);const fs=BD[b.kind].fields();m.querySelectorAll('tr[data-r]').forEach(tr=>{const r=b.rows[+tr.dataset.r],ck=tr.querySelector('.ck');ck.checked=r.inc;ck.disabled=r.st==='fix';tr.classList.toggle('off',!r.inc&&r.st!=='fix');
+    tr.querySelector('.bk-st').innerHTML=bkPill(r)+(bkTell(r)?`<small>${esc(bkTell(r))}</small>`:'');
+    fs.forEach(f=>{const td=tr.querySelector(`[data-k="${f.k}"]`),e=r.err[f.k],s=td.querySelector('button>span'),h=r.from[f.k]&&`From “${r.from[f.k]}”`;td.classList.toggle('bad',!!e);if(s)s.textContent=r.v[f.k]||(f.req?'Select':'—');const em=td.querySelector('em');em.textContent=e||h||'';const c=td.querySelector('input,button');e?c.setAttribute('aria-invalid','true'):c.removeAttribute('aria-invalid')})})}
+
+/* ---- saving ---- */
+const quiet=fn=>{const _r=render;render=()=>{};try{return fn()}finally{render=_r}};
+function mkLead(v){const i=S.leads.length,l={id:'LT'+uidT(),name:v.n,code:mkId(i),email:v.e,assigned:'',refer:'',status:'',rank:'',dup:false,enrolled:false,progs:[],archived:false,_dupS:1,created:today(),upd:0,updWhat:'Created by Tia',notes:[]};
+  l.f={mn:'',eng:'',uni:'',prog:v.prog?[v.prog]:[],nat:'',age:'',phone:v.p?phParse(v.p):null,wa:null,screen:'',gender:'',partner:''};S.leads.unshift(l);return{undo(){const k=S.leads.indexOf(l);if(k>-1)S.leads.splice(k,1)}}}
+const mkOne=(k,v)=>{if(k==='lead')return mkLead(v);const r=FL[k].create({...v});if(k==='placement')TR.plc[0].v={...v};return r};
+function bkSave(b,rows){const u=[];quiet(()=>[...rows].reverse().forEach(r=>{u.push(mkOne(b.kind,r.v));r.saved=true}));const d=BD[b.kind],n=rows.length;
+  if(b.kind==='lead'){setStatusFilter(null);S.sel.leads.clear()}
+  navigate(d.go);later(()=>{render();document.querySelectorAll('#page tbody tr[data-id]').forEach((tr,i)=>{if(i<n)tr.classList.add('tia-flash')});touch(tableCard()||pageCard())},700);
+  return()=>{quiet(()=>u.reverse().forEach(x=>x.undo()));rows.forEach(r=>r.saved=false);render()}}
+CONF.bulk=c=>{const b=BK[c.querySelector('[data-bk]').dataset.bk];checkAll(b);const all=b.rows.filter(r=>r.inc);if(!all.length){bkDraw(b);return}
+  /* a file name with "partial" shows the state where the last row is not saved */
+  const lost=all.length>1&&b.files.some(f=>/partial/i.test(f.name))&&!b.retried?all.slice(-1):[];b.retried=true;doing(c,()=>bkDone(c,b,all.filter(r=>!lost.includes(r)),lost))};
+function bkDone(c,b,rows,lost){const d=BD[b.kind],m=c.closest('.tx-mt'),undo=bkSave(b,rows),n=rows.length;
+  CK.bulk={ttl:`${plu(d,n)} added`,sub:'All set — '+({placement:'open for applications.',lead:'they are in your list.',participant:'the invitations are on their way.'})[b.kind],ic:d.ic};if(b.kind==='lead'&&n===1)CK.bulk.sub='All set — it is in your list.';
+  const left=b.rows.filter(r=>!r.saved&&!lost.includes(r));
+  doneCard(c,'bulk',{name:n===1?d.name(rows[0].v):d.ttl,meta:'From '+srcLab(b),chips:n>1?[...rows.slice(0,3).map(r=>d.name(r.v)),n>3?`+${n-3} more`:'']:[d.meta(rows[0].v)],go:d.go},undo);
+  if(lost.length)add(m,`<div class="tx-win t-err" data-k="bulk"><div class="tx-win-h"><span class="tx-win-ok">${vi('warn',16)}</span><div><b>${plu(d,lost.length)} not saved</b><span class="s">The rest were added. Try ${lost.length>1?'these':'this one'} again.</span></div></div><div class="tx-win-c">${lost.map(r=>`<span>${esc(d.name(r.v))}</span>`).join('')}</div><div class="tx-win-a"><button type="button" class="o" data-bkretry="${b.id}">Retry ${plu(d,lost.length)}</button></div></div>`);
+  if(left.length)add(m,`<div class="bk-left"><span>${plu(d,left.length)} left out</span><button type="button" class="tx-lnk" data-bkdl="${b.id}">Download as Excel</button></div>`);
+  const rb=m.querySelector('[data-bkretry]');if(rb)rb.onclick=()=>{rb.disabled=true;rb.textContent='Saving…';setBusy('doing');later(()=>{setBusy(null);bkDone(rb.closest('.tx-win'),b,lost,[])},900)};
+  m.querySelectorAll(':scope>.tx-tools').forEach(x=>x.remove());finish(m,null,null)}
+{const _b=bindAll;bindAll=function(root){_b(root);
+  root.querySelectorAll('[data-bk]').forEach(e=>{const b=BK[e.dataset.bk],o=e.querySelector('[data-bkopen]');if(b&&o)o.onclick=()=>bkOpen(b)});
+  root.querySelectorAll('[data-pick]').forEach(e=>e.onclick=()=>fin.click());
+  root.querySelectorAll('[data-tpl]').forEach(e=>e.onclick=()=>{const d=BD[e.dataset.tpl];dlFile(`${d.ttl}_template.xlsx`,xlsxBlob({cols:d.fields().map(f=>f.l.replace(' (optional)','')),rows:[]},d.ttl));hint('Template downloaded')});
+  root.querySelectorAll('[data-bkdl]').forEach(e=>e.onclick=()=>{const b=BK[e.dataset.bkdl],d=BD[b.kind],fs=d.fields();dlFile(`${d.ttl}_left_out.xlsx`,xlsxBlob({cols:[...fs.map(f=>f.l.replace(' (optional)','')),'Reason'],rows:b.rows.filter(r=>!r.saved).map(r=>[...fs.map(f=>r.v[f.k]||''),Object.entries(r.err).map(([k,x])=>fs.find(f=>f.k===k).l+': '+x).join('; ')||r.dup||'Left out by you'])},d.ttl));hint('Downloaded')})}}
+R.bulkHelp=function(kind){wantKind=kind||'';const d=BD[kind];respond(['Reading your message'],m=>stream(m,d?`Attach the files and I'll read them. ${kind==='placement'?'One PDF per placement, or one Excel or CSV sheet with a placement per row.':`Use one Excel or CSV sheet with a ${d.one} per row.`} You review every row before anything is added.`:`I can add many records from files. What are you adding?`,()=>{
+    if(d)add(m,`<div class="bk-pick"><button type="button" class="btn btn-p h-10 px-4" data-pick>${vi('upload',16)}Choose files</button><button type="button" class="btn btn-w h-10 px-4" data-tpl="${kind}">Download template</button></div>`);
+    finish(m,null,d?null:['Import placements','Import leads','Import participants'])}),'asking')};
+R.bulkAgain=function(k){if(!lastSend)return R.bulkHelp(k);if(k)wantKind=k;bulkRead(lastSend.files,lastSend.text)};
+const bulkAsk=t=>{const k=/placement/.test(t)?'placement':/participant/.test(t)?'participant':/\blead/.test(t)?'lead':'';
+  if(/files again/.test(t))return R.bulkAgain('')||true;if(/from (these|the|those) files?/.test(t))return R.bulkAgain(k)||true;
+  if(/\b(import|bulk|upload)\b|\b(multiple|many|several)\b.*\b(leads|participants|placements)\b|\bfrom (a |an )?(files?|sheets?|excel|csv|pdfs?)\b/.test(t)&&(k||/import|bulk/.test(t)))return R.bulkHelp(k)||true;return false};
 
 /* ---------- selection pill: "Ask Tia about these" (outside the table component) ---------- */
 const pill=document.createElement('div');pill.id='tia-selpill';pill.hidden=true;pill.setAttribute('role','region');pill.setAttribute('aria-label','Selected leads');
@@ -7580,12 +7825,12 @@ function phShow(next){const list=phList();phI=next?(phI+1)%list.length:Math.min(
 function phRun(){clearInterval(phT);phI=0;phShow(false);if(!RMx())phT=setInterval(()=>{if(tia.hidden||frm.classList.contains('has'))return;phShow(true)},3400)}
 /* "/" commands */
 const CMD_IC={Summary:'☀',Show:'≡',Overdue:'⏱',Add:'+',Summarize:'✦',Draft:'✎',Set:'◷',Assign:'⇄'};
-const CMD_VI={'Add Lead':'user','Add Participant':'user','Add Appointment':'cal','Add Task':'task','Add Reminder':'bell','Add Placement':'building','Add Invoice':'receipt','Show qualified leads':'user','Overdue follow-ups':'clock','Download a table':'download'};
+const CMD_VI={'Add Lead':'user','Add Participant':'user','Add Appointment':'cal','Add Task':'task','Add Reminder':'bell','Add Placement':'building','Add Invoice':'receipt','Show qualified leads':'user','Overdue follow-ups':'clock','Download a table':'download','Import placements':'upload','Import leads':'upload','Import participants':'upload'};
 const cmdIc=(c,k)=>CMD_VI[c]?vi(CMD_VI[c],14):(CMD_IC[k]||'›');
 let cmdItems=[],cmdOn=0;
 function cmdHide(){if(!cmdBox.hidden){cmdBox.hidden=true;q.removeAttribute('aria-activedescendant')}}
 function cmdSync(){const v=q.value;if(!v.startsWith('/')||busy){cmdHide();return}const t=v.slice(1).toLowerCase().trim();
-  const all=[...new Set([...chipsFor(),'Summary for today','Show qualified leads','Overdue follow-ups','Add Lead'])];
+  const all=[...new Set([...chipsFor(),'Summary for today','Show qualified leads','Overdue follow-ups','Add Lead','Import placements','Import leads','Import participants'])];
   cmdItems=all.filter(c=>c.toLowerCase().includes(t));
   if(!cmdItems.length){cmdBox.innerHTML=`<h5>Commands</h5><p class="tx-note" style="padding:4px 10px 8px;margin:0">No command matches “${esc(t)}”. Press Enter to ask Tia anyway.</p>`;cmdBox.hidden=false;return}
   if(cmdBox.hidden)sfx('tick');cmdOn=Math.min(cmdOn,cmdItems.length-1);
@@ -9046,7 +9291,7 @@ window.reqBtn=()=>{const L=$('#layer');if(!L)return;const btns=[...L.querySelect
 {let q=0;const run=()=>{if(q)return;q=1;requestAnimationFrame(()=>{q=0;reqBtn()})};document.addEventListener('click',e=>{if(e.target.closest('#layer'))setTimeout(run,0)},true);new MutationObserver(run).observe(document.getElementById('layer')||document.body,{childList:true,subtree:true})}
 
 /* ---------- every text field has a placeholder */
-const PH=el=>{if(el.placeholder||el.disabled||el.readOnly||el.type==='hidden'||el.dataset.dt)return;const t=el.type;if(el.tagName==='INPUT'&&!['text','email','url','tel','number','search',''].includes(t))return;
+const PH=el=>{if(el.dataset.noph!==undefined||el.placeholder||el.disabled||el.readOnly||el.type==='hidden'||el.dataset.dt)return;const t=el.type;if(el.tagName==='INPUT'&&!['text','email','url','tel','number','search',''].includes(t))return;
  const lab=el.closest('label');let l=el.getAttribute('aria-label')||(lab?[...lab.childNodes].filter(n=>n!==el&&!(n.contains&&n.contains(el))).map(n=>n.textContent).join(' '):'')||el.closest('div')?.previousElementSibling?.textContent||'';
  l=l.replace(/\*|\(optional\)/gi,'').replace(/\s+/g,' ').trim();if(!l||l.length>40)l=el.tagName==='TEXTAREA'?'details':'a value';
  el.placeholder=t==='email'?'name@example.com':t==='url'?'https://':t==='tel'?'+20 1001234567':t==='number'?'0':el.tagName==='TEXTAREA'?(/note/i.test(l)?'Add a note':`Write ${l.toLowerCase()}`):`Enter ${l.toLowerCase()}`};
