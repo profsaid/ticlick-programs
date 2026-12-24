@@ -2347,7 +2347,7 @@ function stepInfo(){
   <div class="wcard p-6 mb-3"><div class="text-sm text-grey-600 mb-3">Program Media</div>
    ${imgDrop(i)}</div>
   <div class="wcard p-6"><div class="text-sm text-grey-600">This program includes</div><div class="text-xs text-grey-600 mt-0.5 mb-4">Choose the parts participants go through in this program.</div>
-   <div class="grid grid-cols-3 gap-3">${[['pl','Placements','Participants are matched with a host company.','building'],['visa','Visa Info','Visa status, interview and documents are tracked.','passport'],['flight','Flight Info','Flight and arrival details are collected.','visa']].map(([k,l,d,ico])=>{const on=(i.inc||(i.inc={pl:true,visa:true,flight:true}))[k];return `<label class="rounded-xl border p-4 flex items-start gap-3 cursor-pointer transition ${on?'border-primary-300 bg-primary-50':'border-primary-200 hover:bg-primary-50/50'}"><input type="checkbox" class="mt-0.5 w-[18px] h-[18px] rounded border-grey-300 text-primary-1000 focus:ring-primary-200" data-inc="${k}" ${on?'checked':''}><span class="flex-1 min-w-0"><span class="flex items-center gap-2.5 text-sm font-semibold text-grey-1000"><span class="w-8 h-8 rounded-lg bg-white border border-primary-200 inline-flex items-center justify-center shrink-0">${ico==='building'?vx('building',18,'#5B31AA'):ic(ico,18,'#5B31AA')}</span>${l}</span><span class="block text-xs text-grey-600 mt-1">${d}</span></span></label>`}).join('')}</div></div></div>`;
+   <div class="grid grid-cols-3 gap-3">${[['pl','Placements','Participants are matched with a host company.','building'],['visa','Visa Info','Visa status, interview and documents are tracked.','passport'],['flight','Flight Info','Flight and arrival details are collected.','visa']].map(([k,l,d,ico])=>{const on=(i.inc||(i.inc={pl:true,visa:true,flight:true}))[k];return `<label class="rounded-xl border p-4 flex items-start gap-3 cursor-pointer transition ${on?'border-primary-300 bg-primary-50':'border-primary-200 hover:bg-primary-50/50'}"><input type="checkbox" class="mt-0.5 w-[18px] h-[18px] rounded border-grey-300 text-primary-1000 focus:ring-primary-200" data-inc="${k}" ${on?'checked':''}><span class="flex-1 min-w-0"><span class="flex items-center gap-2.5 text-sm font-semibold text-grey-1000"><span class="w-8 h-8 rounded-lg bg-white border border-primary-200 inline-flex items-center justify-center shrink-0">${ico==='building'?vx('building',18,'#5B31AA'):ic(ico,18,'#5B31AA')}</span>${l}</span><span class="block text-xs text-grey-600 mt-1">${d}</span></span></label>`}).join('')}</div>${i.inc?.pl!==false?wizPlc(i):''}</div></div>`;
   return wizFrame(wizTitle(),'wizBack',wstepper(0),body,`<button class="btn btn-w h-12 px-5" data-act="wizCancel">${ic('chevL',18)}Cancel</button>${fRight(0,'wnext')}`);
 }
 const PANEL_TIPS={'Fixed Questions':"Ready-made questions linked to the student profile. Students answer them once. You can rename them, but not change their type.",'Custom Questions':"Questions you write yourself. Pick any answer type. They're saved with this application only.",'Fixed Documents':"Ready-made documents from the student profile. You can rename them or switch to another one. Each is used once.",'Custom Documents':"Documents you name yourself. Pick the file format students upload.",'Recommended Sections':"Ready-made sections from Ticlick. Preview, adjust and add them in one click."};
@@ -3367,7 +3367,7 @@ const PL_HOSTS=PL_LIST.map(p=>[p.host,p.city]);
 const PL_CLS2={'Unassigned':'bg-grey-100 text-grey-700','Selecting':'bg-blue-100 text-blue-700','Waiting approval':'bg-yellow-100 text-yellow-800','Approved':'bg-green-100 text-green-700','Rejected':'bg-red-100 text-red-600'};
 const PL_DOT={Pending:'bg-yellow-500',Approved:'bg-green-500',Rejected:'bg-red-600'};
 /* one placement model per participant (r.plx): state + the placements assigned or chosen */
-function plView(r){if(r.plx)return r.plx;const i=idN(r),P=n=>PL_LIST[(i+n)%PL_LIST.length];let v;
+function plView(r){if(r.plx)return r.plx;const i=idN(r),P=n=>PL_LIST[(i+n)%4];let v;
  if(!r.pl)v=i%3===2?{state:'Selecting',assigned:[0,1,2,3].map(n=>P(n).id)}:{state:'Unassigned'};
  else if(r.pl.status==='Approved'){const p=P(0);v={state:'Approved',items:[{...p,st:'Approved'}]}}
  else if(r.pl.status==='Pending')v={state:'Waiting approval',items:[0,1,2].map(n=>({...P(n),st:n===1&&Math.floor(i/10)%2?'Rejected':'Pending'}))};
@@ -3414,7 +3414,7 @@ function plAssignDlg(ids){const L=ids.map(id=>findRow(id).row).filter(Boolean),o
  if(!ok.length){toast('Nothing to assign · everyone selected is waiting approval or already approved');return}
  const sel=new Set();let q='';
  const one=L.length===1,who=one?esc(L[0].name):`${ok.length} participant${ok.length===1?'':'s'}`;
- const list=()=>PL_LIST.filter(p=>!q||(p.pos+' '+p.host+' '+p.city).toLowerCase().includes(q)).map(p=>`<label class="flex items-center gap-3 px-3 py-2.5 rounded-xl border ${sel.has(p.id)?'border-primary-1000 bg-primary-50':'border-primary-200 hover:bg-primary-50'} cursor-pointer"><input type="checkbox" class="ck" data-plc="${p.id}" ${sel.has(p.id)?'checked':''}><span class="min-w-0 flex-1"><span class="block text-sm font-medium text-grey-1000 truncate">${esc(p.pos)}</span><span class="block text-xs text-grey-600 truncate">${esc(p.host)} · ${esc(p.city)}</span></span></label>`).join('')||`<div class="py-6 text-center text-sm text-grey-500">No placements match</div>`;
+ const list=()=>PL_LIST.filter(p=>!q||(p.pos+' '+p.host+' '+p.city).toLowerCase().includes(q)).map(p=>`<label class="flex items-center gap-3 px-3 py-2.5 rounded-xl border ${sel.has(p.id)?'border-primary-1000 bg-primary-50':'border-primary-200 hover:bg-primary-50'} cursor-pointer"><input type="checkbox" class="ck" data-plc="${p.id}" ${sel.has(p.id)?'checked':''}><span class="min-w-0 flex-1"><span class="block text-sm font-medium text-grey-1000 truncate">${esc(p.pos)}</span><span class="block text-xs text-grey-600 truncate">${esc([p.host,p.city].filter(Boolean).join(' · '))}</span></span></label>`).join('')||`<div class="py-6 text-center text-sm text-grey-500">No placements match</div>`;
  const sync=()=>{const b=$$('#layer .modal button.btn').pop();if(b){b.disabled=!sel.size;b.classList.toggle('opacity-50',!sel.size);b.textContent=sel.size?`Assign ${sel.size} placement${sel.size>1?'s':''}`:'Assign placements'}};
  modal({title:'Assign placements',wide:1,focus:0,body:`<div class="flex flex-col gap-3"><div class="text-sm text-grey-700">Choose the placements ${who} can pick from. They then choose their 3 preferred ones.</div>${skip?uaNote(`${skip} selected participant${skip>1?'s are':' is'} skipped — already waiting approval or approved.`):''}
   <div class="flex items-center gap-2 h-10 rounded-xl border border-primary-200 bg-app-input px-3 focus-within:border-primary-1000">${ic('search',16,'#584777')}<input data-plq class="flex-1 min-w-0 bg-transparent border-0 p-0 text-sm focus:ring-0 outline-none" placeholder="Search placements…" aria-label="Search placements"></div>
@@ -6907,6 +6907,30 @@ tr.tia-flash td{animation:tiaFlash 1.8s ease-out}
 #tia .bk-c .inp,#tia .bk-c .sel-btn{width:100%;height:40px;font-size:13px}#tia .bk-c em{display:block;margin-top:4px;font:400 11.5px/1.35 Poppins;color:#827599}#tia .bk-c em:empty{display:none}
 #tia .bk-c.bad .inp,#tia .bk-c.bad .sel-btn{border-color:#E02424}#tia .bk-c.bad em{color:#C81E1E}#tia .bk-tw tr.off .bk-c{opacity:.55}
 @media (max-width:640px){#tia .bk-md .bk-sum{flex-basis:100%}#tia .bk-md .tx-mf{flex-wrap:wrap}}
+/* v1.12: PDF review — document + form */
+#tia .tx-md.bk-md:not(.pr-md){height:auto;max-height:min(760px,calc(100vh - 48px))}#tia .bk-sp{flex:1}#tia .bk-n[hidden]{display:none}#tia .bk-bar .btn[hidden]{display:none}
+#tia .bk-p.chk{background:#F0ECF8;color:#5B31AA}
+#tia .tx-md.pr-md{width:min(1240px,calc(100vw - 48px));height:min(900px,calc(100vh - 48px))}#tia .pr-md .tx-mb{padding:0;gap:0}#tia .pr-md .tx-mh p{max-width:80vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tia .pr-files{display:flex;gap:8px;padding:10px 16px;overflow-x:auto;flex:none;border-bottom:1px solid #EDE9F4;scrollbar-width:thin}
+#tia .pr-files button{display:flex;align-items:center;gap:10px;flex:none;width:200px;padding:8px 12px;border:1px solid #EDE9F4;border-radius:12px;text-align:left;background:#fff}#tia .pr-files button:hover{background:#F7F5FB}#tia .pr-files button[aria-selected=true]{border-color:#5B31AA;background:#F7F5FB}
+#tia .pr-files i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none;background:#EAE8EE;color:#03543F}#tia .pr-files i.ok{background:#DEF7EC}#tia .pr-files i.fix{background:#fff;border:5px solid #F05252}#tia .pr-files i.dup{background:#fff;border:5px solid #FD8100}#tia .pr-files i.chk{background:#fff;border:5px solid #8C6FC3}
+#tia .pr-files span{min-width:0}#tia .pr-files b{display:block;font:500 13px/1.3 Poppins;color:#2E1955;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tia .pr-files small{font:400 11.5px/1.3 Poppins;color:#6D5E88}
+#tia .pr-g{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 420px}
+#tia .pr-doc{position:relative;min-width:0;min-height:0;background:#ECE9F1}#tia .pr-pages{position:absolute;inset:0;overflow:auto;padding:0 16px 16px;outline:0}
+#tia .pr-p{position:relative;margin:0 auto 16px;background:#fff;box-shadow:0 2px 10px rgba(46,25,85,.14)}#tia .pr-p canvas{width:100%;height:100%;display:block}#tia .pr-ov{position:absolute;inset:0}
+#tia .pr-ov i{position:absolute;border-radius:3px;cursor:pointer;outline:2px solid transparent;outline-offset:1px;transition:background .12s}#tia .pr-ov i:hover{background:rgba(91,49,170,.14)}#tia .pr-ov i.pr-m{background:rgba(91,49,170,.1)}#tia .pr-ov i.on{background:rgba(253,129,0,.22);outline-color:#FD8100}
+#tia .pr-tip{position:sticky;top:0;left:0;z-index:2;margin:0 -16px 12px;padding:9px 16px;background:#F7F5FB;border-bottom:1px solid #E4DDF2;font:400 12.5px/1.4 Poppins;color:#584777;text-align:center}#tia .pr-tip:empty{border:0;padding:0;height:4px;background:none}
+#tia .pr-z{position:absolute;right:16px;bottom:16px;display:flex;align-items:center;background:#fff;border:1px solid #E4DDF2;border-radius:12px;box-shadow:0 4px 14px rgba(46,25,85,.14);font:500 12px Poppins;color:#584777}#tia .pr-z[hidden]{display:none}#tia .pr-z button{width:36px;height:36px;font-size:18px}#tia .pr-z button:hover{color:#5B31AA}#tia .pr-z span{min-width:42px;text-align:center}
+#tia .pr-none{max-width:360px;margin:80px auto 0}
+#tia .pr-form{overflow:auto;padding:16px 20px 24px;border-left:1px solid #EDE9F4;display:flex;flex-direction:column;gap:14px;background:#fff}
+#tia .pr-form h4{display:flex;align-items:center;gap:8px;margin:6px 0 -2px;font:600 14px Poppins;color:#2E1955}#tia .pr-form h4:first-child{margin-top:0}#tia .pr-form h4 b,#tia .pr-more b{font:500 11px/1 Poppins;padding:5px 8px;border-radius:999px;background:#DEF7EC;color:#03543F}#tia .pr-form h4.fix b{background:#FDE8E8;color:#9B1C1C}#tia .pr-form h4.chk b{background:#F0ECF8;color:#5B31AA}#tia .pr-more b{background:#F5F3F6;color:#5B4C78}
+#tia .pr-f{display:block}#tia .pr-f>.pr-l{display:block;margin-bottom:6px;font:500 13px Poppins;color:#584777}#tia .pr-f .inp,#tia .pr-f .sel-btn{width:100%;font-size:14px}#tia .pr-f textarea.inp{height:88px;padding:10px 14px}
+#tia .pr-f em{display:block;margin-top:5px;font:400 12px/1.4 Poppins;color:#5B31AA}#tia .pr-f em:empty{display:none}#tia .pr-f.bad em{color:#C81E1E}#tia .pr-f.bad :is(.inp,.sel-btn){border-color:#E02424}#tia .pr-f.ask :is(.inp,.sel-btn){border-color:#8C6FC3}
+#tia .pr-alt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#tia .pr-alt:empty{display:none}#tia .pr-alt button{padding:7px 12px;border-radius:999px;border:1px solid #DED6EE;font:500 12px/1.3 Poppins;color:#5B31AA;background:#fff;text-align:left}#tia .pr-alt button:hover{background:#F0ECF8}#tia .pr-alt .y{border-color:#BCE8D3;color:#03543F}
+#tia .pr-more{display:flex;align-items:center;gap:8px;margin-top:6px;font:600 14px Poppins;color:#2E1955;text-align:left}#tia .pr-more span{flex:1}#tia .pr-more svg{transition:transform .18s}#tia .pr-more[aria-expanded=true] svg{transform:rotate(180deg)}#tia .pr-no{display:flex;flex-direction:column;gap:14px}#tia .pr-no[hidden]{display:none}
+#tia .pr-msg{display:flex;gap:10px;padding:12px;border-radius:12px;background:#FDF3F3;color:#9B1C1C;font:400 12.5px/1.45 Poppins}#tia .pr-msg b{display:block;font-weight:600}#tia .pr-msg.dup{background:#FFF7EE;color:#8A4700}#tia .pr-msg svg{flex:none}
+#tia .pr-sw{display:none}
+@media (max-width:900px){#tia .pr-g{grid-template-columns:minmax(0,1fr)}#tia .pr-g[data-w=form] .pr-doc,#tia .pr-g[data-w=doc] .pr-form{display:none}#tia .pr-sw{display:flex;gap:4px;padding:8px 16px;border-bottom:1px solid #EDE9F4;flex:none}#tia .pr-sw button{flex:1;height:36px;border-radius:10px;font:500 13px Poppins;color:#6D5E88}#tia .pr-sw button[aria-selected=true]{background:#F0ECF8;color:#5B31AA}}
 [data-act=askTia]{position:relative}
 [data-act=askTia].tia-hear::after{content:'';position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:#0E9F6E;box-shadow:0 0 0 2px #fff}
 @media (prefers-reduced-motion:reduce){#tia-glow i{animation:none!important}}
@@ -7325,8 +7349,8 @@ function askSheet(qs,onDone,onCancel){
 }
 
 /* ---- rows Tia adds to static tables (Reminders, Placements, Invoices) ---- */
-const TR={rem:[],plc:[],inv:[]};
-const TSIG={rem:'Recipient|Program|Channel|Reminder Name|Reminder Type|Sent At|Status|Actions',plc:'Position|Company|Sponsor|Country|English Lvl|Gender Preference|Deposit|Availability|Wage|Status|Rent|Slots|Applications|Actions',inv:'Invoice|Customer|Email|Created|Due Date|Products|Amount ($)|Balance Due ($)|Status|Actions'};
+const TR={rem:[],plc:[],inv:[],host:[]};
+const TSIG={host:'Host Company|Website|Contact Name|Job Title|Email|Phone Number|City|State|Country|Actions',rem:'Recipient|Program|Channel|Reminder Name|Reminder Type|Sent At|Status|Actions',plc:'Position|Company|Sponsor|Country|English Lvl|Gender Preference|Deposit|Availability|Wage|Status|Rent|Slots|Applications|Actions',inv:'Invoice|Customer|Email|Created|Due Date|Products|Amount ($)|Balance Due ($)|Status|Actions'};
 {const base=window.npTbl;if(typeof base==='function'){window.npTbl=function(cols,rows,opts){const k=Object.keys(TSIG).find(x=>TSIG[x]===cols.join('|'));return base.call(this,cols,k&&TR[k].length?[...TR[k].map(r=>r.cells),...rows]:rows,opts)}}}
 
 /* ---- the flows ---- */
@@ -7383,14 +7407,14 @@ const FL={
   create(v){const r={id:uidT(),cells:[npWho(v.to),txtC('Summer Work & Travel 2027'),txtC(v.ch),txtC(v.name||'Custom reminder'),txtC('Other rules'),txtC(fmtD(v.date)+', '+v.time),stC('Scheduled'),npAct('eye','export')]};TR.rem.unshift(r);S.np.reminders='All reminders';
    return{html:`Reminder scheduled · ${esc(v.to)} · ${esc(v.ch)} · ${esc(fmtD(v.date))}`,go:'reminders',undo(){const k=TR.rem.indexOf(r);if(k>-1)TR.rem.splice(k,1);render()}}}},
  placement:{title:'New placement',steps:['Reading your message','Checking programs and host companies'],route:'all-placements',
-  intro:`One quick question, then the placement is ready.`,
-  ask:()=>[{q:'Which program is this placement for?',opts:PROG_OPTS().slice(0,4)}],pre:a=>({prog:a[0]}),
-  fields:()=>[F('prog','Program','dd',{req:1,opts:()=>PROG_OPTS()}),F('pos','Position','text',{req:1}),F('ptype','Position type','dd',{opts:()=>['Full-time','Part-time','Seasonal']}),F('start','Start window','date',{req:1}),F('end','End window','date',{req:1}),F('eng','Language level','dd',{opts:()=>ENG_LV}),F('gen','Gender','dd',{opts:()=>['Any','Male','Female']}),F('host','Host company','dd',{req:1,opts:()=>HOSTS}),F('loc','Location','text',{ph:'City, state'}),F('dl','Application deadline','date'),F('ex','Extras (optional)','area')],
+  /* 24 Dec 14:34 (Saeed): a placement can be added on its own; programs pick it later */
+  intro:`Fill in the details. The program is optional — you can pick this placement from any program later.`,
+  fields:()=>[F('pos','Position','text',{req:1}),F('ptype','Position type','dd',{opts:()=>['Full-time','Part-time','Seasonal']}),F('start','Start window','date',{req:1}),F('end','End window','date',{req:1}),F('eng','Language level','dd',{opts:()=>ENG_LV}),F('gen','Gender','dd',{opts:()=>['Any','Male','Female']}),F('host','Host company','dd',{req:1,opts:()=>HOSTS}),F('loc','Location','text',{ph:'City, state'}),F('prog','Program (optional)','dd',{opts:()=>['No program',...PROG_OPTS()]}),F('dl','Application deadline','date'),F('ex','Extras (optional)','area')],
   defaults:{eng:'Intermediate',gen:'Any',ptype:'Seasonal'},
   conf:v=>`Create placement — ${v.pos}`,
   say:v=>`Review the placement at <b>${esc(v.host)}</b>.`,
-  create(v){const mo=d=>new Date(d+'T00:00').toLocaleString('en',{month:'short'});const r={id:uidT(),cells:[`<span class="cell text-grey-900">${esc(v.pos)}</span>`,txtC(v.host),txtC('—'),txtC('United States'),txtC(v.eng||'—'),txtC(v.gen||'Any'),txtC('—'),txtC(mo(v.start)+'–'+mo(v.end)),txtC('—'),stC('Available'),txtC('—'),'—','0',npAct('eye','edit','trash')]};TR.plc.unshift(r);S.np.placements='View Placements';
-   return{html:`Placement created · ${esc(v.pos)} · ${esc(v.host)}`,go:'all-placements',undo(){const k=TR.plc.indexOf(r);if(k>-1)TR.plc.splice(k,1);render()}}}},
+  create(v){const mo=d=>new Date(d+'T00:00').toLocaleString('en',{month:'short'});const r={id:uidT(),cells:[`<span class="cell text-grey-900">${esc(v.pos)}</span>`,txtC(v.host),txtC('—'),txtC('United States'),txtC(v.eng||'—'),txtC(v.gen||'Any'),txtC('—'),txtC(mo(v.start)+'–'+mo(v.end)),txtC('—'),stC('Available'),txtC('—'),'—','0',npAct('eye','edit','trash')]};TR.plc.unshift(r);S.np.placements='View Placements';const sd=d=>{const[y,m,x]=d.split('-');return x+' '+new Date(d+'T00:00').toLocaleString('en',{month:'short'})+' '+y},lc=(v.loc||'').split(',').map(x=>x.trim()),pl={id:'PLT'+r.id,pos:v.pos,host:v.host,city:lc[lc.length>1?lc.length-2:0]||'',state:lc.length>1?lc[lc.length-1]:'',country:'',wage:'',rent:'',start:sd(v.start),end:sd(v.end),prog:v.prog==='No program'?'':v.prog||''};PL_LIST.push(pl);
+   return{html:`Placement created · ${esc(v.pos)} · ${esc(v.host)}`,go:'all-placements',undo(){const k=TR.plc.indexOf(r);if(k>-1)TR.plc.splice(k,1);const j=PL_LIST.indexOf(pl);if(j>-1)PL_LIST.splice(j,1);render()}}}},
  invoice:{title:'New invoice',steps:['Reading your message','Checking products and prices'],route:'accounting',
   intro:`One quick question, then the invoice is ready.`,
   ask:()=>[{q:'Which product is the invoice for?',opts:PRODS.slice(0,4).map(p=>`${p[0]} — ${money(p[1])}`)}],pre:a=>({prod:a[0]}),
@@ -7470,7 +7494,7 @@ const CARDS={
  appointment:(v,r)=>({name:v.title,meta:`${fmtD(v.date)} · ${v.time} · with ${v.who}`,chips:[v.type,'Pending Schedule']}),
  task:(v,r)=>({name:v.name,meta:`${(r.html.match(/TSK-[\w-]+/)||[''])[0]}${v.due?' · due '+fmtD(v.due):''}`,chips:[v.status,v.pri||'Medium',v.to]}),
  reminder:(v,r)=>({name:v.name||('Reminder to '+v.to),meta:`${fmtD(v.date)} · ${v.time}`,chips:[v.ch,v.to,'Scheduled']}),
- placement:(v,r)=>({name:v.pos,meta:v.host+(v.loc?' · '+v.loc:''),chips:[v.prog,v.ptype||'Seasonal','Available']}),
+ placement:(v,r)=>({name:v.pos,meta:v.host+(v.loc?' · '+v.loc:''),chips:[v.prog&&v.prog!=='No program'?v.prog:'',v.ptype||'Seasonal','Available']}),
  invoice:(v,r)=>({name:'Invoice for '+v.to,meta:`${(r.html.match(/#INV-[\w-]+/)||[''])[0]} · due ${fmtD(v.due)}`,chips:[money(FL.invoice.total(v)),'Unpaid']})
 };
 const _confOK=bindAll;
@@ -7617,7 +7641,7 @@ fin.onchange=()=>{addFiles(fin.files||[]);fin.value='';q.focus()};
 
 /* ---- what can be added in bulk ---- */
 const BD={
- placement:{one:'placement',many:'placements',ttl:'Placements',ic:'building',go:'all-placements',fields:()=>FL.placement.fields(),name:v=>v.pos,meta:v=>[v.host,v.loc].filter(Boolean).join(' · '),
+ placement:{one:'placement',many:'placements',ttl:'Placements',ic:'building',go:'all-placements',fields:()=>FL.placement.fields().map(f=>f.k==='prog'?{...f,opts:PROG_OPTS}:f),name:v=>v.pos,meta:v=>[v.host,v.loc].filter(Boolean).join(' · '),
   syn:{prog:['program','programme','programname'],pos:['position','positiontitle','jobtitle','job','role'],ptype:['positiontype','employmenttype','jobtype'],start:['startwindow','startdate','start','from'],end:['endwindow','enddate','end','to'],eng:['languagelevel','englishlevel','englishlvl','english'],gen:['gender','genderpreference'],host:['hostcompany','host','company','employer','hostemployer'],loc:['location','worklocation','city'],dl:['applicationdeadline','deadline'],ex:['extras','notes','comments']}},
  lead:{one:'lead',many:'leads',ttl:'Leads',ic:'user',go:'leads',fields:()=>[F('n','Full name','text',{req:1}),F('e','Email','email',{req:1}),F('p','Phone Number','text'),F('prog','Programs','dd',{opts:PROG_OPTS})],name:v=>v.n,meta:v=>v.e,
   syn:{n:['fullname','name','lead','leadname','studentname'],e:['email','emailaddress','mail'],p:['phonenumber','phone','mobile','mobilenumber','telephone'],prog:['programs','program','programme','interestedin']}},
@@ -7647,15 +7671,6 @@ async function xlsxRows(buf){const z=await unzip(buf),xml=async n=>new DOMParser
   const rows=Array.from(out,x=>x||[]);rows.tabs=shs.length;return rows}
 let pdfLib=null;
 const loadPdf=()=>pdfLib||(pdfLib=new Promise((ok,no)=>{const B='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/',s=document.createElement('script');s.src=B+'pdf.min.js';s.crossOrigin='anonymous';s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.js';ok(window.pdfjsLib)};s.onerror=()=>{pdfLib=null;no(Error('lib'))};document.head.appendChild(s)}));
-async function pdfLines(buf){const L=await loadPdf(),doc=await L.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,out=[];
-  for(let p=1;p<=Math.min(doc.numPages,10);p++){const its=(await (await doc.getPage(p)).getTextContent()).items.filter(i=>i.str&&i.str.trim()),rows=[];
-    its.forEach(i=>{const y=i.transform[5];let r=rows.find(r=>Math.abs(r.y-y)<3);if(!r)rows.push(r={y,a:[]});r.a.push({x:i.transform[4],w:i.width,s:i.str})});
-    rows.sort((a,b)=>b.y-a.y).forEach(r=>{let s='',end=null;r.a.sort((a,b)=>a.x-b.x).forEach(i=>{s+=(end===null?'':i.x-end>8?'   ':i.x-end>1?' ':'')+i.s;end=i.x+i.w});out.push(s.trim())})}
-  doc.destroy();return out}
-/* only values that stand next to a known label are used — nothing is guessed */
-function pdfFields(lines){const raw={};lines.forEach((l,i)=>{const m=/^([^:]{2,32}?)\s*:\s*(.*)$/.exec(l)||/^(.{2,32}?)\s{3,}(.+)$/.exec(l);const k=keyOf('placement',m?m[1]:l);if(!k||raw[k])return;let v=m?m[2].trim():'';
-    if(!v){const nx=lines[i+1]||'';if(nx&&!/:/.test(nx)&&!keyOf('placement',nx))v=nx.trim()}if(v)raw[k]=v.replace(/\s{2,}/g,' ')});return raw}
-
 /* ---- values and checks ---- */
 const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
 function toDate(s){s=String(s).trim();const mk=(y,m,d)=>{const t=new Date(Date.UTC(y,m-1,d));return t.getUTCMonth()===m-1&&t.getUTCDate()===d?{v:t.toISOString().slice(0,10)}:null};let m;
@@ -7678,16 +7693,16 @@ function checkAll(b){const d=BD[b.kind],fs=d.fields(),seen=[];b.rows.forEach((r,
     if(v.start&&v.end&&v.end<v.start)e.end='End must be after the start';r.err=e;r.dup='';
     if(b.kind==='placement'){if(v.pos&&v.host&&v.start){const key=[fd(v.pos),fd(v.host),v.start].join('|');const K=x=>[fd(x.pos),fd(x.host),x.start].join('|');if([...PL_LIST.map(p=>({pos:p.pos,host:p.host,start:isoOf(p.start)})),...TR.plc.map(x=>x.v).filter(Boolean)].some(x=>K(x)===key))r.dup='Already in Placements';else{const s=seen.find(x=>x[0]===key);if(s)r.dup='Same as '+s[1]}seen.push([key,rowRef(r)])}}
     else{const p=dg(v.p);const list=b.kind==='lead'?S.leads:PAX,ph=x=>dg(b.kind==='lead'?phoneOf(x):x.phone);const h=(v.e||p.length>8)&&list.find(x=>(v.e&&fd(x.email)===v.e)||(p.length>8&&ph(x)===p));if(h)r.dup=`Already in ${d.ttl}: ${h.name}`;else{const s=seen.find(x=>(v.e&&x[0]===v.e)||(p.length>8&&x[1]===p));if(s)r.dup='Same as '+s[2]}if(v.e||p)seen.push([v.e,p,rowRef(r)])}
-    r.st=Object.keys(e).length?'fix':r.dup?'dup':'ready';r.inc=r.st!=='fix'&&(r.u??r.st==='ready')});
+    r.st=Object.keys(e).length?'fix':r.dup?'dup':r.pdf&&!r.ok&&Object.keys(r.chk).length?'chk':'ready';r.inc=r.pdf?!r.out&&r.st!=='fix'&&(!!r.ok||r.st==='ready'):r.st!=='fix'&&(r.u??r.st==='ready')});
   return b}
-const cnt=b=>({all:b.rows.length,ready:b.rows.filter(r=>r.st==='ready').length,fix:b.rows.filter(r=>r.st==='fix').length,dup:b.rows.filter(r=>r.st==='dup').length,inc:b.rows.filter(r=>r.inc).length});
+const cnt=b=>({all:b.rows.length,ready:b.rows.filter(r=>r.st==='ready').length,fix:b.rows.filter(r=>r.st==='fix').length,dup:b.rows.filter(r=>r.st==='dup').length,chk:b.rows.filter(r=>r.st==='chk').length,inc:b.rows.filter(r=>r.inc).length});
 const newRow=o=>Object.assign({v:{},note:{},from:{},err:{},dup:'',st:'fix'},o);
 
 /* ---- reading a set of files into one batch ---- */
 const BK={};let bkN=0;
 async function readFiles(files,text){const out={sheets:[],pdfs:[],bad:[]};
-  for(const f of files){try{const buf=await f.arrayBuffer();if(isPdf(f)){let lines=[],msg='';try{lines=await pdfLines(buf)}catch(e){if(e.message==='lib')throw e;msg=/password/i.test(e.name+e.message)?'This PDF is locked with a password':"This PDF can't be opened"}
-        const raw=pdfFields(lines);out.pdfs.push({f,raw,n:Object.keys(raw).length,msg:msg||(!lines.length?'No readable text in this PDF — it may be a scan':'')})}
+  for(const f of files){try{const buf=await f.arrayBuffer();if(isPdf(f)){let read=null,msg='';try{read=await pdfRead(buf)}catch(e){if(e.message==='lib')throw e;msg=/password/i.test(e.name+e.message)?'This PDF is locked with a password':"This PDF can't be opened"}
+        const found=read?pdfFind(read.cells):{};out.pdfs.push({f,read,found,n:Object.keys(found).length,msg:msg||(!read.cells.length?'This PDF is a scan — it has no text to read':'')})}
       else{const rows=/\.csv$/i.test(f.name)?csvRows(buf):await xlsxRows(buf);out.sheets.push({f,rows,tabs:rows.tabs||1})}}
     catch(e){if(e.message==='lib')throw e;out.bad.push(f.name)}}
   return out}
@@ -7703,7 +7718,7 @@ function mapPut(kind,o,k,val){val=String(val??'').trim();const sp=val.split(/\s+
   if(k==='_n'){putV(kind,o,'fn',sp[0]||'');putV(kind,o,'ln',sp.slice(1).join(' '))}
   else if(k==='_fn'||k==='_ln'){o[k]=val;putV(kind,o,'n',[o._fn,o._ln].filter(Boolean).join(' '))}
   else putV(kind,o,k,val)}
-function pdfBatch(pdfs){const b={kind:'placement',rows:[],files:pdfs.map(p=>p.f),cols:[],skip:0,cut:0,pdf:true};pdfs.forEach(p=>{const o=newRow({src:p.f,pdf:true,msg:p.msg||(!p.n?'No placement details found in this PDF':'')});Object.keys(p.raw).forEach(k=>putV('placement',o,k,p.raw[k]));b.rows.push(o)});return b}
+function pdfBatch(pdfs){return{kind:'placement',rows:pdfs.map(pdfRow),files:pdfs.map(p=>p.f),cols:[],skip:0,cut:0,pdf:true}}
 const srcLab=b=>{const n=b.files.length;return n===1?b.files[0].name:`${n} ${b.files.every(isPdf)?'PDF files':b.files.every(isSheet)?'sheets':'files'}`};
 
 /* ---- the conversation ---- */
@@ -7720,42 +7735,44 @@ function bulkRead(files,text){lastSend={files,text};const job=readFiles(files,te
     if(kinds.filter(Boolean).length>1){stream(m,`These files hold different records (${kinds.filter(Boolean).map(k=>BD[k]?.many||'people').join(' and ')}). Send one kind at a time, so you can review each list on its own.`,()=>finish(m,null,['Import from files']));return}
     if(o.pdfs.length&&!o.sheets.length&&!/placement/i.test(text)&&wantKind!=='placement'&&!o.pdfs.some(p=>p.n>1)){
       stream(m,`Got ${n>1?`<b>${n} files</b>`:`<b>${esc(files[0].name)}</b> (${fsz(files[0].size)})`}, but I don't see placement details in ${n>1?'them':'it'}. Tell me what you'd like me to do.`,()=>finish(m,null,['Add placements from these files','Summary for today']));return}
+    if(o.pdfs.length&&o.sheets.length){stream(m,`PDFs and sheets have different reviews. Send the PDFs and the ${o.sheets.length>1?'sheets':'sheet'} separately.`,()=>finish(m,null,['Import placements']));return}
     const kind=kinds.find(k=>k&&k!=='person');
     if(!kind){setBusy(null);stream(m,`I read <b>${esc(srcLab({files}))}</b>. One question before I show you the list.`,()=>{setBusy(null);engS('asking');finish(m,null,null);
       askSheet([{q:'What should I add from this sheet?',opts:['Leads','Participants','Placements']}],a=>{const k=/partic/i.test(a[0])?'participant':/place/i.test(a[0])?'placement':'lead';respond(['Matching the columns','Checking for duplicates'],m2=>bulkBuild(m2,o,k))},()=>respond(['Reading your message'],m2=>stream(m2,'No problem — nothing was added.',()=>finish(m2,null,['Read the files again'])),'asking'))});return}
     bulkBuild(m,o,kind)
   },()=>stream(m,`I couldn't open the PDF reader.`,()=>failMsg(m,"Couldn't read the files",'Nothing was added.',srcLab({files}),'Check your connection and try again.'))))}
-function bulkBuild(m,o,kind){wantKind='';const b=o.sheets.length?sheetBatch(o.sheets,kind):pdfBatch(o.pdfs);if(o.sheets.length&&o.pdfs.length){const p=pdfBatch(o.pdfs);b.rows.push(...p.rows);b.files.push(...p.files)}
+function bulkBuild(m,o,kind){wantKind='';const b=o.sheets.length?sheetBatch(o.sheets,kind):pdfBatch(o.pdfs);
   b.bad=o.bad;const d=BD[kind];
   if(!b.rows.length){stream(m,`<b>${esc(srcLab(b))}</b> has no rows under its header.`,()=>{add(m,emptyCard('No rows found',`Add one ${d.one} per row, then attach the file again.`,d.ic));finish(m,null,['Import from files'])});return}
   const pf=d.fields().find(f=>f.k==='prog'),miss=b.rows.filter(r=>!r.v.prog&&!r.note.prog).length;
-  if(pf.req&&miss){stream(m,`I found <b>${plu(d,b.rows.length)}</b>, but ${miss===b.rows.length?(miss>1?'none of them names':"it doesn't name"):`${miss} ${miss>1?"don't":"doesn't"} name`} a program.`,()=>{setBusy(null);finish(m,null,null);
+  if(pf.req&&miss&&!(b.pdf&&b.rows.length===1)){stream(m,`I found <b>${plu(d,b.rows.length)}</b>, but ${miss===b.rows.length?(miss>1?'none of them names':"it doesn't name"):`${miss} ${miss>1?"don't":"doesn't"} name`} a program.`,()=>{setBusy(null);finish(m,null,null);
     askSheet([{q:miss>1?`Which program are these ${miss} ${d.many} for?`:`Which program is this ${d.one} for?`,opts:pf.opts().slice(0,4)}],a=>{b.rows.forEach(r=>{if(!r.v.prog&&!r.note.prog)putV(kind,r,'prog',a[0])});respond(['Preparing the review'],m2=>bulkCard(m2,b))},()=>respond(['Preparing the review'],m2=>bulkCard(m2,b)))});return}
   bulkCard(m,b)}
 function bulkCard(m,b){checkAll(b);const id='b'+(++bkN);BK[id]=b;b.id=id;const d=BD[b.kind],c=cnt(b),x=[];
-  if(c.fix)x.push(`${c.fix} ${c.fix>1?'need':'needs'} fixing`);if(c.dup)x.push(`${c.dup} ${c.dup>1?'look':'looks'} like ${c.dup>1?'duplicates':'a duplicate'}`);
-  stream(m,`I found <b>${plu(d,c.all)}</b>. ${x.length?`${c.ready} ${c.ready===1?'is':'are'} ready, ${x.join(' and ')}.`:c.all>1?'All of them are ready.':'It is ready.'} Nothing is added until you confirm.`,()=>{
+  if(c.fix)x.push(`${c.fix} ${c.fix>1?'need':'needs'} fixing`);if(c.chk)x.push(`${c.chk} ${c.chk>1?'have':'has'} values to check`);if(c.dup)x.push(`${c.dup} ${c.dup>1?'look':'looks'} like ${c.dup>1?'duplicates':'a duplicate'}`);
+  stream(m,`I found <b>${plu(d,c.all)}</b>. ${x.length?c.all===1?(c.fix?`${Object.keys(b.rows[0].err).length>1?`${Object.keys(b.rows[0].err).length} fields need`:'One field needs'} you before I can add it.`:c.chk?'A few values are worth a look first.':'It looks like a duplicate.'):`${c.ready?`${c.ready} ${c.ready===1?'is':'are'} ready, `:''}${x.length>1?x.slice(0,-1).join(', ')+' and '+x[x.length-1]:x[0]}.`:c.all>1?'All of them are ready.':'It is ready.'} Nothing is added until you confirm.`,()=>{
     CK.bulk={ic:d.ic};waitCard(m,'bulk',`Add ${d.many} — ${srcLab(b)}`,`<div class="bk-in" data-bk="${id}"></div>`);bkDraw(b);scroll();save()})}
-const BST={ready:['Ready','ok'],fix:['Needs fixing','fix'],dup:['Duplicate','dup']};
+const BST={ready:['Ready','ok'],fix:['Needs fixing','fix'],dup:['Duplicate','dup'],chk:['To check','chk']};
 const bkPill=r=>`<span class="bk-p ${BST[r.st][1]}">${BST[r.st][0]}</span>`;
-const bkTell=r=>r.st==='fix'?(r.msg&&!Object.keys(r.v).some(k=>k!=='prog'&&r.v[k])?r.msg:Object.keys(r.err).length>1?`${Object.keys(r.err).length} fields to fix`:''):r.dup;
+const bkTell=r=>r.st==='fix'?(r.msg&&!Object.keys(r.v).some(k=>k!=='prog'&&r.v[k])?r.msg:Object.keys(r.err).length>1?`${Object.keys(r.err).length} fields to fix`:''):r.st==='chk'?`${Object.keys(r.chk).length} value${Object.keys(r.chk).length>1?'s':''} to check`:r.dup;
 const addLab=b=>{const n=cnt(b).inc;return n?`Add ${plu(BD[b.kind],n)}`:'Nothing to add yet'};
-function bkDraw(b){const el=body.querySelector(`[data-bk="${b.id}"]`);if(!el)return;const c=cnt(b),d=BD[b.kind],ord={fix:0,dup:1,ready:2},top=[...b.rows].sort((x,y)=>ord[x.st]-ord[y.st]).slice(0,3),out=c.all-c.inc;
-  el.innerHTML=`<div class="bk-n"><span class="ok"><b>${c.ready}</b>Ready</span><span class="${c.fix?'fix':''}"><b>${c.fix}</b>Needs fixing</span><span class="${c.dup?'dup':''}"><b>${c.dup}</b>Duplicate</span></div>
+function bkDraw(b){const el=body.querySelector(`[data-bk="${b.id}"]`);if(!el)return;const c=cnt(b),d=BD[b.kind],ord={fix:0,dup:1,chk:1,ready:2},top=[...b.rows].sort((x,y)=>ord[x.st]-ord[y.st]).slice(0,3),out=c.all-c.inc;
+  el.innerHTML=`<div class="bk-n" style="grid-template-columns:repeat(${b.pdf&&c.dup?4:3},1fr)"${c.all===1?' hidden':''}><span class="ok"><b>${c.ready}</b>Ready</span><span class="${c.fix?'fix':''}"><b>${c.fix}</b>Needs fixing</span>${b.pdf?`<span class="${c.chk?'dup':''}"><b>${c.chk}</b>To check</span>`:''}${!b.pdf||c.dup?`<span class="${c.dup?'dup':''}"><b>${c.dup}</b>Duplicate</span>`:''}</div>
    <ul class="lc-l">${top.map(r=>`<li><div class="lc-r st"><span class="lc-m"><b>${esc(d.name(r.v)||(r.pdf?r.src.name:'Row '+r.line))}</b><span>${esc(bkTell(r)||Object.values(r.err)[0]||d.meta(r.v)||'')}</span></span><span class="lc-x">${bkPill(r)}</span></div></li>`).join('')}</ul>
-   <button type="button" class="lc-open" data-bkopen><span>Review ${c.all>1?`all ${c.all}`:'the details'}</span>${vi('arrow',16)}</button>
-   ${out||b.bad?.length||b.cut||b.tabs||b.kind==='participant'?`<div class="tx-note">${[b.kind==='participant'&&c.inc?`${c.inc} invitation${c.inc>1?'s go':' goes'} out when you confirm.`:'',out?`${out} ${out>1?'stay':'stays'} out until you fix or include ${out>1?'them':'it'}.`:'',b.bad?.length?`Couldn't read: ${esc(b.bad.join(', '))}.`:'',b.cut?`Only the first ${ROW_MAX} rows are here — ${b.cut} more are in the file.`:'',b.tabs?'Only the first tab of the workbook was read.':''].filter(Boolean).join(' ')}</div>`:''}`;
-  el.querySelector('[data-bkopen]').onclick=()=>bkOpen(b);
-  const ok=el.closest('.tx-conf')?.querySelector('[data-ok]');if(ok&&ok.textContent!=='Saving…'){ok.textContent=addLab(b);ok.disabled=!c.inc}}
+   ${c.inc?`<button type="button" class="lc-open" data-bkopen><span>Review ${c.all>1?`all ${c.all}`:'the details'}</span>${vi('arrow',16)}</button>`:''}
+   ${out||b.bad?.length||b.cut||b.tabs||b.kind==='participant'?`<div class="tx-note">${[b.kind==='participant'&&c.inc?`${c.inc} invitation${c.inc>1?'s go':' goes'} out when you confirm.`:'',out&&c.inc?`${out} ${out>1?'stay':'stays'} out until you review ${out>1?'them':'it'}.`:'',b.bad?.length?`Couldn't read: ${esc(b.bad.join(', '))}.`:'',b.cut?`Only the first ${ROW_MAX} rows are here — ${b.cut} more are in the file.`:'',b.tabs?'Only the first tab of the workbook was read.':''].filter(Boolean).join(' ')}</div>`:''}`;
+  const op=el.querySelector('[data-bkopen]');if(op)op.onclick=()=>bkOpen(b);
+  const ok=el.closest('.tx-conf')?.querySelector('[data-ok]');if(ok&&ok.textContent!=='Saving…'){ok.textContent=c.inc?addLab(b):'Review '+(c.all>1?plu(d,c.all):'and fix');ok.disabled=false}}
 
 /* ---- the review: every row in the system's table style, editable before anything is saved ---- */
 let bkF='all';
-function bkOpen(b){bkF='all';const d=BD[b.kind],un=b.cols.filter(c=>!c.k).length;
-  const m=tiaMod({title:`Review ${d.many}`,sub:`${esc(srcLab(b))} · nothing is added until you confirm`,cls:'bk-md',live:1,body:`<div class="bk-bar"><div class="bk-tabs" role="tablist"></div>${b.cols.length?`<button type="button" class="btn btn-w h-9 px-3 !text-sm" id="bkCols" aria-expanded="false">Columns${un?` · ${un} not matched`:''}</button>`:''}</div><div class="bk-map" hidden></div><div class="tbl-wrap bk-tw"></div>`,foot:`<span class="bk-sum" role="status"></span><button type="button" class="btn btn-w h-10 px-4" data-bkx>Back to chat</button><button type="button" class="btn btn-p h-10 px-4" data-bkgo></button>`,onClose:()=>{bkDraw(b);save()}});
+const bkEsc=(m,shut)=>{const esk=e=>{if(!m.isConnected){document.removeEventListener('keydown',esk,true);return}if(e.key!=='Escape')return;e.preventDefault();e.stopImmediatePropagation();if(q$('.popover'))closePop();else shut()};document.addEventListener('keydown',esk,true)};
+let bkAll=false;
+function bkOpen(b){if(b.pdf)return pdfOpen(b);const c0=cnt(b);bkF=c0.fix?'fix':c0.dup?'dup':'all';bkAll=false;const d=BD[b.kind],un=b.cols.filter(c=>!c.k).length;
+  const m=tiaMod({title:`Review ${d.many}`,sub:`${esc(srcLab(b))} · nothing is added until you confirm`,cls:'bk-md',live:1,body:`<div class="bk-bar"><div class="bk-tabs" role="tablist"></div><span class="bk-sp"></span><button type="button" class="btn btn-w h-9 px-3 !text-sm" id="bkMore" hidden></button>${b.cols.length?`<button type="button" class="btn btn-w h-9 px-3 !text-sm" id="bkCols" aria-expanded="false">Columns${un?` · ${un} not matched`:''}</button>`:''}</div><div class="bk-map" hidden></div><div class="tbl-wrap bk-tw"></div>`,foot:`<span class="bk-sum" role="status"></span><button type="button" class="btn btn-w h-10 px-4" data-bkx>Back to chat</button><button type="button" class="btn btn-p h-10 px-4" data-bkgo></button>`,onClose:()=>{bkDraw(b);save()}});
   const shut=()=>{closePop();tiaModX();bkDraw(b);save()};
   m.querySelector('[data-bkx]').onclick=shut;m.querySelector('[data-bkgo]').onclick=()=>{shut();body.querySelector(`[data-bk="${b.id}"]`)?.closest('.tx-conf')?.querySelector('[data-ok]')?.click()};
-  /* Esc closes the open menu first, then the review — never Tia itself, even when the focus was lost */
-  const esk=e=>{if(!m.isConnected){document.removeEventListener('keydown',esk,true);return}if(e.key!=='Escape')return;e.preventDefault();e.stopImmediatePropagation();if(q$('.popover'))closePop();else shut()};document.addEventListener('keydown',esk,true);
+  bkEsc(m,shut); /* Esc closes the open menu first, then the review — never Tia itself */
   const cb=m.querySelector('#bkCols');if(cb)cb.onclick=()=>{const p=m.querySelector('.bk-map');p.hidden=!p.hidden;cb.setAttribute('aria-expanded',!p.hidden)};
   bkMap(m,b);bkTable(m,b)}
 function bkMap(m,b){const p=m.querySelector('.bk-map'),fs=BD[b.kind].fields(),NO="Don't import",lab=k=>k==='_n'?'Full name':k==='_fn'?'First name':k==='_ln'?'Last name':fs.find(f=>f.k===k)?.l||NO;if(!b.cols.length)return;
@@ -7767,7 +7784,8 @@ function bkTabs(m,b){const c=cnt(b),T=[['all','All',c.all],['ready','Ready',c.re
   t.innerHTML=T.map(x=>`<button type="button" role="tab" data-tico="1" aria-selected="${bkF===x[0]}" data-t="${x[0]}">${x[1]}<b>${x[2]}</b></button>`).join('');t.querySelectorAll('button').forEach(x=>x.onclick=()=>{bkF=x.dataset.t;bkTable(m,b);t.querySelector('[aria-selected=true]').focus()});
   m.querySelector('.bk-sum').textContent=`${c.inc} of ${c.all} will be added`;const g=m.querySelector('[data-bkgo]');g.textContent=addLab(b);g.disabled=!c.inc}
 const bkW={prog:230,pos:220,host:190,e:240,n:200,loc:180,ex:220,ptype:150,gen:130,eng:190,start:170,end:170,dl:170};
-function bkTable(m,b){bkTabs(m,b);const d=BD[b.kind],fs=d.fields(),W=m.querySelector('.bk-tw'),L=b.rows.map((r,i)=>[r,i]).filter(([r])=>bkF==='all'||r.st===bkF);
+function bkTable(m,b){bkTabs(m,b);const d=BD[b.kind],fA=d.fields(),fs=bkAll?fA:fA.filter(f=>f.req||b.rows.some(r=>r.v[f.k]||r.err[f.k]||r.note[f.k])),W=m.querySelector('.bk-tw'),L=b.rows.map((r,i)=>[r,i]).filter(([r])=>bkF==='all'||r.st===bkF);
+  const mb=m.querySelector('#bkMore'),hid=fA.length-fA.filter(f=>f.req||b.rows.some(r=>r.v[f.k]||r.err[f.k]||r.note[f.k])).length;mb.hidden=!hid;mb.textContent=bkAll?'Hide empty fields':`Show ${hid} empty field${hid>1?'s':''}`;mb.onclick=()=>{bkAll=!bkAll;bkTable(m,b)};
   if(!L.length){W.innerHTML=`<div class="bk-none">${emptyCard(bkF==='fix'?'Nothing to fix':bkF==='dup'?'No duplicates':'No ready rows',bkF==='ready'?'Fix a row and it moves here.':'Every row passed this check.',d.ic)}</div>`;return}
   const w=[56,150,170,...fs.map(f=>bkW[f.k]||170)];
   W.innerHTML=`<table class="tbl" style="min-width:${w.reduce((a,x)=>a+x,0)}px"><colgroup>${w.map(x=>`<col style="width:${x}px">`).join('')}</colgroup><thead><tr><th><span class="sr-only">Include</span></th><th><div class="th-in"><span class="cell">Status</span></div></th><th><div class="th-in"><span class="cell">${b.rows.some(r=>r.pdf)?'File':'Row'}</span></div></th>${fs.map(f=>`<th><div class="th-in"><span class="cell">${esc(f.l.replace(' (optional)',''))}${f.req?' <span class="tx-req">*</span>':''}</span></div></th>`).join('')}</tr></thead><tbody>${L.map(([r,i])=>`<tr data-r="${i}"><td class="bk-ck"><input type="checkbox" class="ck" aria-label="Add row ${i+1}"></td><td class="bk-st"></td><td class="bk-src">${r.pdf?`<button type="button" class="tx-lnk" data-pdf data-tip="Open the PDF">${esc(r.src.name)}</button>`:`<span class="cell">Row ${r.line}</span>${b.files.length>1?`<small>${esc(r.src.name)}</small>`:''}`}</td>${fs.map(f=>`<td class="bk-c" data-k="${f.k}">${f.t==='dd'?`<button type="button" class="sel-btn" aria-haspopup="menu" aria-label="${esc(f.l)}, row ${i+1}"><span></span>${ic('chevD',16)}</button>`:`<input class="inp" data-noph type="${f.t==='date'?'date':'text'}" maxlength="${f.t==='area'?500:80}" aria-label="${esc(f.l)}, row ${i+1}">`}<em></em></td>`).join('')}</tr>`).join('')}</tbody></table>`;
@@ -7779,20 +7797,140 @@ function bkTable(m,b){bkTabs(m,b);const d=BD[b.kind],fs=d.fields(),W=m.querySele
     const p=tr.querySelector('[data-pdf]');if(p)p.onclick=()=>{r.url=r.url||URL.createObjectURL(r.src);window.open(r.url,'_blank','noopener')}});
   bkPaint(m,b)}
 /* repaint in place, so typing and Tab never lose their field */
-function bkPaint(m,b){bkTabs(m,b);const fs=BD[b.kind].fields();m.querySelectorAll('tr[data-r]').forEach(tr=>{const r=b.rows[+tr.dataset.r],ck=tr.querySelector('.ck');ck.checked=r.inc;ck.disabled=r.st==='fix';tr.classList.toggle('off',!r.inc&&r.st!=='fix');
+function bkPaint(m,b){bkTabs(m,b);const fs=BD[b.kind].fields().filter(f=>m.querySelector(`.bk-tw [data-k="${f.k}"]`));m.querySelectorAll('tr[data-r]').forEach(tr=>{const r=b.rows[+tr.dataset.r],ck=tr.querySelector('.ck');ck.checked=r.inc;ck.disabled=r.st==='fix';tr.classList.toggle('off',!r.inc&&r.st!=='fix');
     tr.querySelector('.bk-st').innerHTML=bkPill(r)+(bkTell(r)?`<small>${esc(bkTell(r))}</small>`:'');
     fs.forEach(f=>{const td=tr.querySelector(`[data-k="${f.k}"]`),e=r.err[f.k],s=td.querySelector('button>span'),h=r.from[f.k]&&`From “${r.from[f.k]}”`;td.classList.toggle('bad',!!e);if(s)s.textContent=r.v[f.k]||(f.req?'Select':'—');const em=td.querySelector('em');em.textContent=e||h||'';const c=td.querySelector('input,button');e?c.setAttribute('aria-invalid','true'):c.removeAttribute('aria-invalid')})})}
+
+/* ---------- v1.12 (24 Dec 14:33, Saeed): a PDF is reviewed next to itself — the document on the left, a short form on the right,
+   one file at a time. Sheets keep the table. [OUT OF SCOPE – suggestion, approved 14:33] ---------- */
+const PSYN={prog:['programtype','programoption'],pos:['jobposition','positionname','positiontitle','occupation','jobname','titleofposition'],ptype:['typeofemployment','typeofposition','employmentstatus','schedule'],
+  start:['jobstartdate','employmentstartdate','workstartdate','startingdate','firstdayofwork','firstday','estimatedstartdate','earlieststartdate','begindate','beginningdate'],end:['jobenddate','employmentenddate','workenddate','endingdate','lastdayofwork','lastday','estimatedenddate','latestenddate','completiondate'],
+  eng:['englishlevelrequired','requiredenglishlevel','englishrequirement','minimumenglishlevel','englishproficiency'],gen:['genderrequirement'],host:['hostemployername','employername','companyname','hostcompanyname','nameofemployer','nameofcompany','businessname','legalname'],
+  loc:['jobsite','worksite','worksiteaddress','jobsiteaddress','siteofactivity','address','joblocation','employeraddress','companyaddress','placeofwork'],dl:['applyby','applicationdeadlinedate'],ex:['additionalinformation','otherinformation','benefits']};
+const PWEAK=new Set(['from','to','start','end','job','role','english','city','address','schedule','title','company','notes','legalname','employeraddress','companyaddress']);
+const PHR={pos:['jobtitle','positiontitle'],ptype:['employmenttype','positiontype'],start:['startdate'],end:['enddate'],host:['hostcompany','hostemployer','employername','companyname'],loc:['worklocation','joblocation','worksite'],eng:['englishlevel'],dl:['applicationdeadline']};
+/* label → {k, weak}. weak = a loose match, the value is shown as "check this" */
+function labOf(s){s=String(s||'').replace(/[:*•]+\s*$/,'').trim();if(!s||s.length>48||s.split(/\s+/).length>6)return null;const n=nk(s);if(!n)return null;const A=BD.placement.syn;
+  for(const k in A)if(A[k].includes(n)||(PSYN[k]||[]).includes(n))return{k,weak:PWEAK.has(n),lab:s};
+  for(const k in PHR)if(PHR[k].some(p=>n.includes(p)))return{k,weak:true,lab:s};return null}
+async function pdfRead(buf){const L=await loadPdf(),doc=await L.getDocument({data:new Uint8Array(buf),isEvalSupported:false}).promise,cells=[];
+  for(let p=1;p<=Math.min(doc.numPages,10);p++){const pg=await doc.getPage(p),vp=pg.getViewport({scale:1}),fr=(x1,y1,x2,y2)=>{const a=vp.convertToViewportPoint(x1,y1),b=vp.convertToViewportPoint(x2,y2);return{l:Math.min(a[0],b[0])/vp.width,t:Math.min(a[1],b[1])/vp.height,w:Math.abs(a[0]-b[0])/vp.width,h:Math.abs(a[1]-b[1])/vp.height}};
+    const its=(await pg.getTextContent()).items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str,x:i.transform[4],y:i.transform[5],w:i.width,h:Math.hypot(i.transform[2],i.transform[3])||i.height||10}));
+    (await pg.getAnnotations()).forEach(a=>{const v=a.fieldValue,s=a.fieldType==='Tx'?v:a.fieldType==='Ch'?[].concat(v||[])[0]:'';if(s&&String(s).trim())its.push({s:String(s).trim(),x:a.rect[0]+2,y:a.rect[1]+3,w:a.rect[2]-a.rect[0]-4,h:Math.min(12,a.rect[3]-a.rect[1]),fld:a.fieldName||'x'})});
+    const rows=[];its.sort((a,b)=>b.y-a.y).forEach(i=>{let r=rows.find(r=>Math.abs(r.y-i.y)<Math.max(2.5,i.h*.3));if(!r)rows.push(r={y:i.y,a:[]});r.a.push(i)});
+    rows.forEach(r=>{let c=null;r.a.sort((a,b)=>a.x-b.x).forEach(i=>{const g=c?i.x-(c.x+c.w):0;if(c&&!i.fld&&!c.fld&&g<i.h*.9){c.s+=(g>i.h*.12&&!/\s$/.test(c.s)&&!/^\s/.test(i.s)?' ':'')+i.s;c.w=i.x+i.w-c.x;c.h=Math.max(c.h,i.h)}else{c={...i,p};cells.push(c)}})});
+    cells.filter(c=>c.p===p&&!c.box).forEach(c=>{c.s=c.s.replace(/\s+/g,' ').trim();c.box=fr(c.x,c.y-c.h*.28,c.x+c.w,c.y+c.h*.95)})}
+  return{doc,cells}}
+/* every value keeps the place it was read from; two different values for one field are both kept */
+function pdfFind(cells){const out={},put=(l,raw,c)=>{raw=String(raw||'').replace(/^[\s:–-]+/,'').trim();if(!raw||/^_+$/.test(raw))return;(out[l.k]=out[l.k]||[]).push({raw:raw.slice(0,160),c,weak:l.weak,lab:l.lab})};
+  const isLab=c=>!c.fld&&(!!labOf(c.s)||/:\s*$/.test(c.s));
+  cells.forEach(c=>{if(c.fld){const l=labOf(c.fld.split('.').pop().replace(/\[\d+\]/g,'').replace(/[_-]+|(?<=[a-z])(?=[A-Z])/g,' '));if(l)put(l,c.s,c);return}
+    /* "Label: value", also several pairs on one line */
+    const cuts=[];for(const m of c.s.matchAll(/:(?!\d\d)/g)){const w=c.s.slice(cuts.length?cuts[cuts.length-1].v:0,m.index).trim().split(' ');let hit=null;for(let n=Math.min(6,w.length);n>0&&!hit;n--){const t=w.slice(-n).join(' '),l=labOf(t);if(l&&!l.weak)hit={l,t}}if(!hit){const t=w.join(' '),l=/\d/.test(t)?null:labOf(t);if(l)hit={l,t}}if(hit)cuts.push({l:hit.l,at:c.s.lastIndexOf(hit.t,m.index),v:m.index+1})}
+    let open=null;cuts.forEach((x,i)=>{const v=c.s.slice(x.v,cuts[i+1]?cuts[i+1].at:undefined).trim();if(v)put(x.l,v,c);else open=x.l});
+    const l=open||(!cuts.length?labOf(c.s):null);if(!l)return;
+    const mid=c.y,rt=cells.filter(o=>o.p===c.p&&o!==c&&Math.abs(o.y-mid)<Math.max(4,c.h*.6)&&o.x>c.x+c.w-2).sort((a,b)=>a.x-b.x)[0];
+    const dn=cells.filter(o=>o.p===c.p&&o.y<c.y-2&&c.y-o.y<c.h*3.2&&o.x<c.x+c.w&&o.x+o.w>c.x-4).sort((a,b)=>b.y-a.y)[0];
+    /* a header row (3+ cells, no colon): the value is under the label, not beside it */
+    const hdr=rt&&!/:$/.test(c.s)&&dn&&Math.abs(dn.x-c.x)<4&&cells.filter(o=>o.p===c.p&&Math.abs(o.y-c.y)<4).length>2;
+    if(rt&&!hdr&&!isLab(rt)){put(l,rt.s,rt);return}
+    if(dn&&!isLab(dn))put({...l,weak:l.weak||!/:$/.test(c.s)},dn.s,dn)});
+  return out}
+/* dates: ranges, US and day-first; the other dates in the same PDF decide the order when one is unclear */
+const D_RX=/(\d{4}-\d{1,2}-\d{1,2})|(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{4}|\d{2})(?!\d)|(\d{1,2})(?:st|nd|rd|th)?[\s-]+(?:of\s+)?(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?[\s-]+(\d{4})|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/gi;
+function datesIn(s,ord){const iso=(y,m,d)=>{y=+y<100?2000+ +y:+y;const t=new Date(Date.UTC(y,m-1,d));return t.getUTCMonth()===m-1&&t.getUTCDate()===+d?t.toISOString().slice(0,10):''},M=x=>MON.indexOf(x.slice(0,3).toLowerCase())+1;
+  return[...String(s).matchAll(D_RX)].map(m=>{if(m[1]){const[y,a,b]=m[1].split('-');return{v:iso(y,+a,+b)}}if(m[2]){const a=+m[2],b=+m[3],dm=iso(m[4],b,a),md=iso(m[4],a,b);if(a>12)return{v:dm,o:'dm'};if(b>12)return{v:md,o:'md'};if(a===b)return{v:dm};return ord?{v:ord==='md'?md:dm,g:ord}:{amb:[dm,md]}}
+    return{v:m[6]?iso(m[7],M(m[6]),+m[5]):iso(m[10],M(m[8]),+m[9])}}).filter(x=>x.v||x.amb)}
+const hostNm=s=>{const m=/\bd\s*\/?\s*b\s*\/?\s*a\b\.?\s*(.+)$/i.exec(s);return(m?m[1]:s).trim()};
+/* one found value → the field, with a reason when the admin should look at it */
+function pdfPut(r,k,c,fromClick){const f=BD.placement.fields().find(x=>x.k===k),raw=c.raw;r.chk=r.chk||{};r.alt=r.alt||{};r.at=r.at||{};delete r.chk[k];delete r.alt[k];delete r.note[k];delete r.from[k];r.at[k]=c.c||null;
+  if(f.t==='date'){const ds=datesIn(raw,r.ord),d=k==='end'?ds[ds.length-1]:ds[0];if(!d){r.v[k]='';r.note[k]=`“${raw.slice(0,40)}” is not a full date — pick it`;return}
+    if(d.amb){r.v[k]='';r.note[k]='This date can be read two ways';r.alt[k]=d.amb.filter(Boolean).map(v=>({v,l:fmtD(v)}));return}
+    r.v[k]=d.v;if(ds.length>1)r.chk[k]=`The PDF gives a range: ${raw.slice(0,60)}`;else if(d.g)r.chk[k]=`Read as ${d.g==='md'?'month / day':'day / month'}, like the other dates in this PDF`}
+  else if(k==='host'){const nm=hostNm(raw);putV('placement',r,k,raw);if(!r.v[k]&&nm!==raw)putV('placement',r,k,nm);if(!r.v[k]){r.note[k]=`“${nm.slice(0,60)}” is not in your host companies`;r.alt[k]=[{v:nm.slice(0,80),l:`Add “${nm.slice(0,40)}” as new`,nw:1}]}else if(r.from[k])r.chk[k]=`The PDF says “${raw.slice(0,60)}”`}
+  else if(f.t==='dd'){putV('placement',r,k,raw);
+    if(!r.v[k]){const h=f.opts().filter(o=>o!=='Any'&&fd(raw).replace(/[^a-z]+/g,' ').split(' ').join(' ').includes(fd(o).replace(/[^a-z]+/g,' ')));const g=h.sort((x,y)=>y.length-x.length)[0];if(g&&h.every(o=>fd(g).includes(fd(o)))){r.v[k]=g;delete r.note[k];r.chk[k]=`The PDF says “${raw.slice(0,60)}”`}}
+    if(!r.v[k]&&!f.req){delete r.note[k];r.chk[k]=`The PDF says “${raw.slice(0,60)}” — pick an option or leave it empty`}}
+  else r.v[k]=raw.slice(0,f.t==='area'?500:80);
+  if(c.weak&&!fromClick&&r.v[k]&&!r.chk[k])r.chk[k]=`Read next to “${c.lab}”`}
+function pdfRow(p){const o=newRow({src:p.f,pdf:true,read:p.read,msg:p.msg||'',chk:{},alt:{},at:{}});
+  const os=new Set(datesIn((p.read?.cells||[]).map(c=>c.s).join(' \n ')).map(d=>d.o).filter(Boolean));o.ord=os.size===1?[...os][0]:'';
+  Object.entries(p.found).forEach(([k,L])=>{const s=[...L].sort((a,b)=>(a.weak?1:0)-(b.weak?1:0)),c=s[0];pdfPut(o,k,c);
+    const seen=new Set([fd(c.raw)]),oth=s.slice(1).filter(x=>!x.weak&&!seen.has(fd(x.raw))&&seen.add(fd(x.raw))).slice(0,3);
+    if(oth.length&&!o.alt[k]){o.alt[k]=oth.map(x=>({c:x,l:x.raw.slice(0,40)}));if(o.v[k])o.chk[k]='The PDF has more than one value for this'}});
+  if(!p.msg&&!Object.keys(p.found).length)o.msg='No placement details found';return o}
+
+/* ---- the review ---- */
+const pvDone=r=>r.out||r.inc;
+const fldErr=(r,k)=>r.err[k]||'';
+function pdfOpen(b){const rows=b.rows,one=rows.length===1;let cur=Math.max(0,rows.findIndex(r=>!pvDone(r))),act='',tok=0,zoom=1,openMore=false;
+  const m=tiaMod({title:one?'Review placement':'Review placements',sub:'&nbsp;',cls:'bk-md pr-md',live:1,body:`${one?'':'<div class="pr-files" role="tablist" aria-label="Files"></div>'}<div class="pr-sw" role="tablist"><button type="button" role="tab" data-tico="1" data-w="form" aria-selected="true">Details</button><button type="button" role="tab" data-tico="1" data-w="doc" aria-selected="false">PDF</button></div><div class="pr-g" data-w="form"><section class="pr-doc" aria-label="The PDF"><div class="pr-pages" tabindex="0"></div><div class="pr-z"><button type="button" data-z="-1" aria-label="Zoom out">−</button><span></span><button type="button" data-z="1" aria-label="Zoom in">+</button></div></section><form class="pr-form" novalidate></form></div>`,foot:`<span class="bk-sum" role="status"></span><button type="button" class="btn btn-w h-10 px-4" data-out></button><button type="button" class="btn btn-p h-10 px-4" data-ok2></button>`,onClose:()=>{bkDraw(b);save()}});
+  const $m=s=>m.querySelector(s),P=$m('.pr-pages'),Fm=$m('.pr-form'),shut=()=>{tok++;closePop();tiaModX();bkDraw(b);save()};
+  bkEsc(m,shut);Fm.onsubmit=e=>{e.preventDefault()};
+  m.querySelectorAll('.pr-sw button').forEach(x=>x.onclick=()=>{$m('.pr-g').dataset.w=x.dataset.w;m.querySelectorAll('.pr-sw button').forEach(y=>y.setAttribute('aria-selected',y===x));if(x.dataset.w==='doc')doc()});
+  const go=i=>{cur=i;act='';zoom=1;openMore=false;form();doc();paint()};
+  const nextOpen=()=>{for(let i=1;i<=rows.length;i++){const j=(cur+i)%rows.length;if(!pvDone(rows[j]))return j}return -1};
+  /* right side: what needs the admin first; the order is fixed while the file is open so nothing jumps under the cursor */
+  function form(){const r=rows[cur],fs=BD.placement.fields(),G={fix:[],chk:[],ok:[],no:[]};
+    fs.forEach(f=>{const e=fldErr(r,f.k);(e||(f.k==='start'&&r.err.end&&r.v.end)?G.fix:r.chk[f.k]&&!r.ok?G.chk:r.v[f.k]?G.ok:G.no).push(f)});
+    const H=f=>`<div class="tx-fld pr-f" data-k="${f.k}"><span class="pr-l" id="prl-${f.k}">${esc(f.l.replace(' (optional)',''))}${f.req?' <span class="tx-req">*</span>':''}</span>${f.t==='dd'?`<button type="button" class="sel-btn" aria-haspopup="menu" aria-labelledby="prl-${f.k}"><span></span>${ic('chevD',16)}</button>`:f.t==='area'?`<textarea class="inp" data-noph maxlength="500" aria-labelledby="prl-${f.k}"></textarea>`:`<input class="inp" data-noph type="${f.t==='date'?'date':'text'}" maxlength="80" aria-labelledby="prl-${f.k}">`}<em></em><div class="pr-alt"></div></div>`;
+    const S=(t,n,L,c)=>L.length?`<h4 class="${c}">${t}<b>${n}</b></h4>${L.map(H).join('')}`:'';
+    Fm.innerHTML=(r.msg?`<div class="pr-msg">${vi('warn',18)}<span><b>${esc(r.msg)}</b>${r.read?'Type what you see in the PDF on the left.':'Fill the details by hand, or leave this file out.'}</span></div>`:'')+(r.dup?`<div class="pr-msg dup">${vi('warn',18)}<span><b>${esc(r.dup)}</b>Same position, host company and start date.</span></div>`:'')
+      +S('Needs your input',G.fix.length,G.fix,'fix')+S('Check these',G.chk.length,G.chk,'chk')+S('Read from the PDF',G.ok.length,G.ok,'ok')
+      +(G.no.length?`<button type="button" class="pr-more" aria-expanded="${openMore}"><span>Optional · not in the PDF</span><b>${G.no.length}</b>${ic('chevD',16)}</button><div class="pr-no"${openMore?'':' hidden'}>${G.no.map(H).join('')}</div>`:'');
+    const mb=Fm.querySelector('.pr-more');if(mb)mb.onclick=()=>{openMore=!openMore;mb.setAttribute('aria-expanded',openMore);Fm.querySelector('.pr-no').hidden=!openMore};
+    fs.forEach(f=>{const el=Fm.querySelector(`.pr-f[data-k="${f.k}"]`),i=el.querySelector('input,textarea'),x=el.querySelector('.sel-btn');
+      if(i){i.value=r.v[f.k]||'';i.onchange=()=>setV(f.k,i.value.trim())}
+      else x.onclick=()=>openMenu(x,[...(f.req?[]:['—']),...f.opts()],v=>{setV(f.k,v==='—'?'':v);x.focus()},{cur:r.v[f.k]||'—',fit:true,field:f.l,...(f.k==='host'?{create:1,search:true}:{})});
+      el.addEventListener('focusin',()=>focusF(f.k))});
+    paint();Fm.scrollTop=0;const first=[...G.fix,...G.chk][0];setTimeout(()=>{if(m.isConnected&&rows[cur]===r&&first)Fm.querySelector(`[data-k="${first.k}"] :is(input,textarea,.sel-btn)`)?.focus({preventScroll:true})},60)}
+  function setV(k,v){const r=rows[cur];if(r.v[k]===v&&!r.note[k])return;r.v[k]=v;delete r.note[k];delete r.chk[k];delete r.from[k];if(k==='start'||k==='end'){delete r.chk.start;delete r.chk.end}r.ok=false;checkAll(b);paint()}
+  function useC(k,c,click){const r=rows[cur],f=BD.placement.fields().find(x=>x.k===k);pdfPut(r,k,c,click);if(f.t!=='date'&&f.t!=='dd')r.alt[k]=null;const i=Fm.querySelector(`[data-k="${k}"] :is(input,textarea)`);if(i){i.value=r.v[k]||'';i.dispatchEvent(new Event('change',{bubbles:true}))}r.ok=false;checkAll(b);paint();marks()}
+  function focusF(k){if(act===k)return;act=k;marks();const x=P.querySelector('.pr-m.on');if(x){const a=x.getBoundingClientRect(),c=P.getBoundingClientRect();if(a.top<c.top+20||a.bottom>c.bottom-20)P.scrollTo({top:P.scrollTop+a.top-c.top-c.height/3,behavior:RMx()?'auto':'smooth'})}hintT()}
+  function hintT(){const r=rows[cur];const f=BD.placement.fields().find(x=>x.k===act);const h=P.querySelector('.pr-tip');if(h)h.textContent=!r.read?.cells.length?'':f&&f.k?`Click any text in the PDF to use it for ${f.l.replace(' (optional)','')}`:'Pick a field, then click text in the PDF to use it'}
+  function paint(){const r=rows[cur],fs=BD.placement.fields();$m('.tx-mh p').textContent=(one?'':`${cur+1} of ${rows.length} · `)+r.src.name;
+    fs.forEach(f=>{const el=Fm.querySelector(`.pr-f[data-k="${f.k}"]`);if(!el)return;const e=fldErr(r,f.k),c=!r.ok&&r.chk[f.k]||'',nw=f.k==='host'&&r.v.host&&!HOSTS.includes(r.v.host);el.classList.toggle('bad',!!e);el.classList.toggle('ask',!e&&!!c);el.querySelector('em').textContent=e||c||(nw?'New host company — it is added with the placement':'');const s=el.querySelector('.sel-btn>span');if(s)s.textContent=r.v[f.k]||(f.req?'Select':'—');
+      const ct=el.querySelector('input,textarea,.sel-btn');e?ct.setAttribute('aria-invalid','true'):ct.removeAttribute('aria-invalid');
+      const A=(r.alt[f.k]||[]).filter(a=>(a.v||'')!==r.v[f.k]&&a.l!==r.v[f.k]),bx=el.querySelector('.pr-alt');bx.innerHTML=(e||c)?A.map((a,i)=>`<button type="button" data-a="${i}">${esc(a.l)}</button>`).join('')+(!e&&c&&r.v[f.k]?'<button type="button" class="y" data-y>Looks right</button>':''):'';
+      bx.querySelectorAll('[data-a]').forEach(z=>z.onclick=()=>{const a=A[+z.dataset.a];if(a.c){const keep=[...(r.alt[f.k]||[]),{c:{raw:r.v[f.k],c:r.at[f.k]},l:r.v[f.k]}];useC(f.k,a.c,1);r.alt[f.k]=keep}else{const i=el.querySelector('input');if(i){i.value=a.v;i.dispatchEvent(new Event('change',{bubbles:true}))}setV(f.k,a.v)}});
+      const y=bx.querySelector('[data-y]');if(y)y.onclick=()=>{delete r.chk[f.k];checkAll(b);paint()}});
+    const F=$m('.pr-files');if(F){F.innerHTML=rows.map((x,i)=>{const s=x.out?['Left out','out']:x.inc?['Ready','ok']:BST[x.st];return `<button type="button" role="tab" data-tico="1" aria-selected="${i===cur}" data-i="${i}"><i class="${s[1]}">${x.inc?vi('tick',12):''}</i><span><b>${esc(x.v.pos||x.src.name)}</b><small>${s[0]}</small></span></button>`}).join('');F.querySelectorAll('button').forEach(z=>z.onclick=()=>go(+z.dataset.i));F.querySelector('[aria-selected=true]').scrollIntoView({block:'nearest',inline:'nearest'})}
+    const c=cnt(b),nx=nextOpen(),left=rows.filter(x=>!pvDone(x)).length,ok=$m('[data-ok2]'),ot=$m('[data-out]');
+    ot.textContent=one?'Back to chat':r.out?'Include it again':'Leave out';
+    const nf=Object.keys(r.err).length;$m('.bk-sum').textContent=nf?`${nf} field${nf>1?'s':''} still ${nf>1?'need':'needs'} you`:one?'':left?`${rows.length-left} of ${rows.length} files reviewed`:`${c.inc} of ${rows.length} will be added`;
+    if(one){ok.textContent=r.dup?'Add anyway':'Add placement';ok.disabled=r.st==='fix'}
+    else if(!pvDone(r)){ok.textContent=(r.dup?'Add anyway':'Approve')+(left>1?' and next':'');ok.disabled=r.st==='fix'}
+    else if(nx>=0){ok.textContent='Next file';ok.disabled=false}
+    else{ok.textContent=addLab(b);ok.disabled=!c.inc}}
+  const send=()=>{shut();body.querySelector(`[data-bk="${b.id}"]`)?.closest('.tx-conf')?.querySelector('[data-ok]')?.click()};
+  $m('[data-ok2]').onclick=()=>{const r=rows[cur];document.activeElement?.blur?.();if(!r.out&&r.st==='fix'){paint();return}
+    if(!pvDone(r)){r.ok=true;checkAll(b);sfx('tick');if(one)return send();const n=nextOpen();if(n>=0)go(n);else{form();paint()}return}
+    if(one)return send();const n=nextOpen();n>=0?go(n):send()};
+  $m('[data-out]').onclick=()=>{if(one)return shut();const r=rows[cur];r.out=!r.out;if(!r.out)r.ok=false;checkAll(b);const n=r.out?nextOpen():-1;n>=0?go(n):paint()};
+  /* left side: the pages, with the places the values came from */
+  async function doc(){const r=rows[cur],t=++tok;P.scrollTop=0;$m('.pr-z').hidden=!r.read;if(!r.read){P.innerHTML=`<div class="pr-none">${emptyCard(r.msg||"This PDF can't be shown",'Fill the details on the right, or leave this file out.','file')}</div>`;return}
+    if(!P.clientWidth)return;const W=Math.floor((P.clientWidth-32)*zoom),D=r.read.doc,N=Math.min(D.numPages,10);$m('.pr-z span').textContent=Math.round(zoom*100)+'%';
+    const L=[];for(let p=1;p<=N;p++){const pg=await D.getPage(p);if(t!==tok)return;const v=pg.getViewport({scale:1});L.push([pg,v])}
+    P.innerHTML=`<div class="pr-tip"></div>`+L.map(([,v],i)=>`<div class="pr-p" data-p="${i+1}" style="width:${W}px;height:${Math.round(W*v.height/v.width)}px"><canvas aria-label="Page ${i+1}"></canvas><div class="pr-ov"></div></div>`).join('')+(D.numPages>N?`<p class="pr-tip">Only the first ${N} of ${D.numPages} pages are shown</p>`:'');marks();hintT();
+    for(let i=0;i<L.length;i++){const[pg,v]=L[i],k=W/v.width*Math.min(2,devicePixelRatio||1),vp=pg.getViewport({scale:k}),cv=P.querySelector(`[data-p="${i+1}"] canvas`);cv.width=vp.width;cv.height=vp.height;try{await pg.render({canvasContext:cv.getContext('2d'),viewport:vp}).promise}catch(e){}if(t!==tok)return}}
+  function marks(){const r=rows[cur];if(!r.read)return;const at=Object.entries(r.at).filter(x=>x[1]);P.querySelectorAll('.pr-p').forEach(pg=>{const p=+pg.dataset.p,ov=pg.querySelector('.pr-ov');ov.innerHTML=r.read.cells.map((c,i)=>{if(c.p!==p)return '';const ks=at.filter(x=>x[1]===c).map(x=>x[0]),on=ks.includes(act);return `<i data-c="${i}" class="${ks.length?'pr-m':''}${on?' on':''}" style="left:${c.box.l*100}%;top:${c.box.t*100}%;width:${c.box.w*100}%;height:${c.box.h*100}%"></i>`}).join('')});
+    P.querySelectorAll('.pr-ov i').forEach(x=>{x.onmousedown=e=>e.preventDefault();x.onclick=()=>{const c=r.read.cells[+x.dataset.c],own=at.filter(y=>y[1]===c).map(y=>y[0]);if(own.length&&!own.includes(act)&&!(act&&!r.v[act])){Fm.querySelector(`[data-k="${own[0]}"] :is(input,textarea,.sel-btn)`)?.focus();return}
+      if(!act||own.includes(act))return;const cl=c.s.indexOf(':'),raw=cl>0&&labOf(c.s.slice(0,cl))&&c.s.slice(cl+1).trim()?c.s.slice(cl+1).trim():c.s;useC(act,{raw,c},1)}})}
+  m.querySelectorAll('[data-z]').forEach(x=>x.onclick=()=>{const z=[.75,1,1.25,1.5,2,2.5],i=z.indexOf(zoom)+ +x.dataset.z;if(z[i]){zoom=z[i];doc()}});
+  form();doc()}
 
 /* ---- saving ---- */
 const quiet=fn=>{const _r=render;render=()=>{};try{return fn()}finally{render=_r}};
 function mkLead(v){const i=S.leads.length,l={id:'LT'+uidT(),name:v.n,code:mkId(i),email:v.e,assigned:'',refer:'',status:'',rank:'',dup:false,enrolled:false,progs:[],archived:false,_dupS:1,created:today(),upd:0,updWhat:'Created by Tia',notes:[]};
   l.f={mn:'',eng:'',uni:'',prog:v.prog?[v.prog]:[],nat:'',age:'',phone:v.p?phParse(v.p):null,wa:null,screen:'',gender:'',partner:''};S.leads.unshift(l);return{undo(){const k=S.leads.indexOf(l);if(k>-1)S.leads.splice(k,1)}}}
-const mkOne=(k,v)=>{if(k==='lead')return mkLead(v);const r=FL[k].create({...v});if(k==='placement')TR.plc[0].v={...v};return r};
+const mkOne=(k,v)=>{if(k==='lead')return mkLead(v);const r=FL[k].create({...v});if(k==='placement'){TR.plc[0].v={...v};
+  if(!HOSTS.includes(v.host)){const h={id:uidT(),cells:[npWho(v.host),txtC('—'),txtC('—'),txtC('—'),txtC('—'),dashC,txtC('—'),txtC('—'),txtC('—'),npAct('edit','trash')]},u=r.undo;HOSTS.push(v.host);TR.host.unshift(h);r.undo=()=>{u();const i=HOSTS.indexOf(v.host),j=TR.host.indexOf(h);if(i>-1)HOSTS.splice(i,1);if(j>-1)TR.host.splice(j,1)}}}
+  return r};
 function bkSave(b,rows){const u=[];quiet(()=>[...rows].reverse().forEach(r=>{u.push(mkOne(b.kind,r.v));r.saved=true}));const d=BD[b.kind],n=rows.length;
   if(b.kind==='lead'){setStatusFilter(null);S.sel.leads.clear()}
   navigate(d.go);later(()=>{render();document.querySelectorAll('#page tbody tr[data-id]').forEach((tr,i)=>{if(i<n)tr.classList.add('tia-flash')});touch(tableCard()||pageCard())},700);
   return()=>{quiet(()=>u.reverse().forEach(x=>x.undo()));rows.forEach(r=>r.saved=false);render()}}
-CONF.bulk=c=>{const b=BK[c.querySelector('[data-bk]').dataset.bk];checkAll(b);const all=b.rows.filter(r=>r.inc);if(!all.length){bkDraw(b);return}
+CONF.bulk=c=>{const b=BK[c.querySelector('[data-bk]').dataset.bk];checkAll(b);const all=b.rows.filter(r=>r.inc);if(!all.length){bkDraw(b);bkOpen(b);return}
   /* a file name with "partial" shows the state where the last row is not saved */
   const lost=all.length>1&&b.files.some(f=>/partial/i.test(f.name))&&!b.retried?all.slice(-1):[];b.retried=true;doing(c,()=>bkDone(c,b,all.filter(r=>!lost.includes(r)),lost))};
 function bkDone(c,b,rows,lost){const d=BD[b.kind],m=c.closest('.tx-mt'),undo=bkSave(b,rows),n=rows.length;
@@ -7807,7 +7945,7 @@ function bkDone(c,b,rows,lost){const d=BD[b.kind],m=c.closest('.tx-mt'),undo=bkS
   root.querySelectorAll('[data-bk]').forEach(e=>{const b=BK[e.dataset.bk],o=e.querySelector('[data-bkopen]');if(b&&o)o.onclick=()=>bkOpen(b)});
   root.querySelectorAll('[data-pick]').forEach(e=>e.onclick=()=>fin.click());
   root.querySelectorAll('[data-tpl]').forEach(e=>e.onclick=()=>{const d=BD[e.dataset.tpl];dlFile(`${d.ttl}_template.xlsx`,xlsxBlob({cols:d.fields().map(f=>f.l.replace(' (optional)','')),rows:[]},d.ttl));hint('Template downloaded')});
-  root.querySelectorAll('[data-bkdl]').forEach(e=>e.onclick=()=>{const b=BK[e.dataset.bkdl],d=BD[b.kind],fs=d.fields();dlFile(`${d.ttl}_left_out.xlsx`,xlsxBlob({cols:[...fs.map(f=>f.l.replace(' (optional)','')),'Reason'],rows:b.rows.filter(r=>!r.saved).map(r=>[...fs.map(f=>r.v[f.k]||''),Object.entries(r.err).map(([k,x])=>fs.find(f=>f.k===k).l+': '+x).join('; ')||r.dup||'Left out by you'])},d.ttl));hint('Downloaded')})}}
+  root.querySelectorAll('[data-bkdl]').forEach(e=>e.onclick=()=>{const b=BK[e.dataset.bkdl],d=BD[b.kind],fs=d.fields();dlFile(`${d.ttl}_left_out.xlsx`,xlsxBlob({cols:[...fs.map(f=>f.l.replace(' (optional)','')),'Reason'],rows:b.rows.filter(r=>!r.saved).map(r=>[...fs.map(f=>r.v[f.k]||''),Object.entries(r.err).map(([k,x])=>fs.find(f=>f.k===k).l+': '+x).join('; ')||r.dup||(r.st==='chk'&&!r.out?'Not reviewed':'Left out by you')])},d.ttl));hint('Downloaded')})}}
 R.bulkHelp=function(kind){wantKind=kind||'';const d=BD[kind];respond(['Reading your message'],m=>stream(m,d?`Attach the files and I'll read them. ${kind==='placement'?'One PDF per placement, or one Excel or CSV sheet with a placement per row.':`Use one Excel or CSV sheet with a ${d.one} per row.`} You review every row before anything is added.`:`I can add many records from files. What are you adding?`,()=>{
     if(d)add(m,`<div class="bk-pick"><button type="button" class="btn btn-p h-10 px-4" data-pick>${vi('upload',16)}Choose files</button><button type="button" class="btn btn-w h-10 px-4" data-tpl="${kind}">Download template</button></div>`);
     finish(m,null,d?null:['Import placements','Import leads','Import participants'])}),'asking')};
@@ -10490,6 +10628,26 @@ mo.observe(document.body,{childList:true,subtree:true,characterData:true});walk(
 /* data-tip tooltips and aria-labels that name the stage */
 const fixAttr=e=>['data-tip','aria-label','title'].forEach(a=>{const v=e.getAttribute&&e.getAttribute(a);if(v&&/\bOffer\b/.test(v)){const o=v.replace(stg,NEW).replace(ctx,'$1'+NEW);if(o!==v)e.setAttribute(a,o)}});
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType===1){fixAttr(x);x.querySelectorAll?.('[data-tip],[aria-label],[title]').forEach(fixAttr)}}))).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>
+/* ===== 24 Dec 2026 (Saeed 14:34): a placement is added on its own and picked while creating a program, also when other programs use it.
+   Picked = linked, not copied: the same placement can be in several programs. ===== */
+(()=>{
+const used=(p,skip)=>[...new Set([p.prog,...Object.entries(S.progWiz||{}).filter(([k,w])=>w!==skip&&w?.info?.plc?.includes(p.id)).map(([k,w])=>w.info.name)].filter(Boolean))];
+const sub=p=>[p.host,[p.city,p.state].filter(Boolean).join(', '),p.start&&p.end?p.start+' – '+p.end:''].filter(Boolean).join(' · ');
+window.wizPlc=i=>{const L=(i.plc||[]).map(id=>PL_LIST.find(p=>p.id===id)).filter(Boolean);
+ return `<div class="mt-5 pt-5 border-t border-primary-100" data-wizplc><div class="flex items-center justify-between gap-3 mb-3"><div><div class="text-sm font-semibold text-grey-1000">Placements for this program${L.length?` <span class="font-normal text-grey-600">· ${L.length}</span>`:''}</div><div class="text-xs text-grey-600 mt-0.5">Pick from the placements you already have, also those used in other programs.</div></div><button type="button" class="btn btn-w h-10 px-4 shrink-0" data-act="wizPlcOpen">${ic('plus',16,'currentColor',2)}Choose placements</button></div>
+ ${L.length?`<div class="flex flex-col gap-2">${L.map(p=>`<div class="flex items-center gap-3 px-3 py-2.5 rounded-xl border border-primary-200 bg-white"><span class="w-9 h-9 rounded-lg bg-primary-50 inline-flex items-center justify-center shrink-0">${vx('building',18,'#5B31AA')}</span><span class="min-w-0 flex-1"><span class="block text-sm font-medium text-grey-1000 truncate">${esc(p.pos)}</span><span class="block text-xs text-grey-600 truncate">${esc(sub(p))}</span></span><button type="button" class="p-2 rounded-lg hover:bg-red-100" data-act="wizPlcDel" data-id="${p.id}" aria-label="Remove ${esc(p.pos)} from this program">${ic('trash',18,'#584777')}</button></div>`).join('')}</div>`:`<div class="rounded-xl border border-dashed border-primary-200 px-4 py-5 text-center text-sm text-grey-600">No placements picked yet. You can also add them later.</div>`}</div>`};
+H.wizPlcDel=t=>{const i=S.wiz.info;i.plc=(i.plc||[]).filter(x=>x!==t.dataset.id);render()};
+H.wizPlcOpen=()=>{const i=S.wiz.info,sel=new Set(i.plc||[]);let q='';
+ const list=()=>PL_LIST.filter(p=>!q||(p.pos+' '+sub(p)+' '+used(p).join(' ')).toLowerCase().includes(q)).map(p=>{const u=used(p).filter(n=>n!==i.name);return `<label class="flex items-center gap-3 px-3 py-2.5 rounded-xl border ${sel.has(p.id)?'border-primary-1000 bg-primary-50':'border-primary-200 hover:bg-primary-50'} cursor-pointer"><input type="checkbox" class="ck" data-plc="${p.id}" ${sel.has(p.id)?'checked':''}><span class="min-w-0 flex-1"><span class="block text-sm font-medium text-grey-1000 truncate">${esc(p.pos)}</span><span class="block text-xs text-grey-600 truncate">${esc(sub(p))}</span></span>${u.length?`<span class="pill !h-6 !px-2.5 !text-xs bg-primary-100 text-primary-1000 shrink-0 max-w-[190px] truncate" data-tip="${esc('Used in '+u.join(', '))}">${esc(u[0])}${u.length>1?` +${u.length-1}`:''}</span>`:''}</label>`}).join('')||`<div class="py-6 text-center text-sm text-grey-500">${PL_LIST.length?'No placements match':'No placements yet. Add them from Placements or ask Tia.'}</div>`;
+ const btn=()=>$$('#layer .modal button.btn').pop(),sync=()=>{const b=btn();if(b)b.textContent=sel.size?`Use ${sel.size} placement${sel.size>1?'s':''}`:'Use no placements'};
+ modal({title:'Choose placements',wide:1,focus:0,body:`<div class="flex flex-col gap-3"><div class="text-sm text-grey-700">The tag shows the program that already uses a placement. You can use it here too.</div><div class="flex items-center gap-2 h-10 rounded-xl border border-primary-200 bg-app-input px-3 focus-within:border-primary-1000">${ic('search',16,'#584777')}<input data-plq class="flex-1 min-w-0 bg-transparent border-0 p-0 text-sm focus:ring-0 outline-none" placeholder="Search by position, host or program…" aria-label="Search placements"></div><div class="flex flex-col gap-2 max-h-[340px] overflow-y-auto" data-pll>${list()}</div></div>`,
+  actions:[{label:'Cancel'},{label:'Use placements',cls:'btn-p',fn:()=>{S.wiz.info.plc=[...sel];render()}}]});
+ const ly=$('#layer');sync();const box=ly.querySelector('[data-pll]');
+ ly.querySelector('[data-plq]').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();box.innerHTML=list()});
+ box.addEventListener('change',e=>{const c=e.target.closest('[data-plc]');if(!c)return;c.checked?sel.add(c.dataset.plc):sel.delete(c.dataset.plc);c.closest('label').classList.toggle('border-primary-1000',c.checked);c.closest('label').classList.toggle('bg-primary-50',c.checked);sync()})};
 })();
 </script>
 </body>
