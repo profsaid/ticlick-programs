@@ -8862,16 +8862,18 @@ const toStage=(r,st,extra,msg)=>{const p=snap(r);Object.assign(r,extra||{},{stg:
 window.saToUni=r=>{const nx=nextOf(r)||'Uni Application';toStage(r,nx,{ss:'',status:'Approved',detail:'Ready to submit'},`${r.name}: approved → ${nx} stage`)};
 
 /* Uni Application · Submit = Mark as submitted (Saeed's screen) */
-window.saSubmitDlg=r=>{const nx=nextOf(r)||'Offer';
+window.saSubmitDlg=r=>{const nx=nextOf(r)||'Offer',feeN=+String(r.fee||'').replace(/[^\d.]/g,'')||0; /* 24 Dec 14:15 (Saeed): fee amount + who paid */
  modal({wide:1,title:'Mark as submitted',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}</p>
   ${window.saChField(r.ch||'Direct')}
   ${uaGrid(uaF('Submitted on *',uaIn('date',uaAdd(0),'data-uf="so"')),uaF('School reference number',uaIn('text',r.ref||'','data-uf="ref" placeholder="e.g. REF-30417"')))}
   ${uaGrid(uaF('Application deadline',uaIn('text',r.appDl?uaDate(r.appDl):'—','disabled')),uaF('Response expected (optional)',uaIn('date',r.respBy||'','data-uf="re"')))}
-  ${r.fee?uaF('Application fee',radios('fee',['Paid by student','Paid by agency','Not paid yet','Waived'],r.feeSt||'Not paid yet')):''}
+  ${uaF('Application fee',window.saMoneyIn(Object.assign({},r,{cur:(String(r.fee||'').match(/^[^\d\s]+/)||[])[0]||r.cur}),'fam',r.fee||''))}
+  <div data-feew class="${feeN>0?'':'hidden'}">${uaF('Who paid? *',radios('fee',['Paid by student','Paid by agency','Not paid yet','Waived'],r.feeSt||'Not paid yet'))}</div>
   ${uaF('Proof of submission (optional)',uaFile('Attach file','sp'))}
   ${uaNote(`After saving, the application moves to <b>${esc(nx)}</b> stage as <b>Waiting school decision</b>. If you pick a response date, the table shows it as the next deadline.`)}</div>`,
   actions:[{label:'Confirm',cls:'btn-p',fn:()=>{req(uaVal('so'),'[data-uf=so]','Enter the submission date');
-   toStage(r,nx,{ss:'Waiting school decision',status:'Submitted',detail:'Submitted to the school',sub:uaVal('so'),ch:window.saChVal(),ref:uaVal('ref'),respBy:uaVal('re'),feeSt:r.fee?uaV('fee'):r.feeSt,subFile:fname('sp')},`${r.name}: submitted to ${r.school} → ${nx} stage`)}}]});
+   toStage(r,nx,{ss:'Waiting school decision',status:'Submitted',detail:'Submitted to the school',sub:uaVal('so'),ch:window.saChVal(),ref:uaVal('ref'),respBy:uaVal('re'),fee:+uaVal('fam')>0?window.saMoneyFmt('fam',uaVal('fam')):'',feeSt:+uaVal('fam')>0?uaV('fee'):'',subFile:fname('sp')},`${r.name}: submitted to ${r.school} → ${nx} stage`)}}]});
+ {const f=$('#layer [data-uf=fam]'),w=$('#layer [data-feew]');f&&w&&f.addEventListener('input',()=>w.classList.toggle('hidden',!(+f.value>0)))}
  oneBtn(moveH(nx))};
 
 /* Uni Application · Deferred → Record deferral answer → Deposit */
