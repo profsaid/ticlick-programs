@@ -10680,6 +10680,8 @@ H.saUI=t=>{const r=S.T.saSch.find(x=>x.id===t.dataset.id);if(!r)return;const was
 H.saBulkUI=()=>{const L=S.T.saSch.filter(r=>S.sel.saSch?.has(r.id)),ok=L.filter(r=>uiSt(r)==='Not informed'),skip=L.length-ok.length;if(!ok.length){toast('None of the selected students is waiting for the university to be informed');return}
  const prev=ok.map(r=>[r,r.uniInf]);ok.forEach(r=>r.uniInf=uaAdd(0));S.sel.saSch?.clear?.();render();if(S.pv?.open)pvRender();
  undoToast(`University informed for ${ok.length} ${ok.length>1?'students':'student'}${skip?` · ${skip} skipped (already informed or no decision yet)`:''}`,()=>{prev.forEach(([r,v])=>{if(v===undefined)delete r.uniInf;else r.uniInf=v});render();if(S.pv?.open)pvRender()})};
+/* 27 Dec (Saeed): the archive filter is the last one in every Filter panel — Leads "Show only" moved to the end (wrapped, Table component untouched) */
+{const _xf=xfFields;xfFields=function(key){const o=_xf.apply(this,arguments);if(key==='leads'&&Array.isArray(o)){const i=o.findIndex(f=>f.id==='show');if(i>=0)o.push(o.splice(i,1)[0])}return o}}
 H.saBulkArch=()=>{const L=S.T.saSch.filter(r=>S.sel.saSch?.has(r.id));window.saArch(L,L.length>0&&L.every(r=>r.arch))};
 /* 24 Dec 17:50 (Saeed): no Archived chip — "Archived" is the last filter in the Filter panel (as in the CE Tracker). None picked = archived hidden. */
 window.saArchShow=r=>{const A=S.xf?.saSch?.arch;if(!A||!A.size)return !r.arch;return (A.has('Archived')&&!!r.arch)||(A.has('Not archived')&&!r.arch)};
