@@ -8204,10 +8204,10 @@ function ssSeed(r,n){if(r.stg==='Preparing'){const k=(n>>4)+n%13;r.ss=k%7===3?'F
  else if(r.stg==='Deposit'){if(r.status==='Confirmed'){r.dep=r.dep||1500;r.depPaid=1}r.ss=r.depPaid?'Deposit paid':'Deposit due';if(!r.dep)r.dep=1500}}
 function norm(r){if(r.xr==='Declined by student')r.xr='Withdrawn by student';
  /* 17 Dec: Join only confirms; commission invoices and payments live in the Commission stage; a student stays there until every year is paid */
- if(!r._c17){r._c17=1;if(r.pst==='Completed'&&hasCom(r)&&!(r.invs?.length?r.invs.every(x=>x.paid):r.comSt==='Received')){Object.assign(r,{pst:'Active',stg:'Commission',comSt:r.comSt==='Invoice sent'&&!r.invs?.length?'Can be claimed':r.comSt||'Can be claimed'})}}
+ if(!r._c17){r._c17=1;if(r.pst==='Completed'&&hasCom(r)&&!(r.invs?.length?r.invs.every(x=>x.paid||x.void):r.comSt==='Received')){Object.assign(r,{pst:'Active',stg:'Commission',comSt:r.comSt==='Invoice sent'&&!r.invs?.length?'Can be claimed':r.comSt||'Can be claimed'})}}
  if(r.pst==='Active'&&r.stg==='Join'&&['Waiting invoice','Waiting payment','Waiting commission'].includes(r.ss))r.stg='Commission';
- if(r.pst==='Active'&&r.stg==='Commission'){if(!hasCom(r))Object.assign(r,{pst:'Completed',stg:'Join',ss:''});else r.ss=!r.invs?.length?'Invoice not created':r.invs.every(x=>x.paid)?'Paid':r.invs.some(x=>x.paid)?'Partly paid':'Invoice sent'}
- if(r.pst==='Active'&&r.stg==='Commission'&&r.ss==='Paid')Object.assign(r,{pst:'Completed',ss:''});
+ if(r.pst==='Active'&&r.stg==='Commission'){if(!hasCom(r))Object.assign(r,{pst:'Completed',stg:'Join',ss:''});else r.ss=!r.invs?.length?'Invoice not created':r.invs.every(x=>x.paid||x.void)?'Paid':r.invs.some(x=>x.paid)?'Partly paid':'Invoice sent'}
+ if(r.pst==='Active'&&r.stg==='Commission'&&r.ss==='Paid'&&!r._ask)Object.assign(r,{pst:'Completed',ss:''}); /* 27 Dec: closed from the UI → the admin is asked first */
  if(r.pst==='Active'&&r.stg==='Preparing'&&r.status==='Submitted')Object.assign(r,{stg:'Offer',ss:'Waiting school decision'});
  /* 15 Dec 17:01 (Saeed): Offer has no student decision — school accepts → next stage; school rejects → Exited · Rejected by school */
  if(r.pst==='Active'&&r.stg==='Offer'){if(r.ss==='Rejected')Object.assign(r,{pst:'Exited',xr:'Rejected by school',xs:'Offer',was:r.status,status:'Closed',detail:'Rejected by school',closedOn:r.closedOn||uaAdd(0)});else if(['Accepted','Offer accepted'].includes(r.ss)){Object.assign(r,{ss:'',status:'Offer accepted',detail:'Accepted by school'});r.stg=nextOf(r)||r.stg;ssSeed(r,0)}}
@@ -8221,7 +8221,7 @@ function norm(r){if(r.xr==='Declined by student')r.xr='Withdrawn by student';
  if(r.ss!=='Deferral requested'&&(r.deferTo||r.detail==='Deferral requested'||r.detail==='Deferred by school')){r.deferTo='';r.detail=r.detail==='Deferral requested'?'Waiting for student':r.detail==='Deferred by school'?'Waiting for school':r.detail}}
 /* priority = order applied, inside the same program */
 function prioOnce(){if(S._saPrio)return;S._saPrio=1;const g={};S.T.saSch.forEach(r=>(g[r.name+'|'+r.program]=g[r.name+'|'+r.program]||[]).push(r));Object.values(g).forEach(L=>{L.sort((a,b)=>(a.prio||9)-(b.prio||9)).forEach((r,i)=>{r.prio=i+1;r.of=L.length})})}
-const comLbl=r=>r.invs?.length?(r.invs.every(x=>x.paid)?'Paid':'Invoice created'):!r.com?'Without commission':r.comSt==='Received'?'Paid':r.comSt==='Invoice sent'?'Invoice created':r.pst==='Completed'||r.comSt==='Can be claimed'?'Not invoiced':'After join';
+const comLbl=r=>r.invs?.length?(r.invs.every(x=>x.paid||x.void)?(r.invs.every(x=>x.void)?'Voided':'Paid'):'Invoice created'):!r.com?'Without commission':r.comSt==='Received'?'Paid':r.comSt==='Invoice sent'?'Invoice created':r.pst==='Completed'||r.comSt==='Can be claimed'?'Not invoiced':'After join';
 const comCls=l=>({'Paid':'bg-green-100 text-green-700','Invoice created':'bg-blue-100 text-blue-700','Not invoiced':'bg-secondary-100 text-secondary-1100','Without commission':'bg-grey-100 text-grey-700','After join':'bg-grey-100 text-grey-700'}[l]);
 /* ---- what the primary button does on a record */
 function step(r){
@@ -8237,7 +8237,7 @@ function step(r){
  if(s==='Final Offer'){/* 21 Dec: Deposit hidden → the student's decision is recorded here, before the final offer */if(hidden(r).includes('Deposit')&&!r.stuDec&&!r.finalOn)return r.ss==='Deferral requested'?{l:'Record deferral answer',f:()=>window.saDeferAns(r)}:{l:'Record decision',f:()=>window.saDepDlg(r),d:1};return {l:'Record final offer',f:()=>window.saFinalDlg(r)}}
  if(s==='Visa'){const v=window.saVisaState?window.saVisaState(r):'';if(v==='Waiting to receive')return {l:'Record visa received',f:()=>window.saVisaRecv(r)};if(v==='Refused')return {l:'Record new attempt',f:()=>window.saVisaInt(r,null,1)};if(v==='Waiting for result')return {l:'Record visa result',f:()=>window.saVisaInt(r)};return {l:'Record visa info',f:()=>window.saVisaInt(r)}}
  if(s==='Join')return {l:'Confirm join',f:()=>window.saJoinDlg(r)};
- if(s==='Commission')return r.invs?.length?{l:'Add payment',f:()=>window.saPayDlg(r)}:{l:'Create invoice',f:()=>window.saInvDlg(r)};
+ if(s==='Commission')return r.invs?.length?(r.invs.every(x=>x.paid||x.void)?{l:'Move to Completed',f:()=>window.saAskDone(r)}:{l:'Add payment',f:()=>window.saPayDlg(r)}):{l:'Create invoice',f:()=>window.saInvDlg(r)};
  if(s==='Flight'&&nextOf(r))return {l:'Add flight info',f:()=>flDlg(r)};
  const n=nextOf(r);return n?{l:'Move to '+n,f:()=>move(r,n)}:null}
 function move(r,to,patch={}){const prev={...r};Object.assign(r,patch,{stg:to,upd:'Just now'});render();undoToast(`${r.name}: moved to ${to} stage`,()=>{for(const k in r)delete r[k];Object.assign(r,prev);render()})}
@@ -9221,7 +9221,7 @@ window.saPayDlg=r=>{const L=(r.invs||[]).filter(x=>!x.paid);if(!L.length){if(!r.
   ${uaF('Receipt (optional)',uaFile('Attach receipt','prc'))}
   ${uaNote(L.length>1?`${L.length} invoices are still unpaid. The application becomes <b>Completed</b> when all of them are paid. Payments recorded in Accounting count too.`:'This is the last unpaid invoice: after saving, the application becomes <b>Completed</b>.')}</div>`,
   actions:[{label:'Confirm',cls:'btn-p',fn:()=>{req(uaVal('ppo'),'[data-uf=ppo]','Enter the payment date');const s0=snap(r),x=r.invs.find(i=>i.no===uaV('pi'));if(!x)throw 'keep';Object.assign(x,{paid:1,paidOn:uaVal('ppo'),pm:uaV('pm'),file:fname('prc')});
-   const done=r.invs.every(i=>i.paid);Object.assign(r,{upd:'Just now',...(done?{pst:'Completed',ss:'',comSt:'Received',comPaidOn:uaVal('ppo')}:{})});redraw();undoToast(done?`${r.name}: all commission paid — Completed`:`${x.no} paid · ${r.invs.filter(i=>!i.paid).length} left`,()=>back(r,s0))}}]});
+   const done=r.invs.every(i=>i.paid||i.void),pon=uaVal('ppo');Object.assign(r,{upd:'Just now',_ask:1});redraw();undoToast(`${x.no} paid · ${r.invs.filter(i=>!i.paid&&!i.void).length} left`,()=>back(r,s0));if(done)setTimeout(()=>window.saAskDone&&window.saAskDone(r,pon),300) /* 27 Dec (Saeed): ask before moving to Completed */}}]});
  one()};
 window.saInvSec=r=>{const p=planOf(r);if(p.type==='none')return row('Commission','<span class="text-grey-600">No commission</span>');
  if(!r.invs?.length)return row('Commission',esc(planTxt(r,p)))+(r.ss==='Waiting invoice'?row('Status',A.ssWord(r)):'');
@@ -9421,7 +9421,7 @@ window.saComCell=r=>{if(r.invs?.length){const paid=r.invs.filter(x=>x.paid).leng
  return dotW('Paid',COM_HEX.green,r.comPaidOn?esc(uaDate(r.comPaidOn)):'')};
 
 /* ---------- Add payment = the system's Add payment drawer (amount, paid on, method, note) + the invoice to pay */
-window.saPayDlg=r=>{const L=(r.invs||[]).filter(x=>!x.paid);if(!L.length)return window.saInvDlg?.(r);let sel=L[0].no,err='',amt=null,pon=uaAdd(0),pm='Bank transfer',note='';
+window.saPayDlg=r=>{const L=(r.invs||[]).filter(x=>!x.paid&&!x.void);if(!L.length)return r.invs?.length?window.saAskDone(r):window.saInvDlg?.(r);let sel=L[0].no,err='',amt=null,pon=uaAdd(0),pm='Bank transfer',note='';
  const lab=x=>`Year ${x.y} · ${x.no} · ${money(r,x.amt)} · due ${uaDate(x.u)}`;
  const draw=()=>{const x=r.invs.find(i=>i.no===sel),paid=x.paidAmt||0,left=x.amt-paid;if(amt==null)amt=String(left);
   modal({drawer:1,title:'Add payment',wide:1,focus:0,body:`<div class="flex flex-col gap-4">${uaNote(`${esc(r.school)} · commission for ${esc(r.name)} · paid ${paid?money(r,paid):esc(r.cur||'')+'0'} of ${money(r,x.amt)} · <b>${money(r,left)} remaining</b>`)}
@@ -9432,10 +9432,34 @@ window.saPayDlg=r=>{const L=(r.invs||[]).filter(x=>!x.paid);if(!L.length)return 
    <p class="text-xs text-grey-600">Payments recorded in Accounting count too.</p></div>`,
    actions:[{label:'Cancel'},{label:'Save payment',cls:'btn-p',fn:()=>{amt=uaVal('amt');pon=uaVal('pon')||pon;pm=uaV('pm')||pm;note=uaVal('pnote');const a=+amt;if(!(a>0)){err='Enter an amount above 0';draw();throw 'keep'}if(a>left+0.001){err=`The amount is more than the ${money(r,left)} remaining`;draw();throw 'keep'}
     const s0=snap(r),y=r.invs.find(i=>i.no===sel);y.paidAmt=(y.paidAmt||0)+a;(y.pays=y.pays||[]).push({a,on:pon,pm,note,file:fname('prc'),cur:$('#layer [data-mp-cur="amt"]')?.dataset.cur||r.cur});if(y.paidAmt>=y.amt-0.001)Object.assign(y,{paid:1,paidOn:pon});
-    const done=r.invs.every(i=>i.paid);Object.assign(r,{upd:'Just now',...(done?{pst:'Completed',ss:'',comSt:'Received',comPaidOn:pon}:{})});redraw();
-    undoToast(done?`${r.name}: all commission paid — Completed`:`${money(r,a)} recorded for ${y.no}`,()=>back(r,s0))}}]});
+    const done=r.invs.every(i=>i.paid||i.void);Object.assign(r,{upd:'Just now',_ask:1});redraw();
+    undoToast(`${money(r,a)} recorded for ${y.no}`,()=>back(r,s0));if(done)setTimeout(()=>window.saAskDone(r,pon),300) /* 27 Dec (Saeed): ask before moving to Completed */}}]});
   $('#layer [data-pinv]')?.addEventListener('click',e=>{e.stopPropagation();openMenu(e.currentTarget,L.map(i=>({label:lab(i)})),v=>{const f=L.find(i=>lab(i)===v);if(f&&f.no!==sel){sel=f.no;amt=null;err=''}draw()},{cur:lab(x),fit:1})})};
  draw()};
+/* ================= 27 Dec (Saeed): void an unpaid commission invoice; when every invoice is paid or voided, ask to move the student to Completed ================= */
+const isOpenInv=x=>!x.paid&&!x.void,canVoid=x=>!x.paid&&!x.void&&!(x.paidAmt>0)&&!(x.pays||[]).length,closedAll=r=>(r.invs||[]).length>0&&r.invs.every(x=>x.paid||x.void);
+const VR=['Student left the university','University refused to pay','Other'];
+window.saAskDone=(r,on)=>{if(r.pst!=='Active'||!closedAll(r))return;const p=r.invs.filter(x=>x.paid).length,v=r.invs.filter(x=>x.void).length;
+ modal({title:`Move ${esc(r.name)} to Completed?`,body:`<div class="flex flex-col gap-3"><p class="text-grey-700">Every commission invoice for <b class="font-medium">${esc(r.school)}</b> is now paid or voided.</p><div class="flex flex-wrap gap-2">${p?`<span class="pill !h-7 bg-green-100 text-green-700">${p} paid</span>`:''}${v?`<span class="pill !h-7 bg-grey-100 text-grey-700">${v} voided</span>`:''}</div><p class="text-sm text-grey-600">If you stay, the next action becomes Move to Completed.</p></div>`,
+  actions:[{label:'Stay in Commission'},{label:'Move to Completed',cls:'btn-p',fn:()=>{const s0=snap(r);Object.assign(r,{pst:'Completed',ss:'',comSt:'Received',comPaidOn:on||uaAdd(0),upd:'Just now'});redraw();undoToast(`${r.name} moved to Completed`,()=>back(r,s0))}}]})};
+window.saVoidInv=(r,no)=>{const x=(r.invs||[]).find(i=>i.no===no);if(!x)return;if(!canVoid(x)){toast('Remove or edit its payments first, then void the whole invoice');return}let rs=VR[0],err='';
+ const draw=()=>modal({title:'Void invoice?',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(x.no)} · Year ${x.y} · ${money(r,x.amt)} · ${esc(r.school)} · ${esc(r.name)}`)}
+   ${uaF('<span>Reason <span class="text-red-600" aria-hidden="true">*</span></span>',uaOpts('ivr',VR,rs))}
+   <div data-ivo class="${rs==='Other'?'':'hidden'}">${uaF('<span>Other reason <span class="text-red-600" aria-hidden="true">*</span></span>',`<input class="inp w-full" data-uf="ivo" maxlength="120" placeholder="Why this invoice won't be paid">`)}${err?`<p class="text-xs text-red-600 mt-1" role="alert">${esc(err)}</p>`:''}</div>
+   ${uaF('<span>Note (optional)</span>','<textarea class="inp w-full" data-uf="ivn" maxlength="500" placeholder="Anything the team should know"></textarea>')}
+   <p class="text-sm text-grey-600">The invoice stays in the record as Voided and no longer counts as due. You can restore it later.</p></div>`,
+  actions:[{label:'Cancel'},{label:'Void invoice',cls:'btn-red',fn:()=>{rs=uaV('ivr')||rs;const o=uaVal('ivo').trim();if(rs==='Other'&&!o){err='Write the reason';draw();throw 'keep'}const s0=snap(r);
+   x.void={reason:rs==='Other'?o:rs,note:uaVal('ivn').trim(),on:uaAdd(0),by:'Saeed Gamal'};r.upd='Just now';r._ask=1;redraw();undoToast(`${x.no} voided`,()=>back(r,s0));if(closedAll(r))setTimeout(()=>window.saAskDone(r),300)}}]});
+ draw();const g=$('#layer [data-ug="ivr"]');g&&g.addEventListener('click',()=>setTimeout(()=>{const v=g.dataset.v;$('#layer [data-ivo]')?.classList.toggle('hidden',v!=='Other');if(v==='Other')$('#layer [data-uf="ivo"]')?.focus()}),true)};
+window.saRestoreInv=(r,no)=>{const x=(r.invs||[]).find(i=>i.no===no);if(!x||!x.void)return;const s0=snap(r);delete x.void;if(r.pst==='Completed'){Object.assign(r,{pst:'Active',stg:'Commission',comSt:'Invoice sent'})}r.upd='Just now';redraw();undoToast(`${x.no} restored`,()=>back(r,s0))};
+/* table cell: counts leave voided invoices out */
+{const _cc=window.saComCell;window.saComCell=r=>{const I=r.invs||[];if(!I.some(x=>x.void))return _cc(r);const act=I.filter(x=>!x.void),vn=I.length-act.length,vt=`${vn} voided`;if(!act.length)return dotW('Voided','#6B7280',vt);
+ const p=act.filter(x=>x.paid).length;return p===act.length?dotW('Paid',COM_HEX.green,esc(money(r,act.reduce((a,x)=>a+x.amt,0)))+' · '+vt):dotW(`${p} of ${act.length} paid`,COM_HEX.blue,esc(money(r,act.filter(x=>!x.paid).reduce((a,x)=>a+x.amt-(x.paidAmt||0),0)))+' left · '+vt)}}
+/* ⋮ menu: Void / Restore per invoice, Move to Completed when all are closed */
+{const _um=uaMenu;uaMenu=function(anchor,r){const I=r.invs||[],vo=I.filter(canVoid),re=I.filter(x=>x.void),mv=r.pst==='Active'&&r.stg==='Commission'&&closedAll(r);if(!vo.length&&!re.length&&!mv)return _um.apply(this,arguments);
+ const _om=openMenu;openMenu=function(a,items,cb,o){openMenu=_om;const ex=[...(mv?[{label:'Move to Completed',icon:'chevR'}]:[]),...vo.map(x=>({label:'Void invoice · '+x.no,svg:vx('receipt-disscount',18,'currentColor')})),...re.map(x=>({label:'Restore invoice · '+x.no,icon:'chevL'}))];
+  return _om.call(this,a,[...ex,...items],(v,i)=>{if(v==='Move to Completed')return window.saAskDone(r);if(v.startsWith('Void invoice · '))return window.saVoidInv(r,v.slice(15));if(v.startsWith('Restore invoice · '))return window.saRestoreInv(r,v.slice(18));return cb(v,i)},o)};
+ try{return _um.apply(this,arguments)}finally{openMenu=_om}}}
 })();
 </script>
 <script>
@@ -9482,7 +9506,7 @@ const dash='<span class="text-grey-500 font-normal">—</span>';
 const fmt=(x,n)=>(x.cur||'')+Math.round(+n||0).toLocaleString();
 window.saInvSec=r=>{const p=r.comPlan||(r.com?null:{type:'none'});if(p?.type==='none'||!r.com&&!r.invs?.length)return row('Commission','<span class="text-grey-600 font-normal">No commission</span>');
  if(!r.invs?.length)return row('Commission',window.saPlanTxt?esc(saPlanTxt(r)):esc(money(r,r.com)))+(r.ss==='Waiting invoice'?row('Status',A.ssWord(r)):'');
- return row('Commission',window.saComCell(r))+r.invs.map(x=>row(`Year ${x.y} · ${esc(x.no)}`,x.paid?`<span class="text-green-700">${fmt(x,x.amt)} · paid ${esc(uaDate(x.paidOn))}</span>`:`<span>${fmt(x,x.amt-(x.paidAmt||0))} due ${esc(uaDate(x.u))}</span>`)).join('')};
+ return row('Commission',window.saComCell(r))+r.invs.map(x=>row(`Year ${x.y} · ${esc(x.no)}`,x.void?`<span class="inline-flex flex-col items-end"><span class="pill !h-6 !text-[12px] bg-grey-100 text-grey-700">Voided · ${fmt(x,x.amt)}</span><span class="text-xs text-grey-600 mt-0.5 font-normal">${esc(x.void.reason)} · ${esc(uaDate(x.void.on))}</span></span>`:x.paid?`<span class="text-green-700">${fmt(x,x.amt)} · paid ${esc(uaDate(x.paidOn))}</span>`:`<span>${fmt(x,x.amt-(x.paidAmt||0))} due ${esc(uaDate(x.u))}</span>`)).join('')};
 
 /* ---------- Visa section: rows like the other cards */
 const lastInt=r=>[...(r.vints||[])].sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||'')))[0];
