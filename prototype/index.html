@@ -2412,6 +2412,7 @@ function stepStages(){
 const fixedTagS=`<span class="inline-flex items-center gap-1 h-6 px-2.5 rounded-full bg-primary-100 text-primary-1000 text-xs font-medium shrink-0" title="Fixed: type is locked" data-fixed-tag><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Fixed</span>`;
 const fixedTag=`<span class="absolute right-0 top-0 inline-flex items-center gap-1 h-5 px-2 rounded-full bg-primary-100 text-primary-1000 text-[11px] font-medium" title="Fixed: type is locked"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Fixed</span>`;
 function ruleCard(it,k){
+  if(it.act)return window.saActCard(it,k); /* 27 Dec: Study Abroad stage action */
   const base=`wiz.stages.${S.wiz.stageIdx}.items.${k}`;
   if(it.kind==='reminder')return `<div class="mb-3" data-key="${it.id}" draggable="true" data-drag="item" data-idx="${k}">${remLine(it,'','stRem',k)}</div>`;
   const sel=S.wiz.ruleSel===it.id,T=ruleT(it.type),un=ruleUnlinked(it),drag=`<div class="flex justify-center -mt-1 mb-3 cursor-grab">${dragH}</div>`,root=`data-key="${it.id}" data-rule="${it.id}" draggable="true" data-drag="item" data-idx="${k}"`;
@@ -4479,7 +4480,7 @@ function pgReminders(){
   <div class="grid grid-cols-3 gap-4 mt-4">${ch('WhatsApp','8,296',[['Sent',123,'#AD98D4'],['Delivered',3037,'#8C6FC3'],['Read',3546,'#5B31AA'],['Failed',1590,'#E02424']])}${ch('Email','4,802',[['Sent',1276,'#AD98D4'],['Delivered',1793,'#8C6FC3'],['Opened',1443,'#5B31AA'],['Bounced',275,'#FD8100'],['Failed',15,'#E02424']])}${ch('SMS','0',[['Sent',0],['Delivered',0],['Failed',0]])}</div>`;
  }else if(cur==='All reminders'){
   const st=['Delivered','Failed','Read','Delivered','Failed','Scheduled'];
-  body=`<div class="flex gap-2 mb-4">${['Automated Reminders','Bulk Reminders'].map((t,i)=>`<button class="h-9 px-4 rounded-full text-sm ${i?'bg-white border border-primary-200 text-grey-700':'bg-primary-100 text-primary-1000 font-medium'}" data-act="toast" data-msg="${t}">${t}</button>`).join('')}</div>`+npTbl(['Recipient','Program','Channel','Reminder Name','Reminder Type','Sent At','Status','Actions'],NPF.slice(0,6).map((n,i)=>[npWho(n),txtC(i%2?'Camp Counselor 2027':'Summer Work & Travel 2027'),txtC(i===3?'Email':'WhatsApp'),txtC(i===3?'Interview reminder':'Payment due'),txtC('Other rules'),txtC(`${25-i} Nov 2026`),stC(st[i]),npAct('eye','export')]),{add:'New Reminder',total:13098});
+  body=`<div class="flex gap-2 mb-4">${['Automated Reminders','Bulk Reminders'].map((t,i)=>`<button class="h-9 px-4 rounded-full text-sm ${i?'bg-white border border-primary-200 text-grey-700':'bg-primary-100 text-primary-1000 font-medium'}" data-act="toast" data-msg="${t}">${t}</button>`).join('')}</div>`+npTbl(['Recipient','Program','Channel','Reminder Name','Reminder Type','Sent At','Status','Actions'],[...(window.saActLog?.()||[]),...NPF.slice(0,6).map((n,i)=>[npWho(n),txtC(i%2?'Camp Counselor 2027':'Summer Work & Travel 2027'),txtC(i===3?'Email':'WhatsApp'),txtC(i===3?'Interview reminder':'Payment due'),txtC('Other rules'),txtC(`${25-i} Nov 2026`),stC(st[i]),npAct('eye','export')])],{add:'New Reminder',total:13098});
  }else{
   LIST.remTpl=()=>RT_LIST;S.xf.remTpl??={};S.colF.remTpl??={};PG.remTpl=1;
   const rows=xfRows('remTpl',RT_LIST);
@@ -8608,8 +8609,8 @@ ROUTES['sa/tracker']=pgSaTrack;
 Object.assign(H,{saTab:t=>{S.saT.tab=t.dataset.v;PG.saSch=1;render()},saCf:t=>{S.saT.cf=t.dataset.v;PG.saSch=1;render()},
  saStep:(t,e)=>{e?.stopPropagation?.();const r=S.T.saSch.find(x=>x.id===t.dataset.id);if(r)step(r)?.f()}});
 /* ---- Create program (Study Abroad): the 7 stages are fixed; Visa, Accommodation and Flight can be hidden here, and only here */
-function wizSeed(){const w=S.wiz;if(w.saFixed)return;w.saFixed=1;w.stages=STG.map(n=>({id:n==='Visa'?'st-visa':uid(),name:n,fixedSt:1,hidden:0,desc:'',docName:'',videoName:'',items:[]}));w.stageIdx=0;
- /* [OUT OF SCOPE – suggestion] no default rules or reminders: Saeed will supply them */}
+function wizSeed(){const w=S.wiz;if(w.saFixed){window.saActFill(w.stages);return}w.saFixed=1;w.stages=STG.map(n=>({id:n==='Visa'?'st-visa':uid(),name:n,fixedSt:1,hidden:0,desc:'',docName:'',videoName:'',items:window.saActSeed(n)}));w.stageIdx=0;w.ruleSel='act-Shortlist-0';
+ /* 27 Dec (Saeed): ready action rules with their messages — see the last block */}
 const _stepStages=stepStages;
 function stepStagesSA(){wizSeed();const w=S.wiz,st=w.stages[w.stageIdx];
  const rules=st?.items.map((it,k)=>ruleCard(it,k)).join('')||'';
@@ -10467,6 +10468,169 @@ if(/^#(my-profile|partner\/)/.test(location.hash))onHash(); /* direct link: thes
 H.ruleGo=t=>{const id=t.dataset.id;S.wiz.stageIdx=+t.dataset.si;S.wiz.ruleSel=id;closeModal();go('create/stages');setTimeout(()=>focusNew(`[data-key="${id}"]`),120)};
 </script>
 <script>
+/* ===== 27 Dec 2026 (Saeed 20:44–20:50, "نفذ"): Study Abroad — every admin action in a stage sends the student a message (a "reminder").
+   Each outcome of a stage's action is a ready rule in the Stages step, with three ready messages (WhatsApp, Email, SMS), all on;
+   the admin edits the text or switches each one on / off, adds more, previews. Spec: claude/ticlick-stage-action-reminders.md ===== */
+(()=>{
+VX.flash=VX.flash||'M6.09 13.28H9.18V20.48C9.18 22.16 10.09 22.5 11.2 21.24L18.77 12.64C19.7 11.59 19.31 10.72 17.9 10.72H14.81V3.52C14.81 1.84 13.9 1.5 12.79 2.76L5.22 11.36C4.3 12.42 4.69 13.28 6.09 13.28Z';
+const B=['name','university','major','intake','program','agency'];
+/* stage key → [rule name, outcome, when line, WhatsApp, email subject, SMS, extra variables] */
+const D={
+Shortlist:[
+ ['Lead Review','Approve & Start Application','you approve the lead',"Hi {name}, good news! {agency} approved your request for {major} at {university}. You can now start filling in your application from your portal.","You can start your application","{agency}: Hi {name}, you're approved for {university}. Start your application in the portal."],
+ ['Lead Review','Rejection','you reject the lead',"Hi {name}, thank you for your interest in {major} at {university}. We can't move forward with this application. Reply here if you'd like to talk about other options.","Update on your request","{agency}: Hi {name}, we can't move forward with {university}. Contact us about other options."]],
+Preparing:[
+ ['Application Review','Approve and move','you approve the application and move it',"Hi {name}, your application and documents for {university} are approved. Next, we submit them to the university.","Your application is approved","{agency}: Hi {name}, your application for {university} is approved. We'll submit it next."],
+ ['Application Review','Return','you return the application to the student',"Hi {name}, your application for {university} needs a few changes. Open your portal to see our comments and send it again.","Your application needs changes","{agency}: Hi {name}, your {university} application needs changes. Check your portal."],
+ ['Application Review','Rejection','you reject the application',"Hi {name}, we can't continue with your application for {major} at {university}. Reply here if you have any questions.","Update on your application","{agency}: Hi {name}, we can't continue with your {university} application. Contact us with any questions."]],
+'Uni Application':[
+ ['Submission','Submitted','you mark the application as submitted',"Hi {name}, we submitted your application for {major} to {university}. We'll message you as soon as they answer.","Your application was submitted","{agency}: Hi {name}, your application was submitted to {university}."]],
+Offer:[
+ ['School Decision','Accepted','you record that the school accepted',"Congratulations {name}! {university} sent you an offer for {major}. Open your portal to see it and tell us your decision.","You have an offer from {university}","{agency}: Congratulations {name}! You have an offer from {university}."],
+ ['School Decision','Rejected','you record that the school rejected',"Hi {name}, {university} didn't accept your application for {major} this time. Reply here and we'll go through your next options.","Answer from {university}","{agency}: Hi {name}, {university} didn't accept your application. Contact us about next options."],
+ ['School Decision','Waitlist','you record a waitlist',"Hi {name}, {university} put your application for {major} on its waitlist. We'll message you when they decide.","You're on the waitlist","{agency}: Hi {name}, you're on the waitlist at {university}."],
+ ['School Decision','Interview Requested','you schedule the school interview',"Hi {name}, {university} would like to interview you on {date} at {time}. The details are in your portal.","Interview with {university}","{agency}: Hi {name}, interview with {university} on {date} at {time}.",['date','time']],
+ ['School Decision','More Info Requested','you record that the school asked for more information',"Hi {name}, {university} asked for more information about your application. Please send it by {date} from your portal.","{university} needs more information","{agency}: Hi {name}, {university} needs more information by {date}. Check your portal.",['date']]],
+Deposit:[
+ ['Student Decision','Accepts','you record that the student accepted',"Hi {name}, we recorded that you accepted the offer from {university}. We'll message you when the final offer arrives.","Your decision is recorded","{agency}: Hi {name}, your acceptance for {university} is recorded."],
+ ['Student Decision','Declines','you record that the student declined',"Hi {name}, we recorded that you declined the offer from {university} and closed this application. Reply here if this isn't right.","You declined the offer","{agency}: Hi {name}, your {university} application is closed as you declined the offer."],
+ ['Student Decision','Asks to defer','you record the deferral request',"Hi {name}, we recorded your request to defer {major} at {university} to {new_intake}. We'll message you when the university answers.","Your deferral request","{agency}: Hi {name}, your request to defer to {new_intake} is recorded.",['new_intake']],
+ ['Deferral Answer','Approved by school','you record that the school approved the deferral',"Hi {name}, {university} approved your deferral. Your new intake is {intake}.","Your deferral is approved","{agency}: Hi {name}, deferral approved. New intake: {intake}."],
+ ['Deferral Answer','Rejected by school','you record that the school rejected the deferral',"Hi {name}, {university} didn't approve your deferral. Your current offer still stands. Tell us how you'd like to continue.","Your deferral wasn't approved","{agency}: Hi {name}, {university} didn't approve your deferral. Contact us."]],
+'Final Offer':[
+ ['Final Offer','Final offer recorded','you record the final offer',"Congratulations {name}! Your final offer from {university} is here. You can find the document in your portal.","Your final offer from {university}","{agency}: Congratulations {name}! Your final offer from {university} is here."]],
+Visa:[
+ ['Visa Result','Approved','you record an approved visa',"Good news {name}, your visa is approved. Tell us when you receive it.","Your visa is approved","{agency}: Good news {name}, your visa is approved."],
+ ['Visa Result','Visa received','you record that the visa was received',"Hi {name}, we recorded that you received your visa.","Your visa is recorded","{agency}: Hi {name}, your visa is recorded."],
+ ['Visa Result','Refused','you record a refused visa',"Hi {name}, your visa wasn't approved this time. Reply here and we'll go through your options together.","Update on your visa","{agency}: Hi {name}, your visa wasn't approved. Contact us about your options."],
+ ['Visa Result','Administrative hold','you record an administrative hold',"Hi {name}, your visa is on administrative hold. The embassy needs more time. We'll message you when there's news.","Your visa needs more time","{agency}: Hi {name}, your visa is on administrative hold. We'll keep you posted."]],
+Flight:[
+ ['Flight Info','Flight info added','you add the flight info',"Hi {name}, your flight details are saved. Please check them in your portal.","Your flight details","{agency}: Hi {name}, your flight details are saved. Check them in your portal."]],
+Join:[
+ ['Join','Join confirmed','you confirm that the student joined',"Congratulations {name}! You've officially joined {university}. We wish you a great start.","Welcome to {university}","{agency}: Congratulations {name}! You've joined {university}."]]};
+const CH=['WhatsApp','Email','SMS'],up1=s=>s.replace(/^./,c=>c.toUpperCase());
+const mail=t=>'Hi {name},\n\n'+(/^Hi \{name\}, /.test(t)?up1(t.slice(11)):t.replace(/^Congratulations \{name\}! /,'Congratulations! ').replace(/^Good news \{name\}, /,'Good news: '))+'\n\nThanks,\n{agency}';
+const defOf=it=>(D[it.stk]||[]).find(d=>d[1]===it.type&&d[0]===it.rn)||[];
+const bodyOf=(d,ch)=>ch==='WhatsApp'?d[3]:ch==='SMS'?d[5]:mail(d[3]);
+/* fixed ids: the review page compares a program with its last published version */
+window.saActSeed=n=>(D[n]||[]).map((d,i)=>({id:`act-${n.replace(/\W/g,'')}-${i}`,kind:'rule',act:1,stk:n,rn:d[0],name:d[0],type:d[1],req:false,vis:'Public',desc:'',note:'',opts:[],
+ rems:CH.map(ch=>({ch,on:1,ready:1,sub:ch==='Email'?d[4]:'',b:bodyOf(d,ch),att:'',days:'0'}))}));
+/* a program or template saved before 27 Dec has no action rules yet */
+window.saActFill=L=>L.forEach(s=>{if(D[s.name]&&!s.items.some(x=>x.act))s.items=[...saActSeed(s.name),...s.items]});
+const VAL={name:'Omar',agency:'Levntura',program:'Engineering in Germany',university:'University of Bonn',major:'MSc Mechanical Engineering',intake:'Feb 2027',new_intake:'Oct 2027',date:'12 Jan 2027',time:'10:00 AM'};
+const varsOf=it=>[...B,...(defOf(it)[6]||[])];
+const badVars=(it,t)=>[...new Set([...String(t).matchAll(/\{([^{}]*)\}/g)].map(m=>m[1]).filter(v=>!varsOf(it).includes(v)))];
+const oneLine=t=>String(t).replace(/\s*\n+\s*/g,' ');
+
+/* ---------- one message row: channel colour, text, edit, on / off */
+const line=(it,k,r,j)=>{const on=!!r.on,c=remCC(r.ch),d=+r.days||0,nm=r.ready?r.ch:(r.name||r.ch)+' · '+r.ch;
+ return `<div class="min-h-11 rounded-xl border pl-3 pr-3 flex items-center gap-2 text-sm ${on?'':'bg-grey-50 border-grey-200'}" ${on?`style="background:${c[0]};border-color:${c[1]}"`:''} data-act-rem data-ch="${r.ch}" data-on="${on?1:0}">
+  <span class="shrink-0" style="color:${on?c[2]:'#9CA3AF'}">${vx(REM_ICO[r.ch],18)}</span>
+  <button type="button" class="flex-1 min-w-0 h-11 truncate text-left ${on?'text-grey-900':'text-grey-500'}" data-act="actRem" data-i="${k}" data-j="${j}" aria-label="Edit ${esc(nm)} message"><b class="font-medium">${esc(nm)}</b> <span class="${on?'text-grey-600':''}">· ${d?`${d} day${d===1?'':'s'} after · `:''}${esc(oneLine(r.b))}</span></button>
+  ${r.pend&&on?`<span class="pill !h-6 !px-2 !text-[11px] bg-yellow-100 text-yellow-800 shrink-0" data-tip="WhatsApp is checking the new text. Until then, students get the last approved text.">Pending approval</span>`:''}
+  <button type="button" class="iconbtn !w-9 !h-9 !border-0 shrink-0" data-act="actRem" data-i="${k}" data-j="${j}" aria-label="Edit message" data-tip="Edit">${ic('edit',16)}</button>
+  ${r.ready?'':`<button type="button" class="iconbtn !w-9 !h-9 !border-0 shrink-0" data-act="actRemDel" data-i="${k}" data-j="${j}" aria-label="Delete reminder" data-tip="Delete">${ic('trash',16)}</button>`}
+  <button type="button" class="toggle" role="switch" aria-checked="${on}" data-act="actRemOn" data-i="${k}" data-j="${j}" aria-label="Send on ${r.ch}"></button></div>`};
+const rows=(it,k)=>`<div class="flex flex-col gap-2 mt-4" data-rems>${it.rems.map((r,j)=>line(it,k,r,j)).join('')}</div>`;
+window.saActCard=(it,k)=>{const sel=S.wiz.ruleSel===it.id,d=defOf(it),priv=ruleVisOf(it)==='Private',n=it.rems.filter(r=>r.on).length;
+ const drag=`<div class="flex justify-center -mt-1 mb-3 cursor-grab">${dragH}</div>`,root=`data-key="${it.id}" data-rule="${it.id}" data-actrule draggable="true" data-drag="item" data-idx="${k}"`;
+ const when=`<div class="text-sm text-grey-800 mt-4" data-rule-line>${n?`Sent to the student when ${esc(d[2]||'this happens')}.`:`No messages are sent when ${esc(d[2]||'this happens')}.`}</div>`;
+ if(!sel)return `<div ${root} data-act="selRule" data-i="${k}" role="button" tabindex="0" aria-label="Edit rule ${esc(it.name||'Untitled rule')}, ${esc(it.type)}" class="wcard qdef p-4 mb-3 transition">${drag}<div class="flex items-center gap-3"><div class="flex-1 min-w-0 flex items-center gap-2"><span class="min-w-0 flex flex-col"><span class="text-sm truncate ${it.name?'text-grey-1000':'text-grey-500'}">${esc(it.name||'Untitled rule')}</span>${it.desc?`<span class="text-xs text-grey-600 truncate">${esc(it.desc)}</span>`:''}</span>${priv?'<span class="pill !h-6 !px-2.5 !text-xs bg-grey-100 text-grey-700 shrink-0">Private</span>':''}</div><span class="inline-flex items-center gap-2 h-9 px-3 rounded-xl bg-primary-50 text-sm text-grey-800 shrink-0">${vx('flash',18,'#5B31AA')}${esc(it.type)}</span></div>${when}${rows(it,k)}</div>`;
+ return `<div ${root} class="wcard qsel p-4 mb-3">${drag}
+  <div class="flex gap-4 items-start"><div class="fl flex-1 min-w-0"><label>Rule Name</label><div class="fl-box flex items-center gap-2 !px-3"><input class="flex-1 min-w-0 bg-transparent outline-none text-sm !h-auto" data-bind="wiz.stages.${S.wiz.stageIdx}.items.${k}.name" value="${esc(it.name)}" placeholder="e.g. Lead Review" aria-label="Rule name">${descBtn(k,it)}</div>${descLine(k,it)}</div>
+   <button class="h-12 w-[280px] shrink-0 rounded-xl border border-primary-200 bg-white px-4 flex items-center gap-2 text-sm font-medium text-grey-1000 hover:bg-primary-50" data-act="actType" data-i="${k}" aria-haspopup="menu" aria-expanded="false" aria-label="Action: ${esc(it.type)}">${vx('flash',20,'#5B31AA')}<span class="flex-1 text-left truncate">${esc(it.type)}</span><svg width="8" height="5" viewBox="0 0 8 5" fill="#2E1955"><path d="M0 0h8L4 5Z"/></svg></button></div>
+  ${when}${rows(it,k)}
+  <div class="h-px bg-primary-200 mt-4 mb-3"></div>
+  <div class="flex items-center justify-between gap-2 flex-wrap text-sm text-grey-700"><button class="inline-flex items-center gap-2 h-8 px-1 rounded font-medium hover:text-primary-1000" data-act="ruleVis" data-i="${k}" aria-haspopup="menu" aria-expanded="false" aria-label="Visibility: ${ruleVisOf(it)}">${vx(priv?'lock':'global',18,'#5B31AA')}${ruleVisOf(it)}${ic('chevD',14)}</button>
+   <div class="flex items-center"><button class="inline-flex items-center gap-2 h-8 px-1 rounded hover:text-primary-1000 transition" data-act="actPrev" data-i="${k}">${vx('mobile',18)}Preview</button><span class="w-px h-5 bg-primary-200 mx-3"></span><button class="inline-flex items-center gap-2 h-8 px-1 rounded hover:text-primary-1000 transition" data-act="actRem" data-i="${k}">${ic('remF',18)}Add Reminder</button></div></div></div>`};
+
+/* ---------- phone */
+const fill=(t,live)=>esc(t).replace(/\{(\w+)\}/g,(m,v)=>live&&VAL[v]?esc(VAL[v]):`<span class="text-primary-1000 font-medium">{${v}}</span>`).replace(/\n/g,'<br>');
+const phone=(r,live)=>{const att=r.att&&r.ch!=='SMS'?`<div class="flex items-center gap-2 rounded-lg bg-white/70 border border-primary-100 px-2 py-1.5 mb-1.5 text-[11px] text-grey-800">${ic('file',14)}<span class="truncate">${esc(r.att)}</span></div>`:'',body=r.b.trim()?fill(r.b,live):'<span class="text-grey-500">Write a message to see it here.</span>';
+ const inner=r.ch==='Email'?`<div class="bg-white rounded-xl p-3 text-[12px] leading-relaxed text-grey-900 shadow-sm break-words"><div class="text-[11px] text-grey-600">From ${esc(VAL.agency)}</div><div class="font-semibold mt-0.5 mb-2">${r.sub.trim()?fill(r.sub,live):'Subject'}</div>${att}${body}</div>`
+  :`<div class="max-w-[92%] ${r.ch==='WhatsApp'?'bg-[#E7F8EE]':'bg-white'} rounded-2xl rounded-tl-sm p-2.5 text-[12px] leading-relaxed text-grey-900 shadow-sm break-words">${att}${body}<div class="text-[10px] text-grey-500 text-right mt-1">10:00 AM</div></div>`;
+ return `<div class="mx-auto w-[240px] h-[440px] rounded-[32px] border-[6px] border-grey-1000 bg-grey-50 overflow-hidden flex flex-col" data-phone><div class="h-11 shrink-0 bg-white border-b border-primary-100 flex items-center gap-2 px-3"><span class="w-7 h-7 rounded-full inline-flex items-center justify-center" style="background:${remCC(r.ch)[0]};color:${remCC(r.ch)[2]}">${vx(REM_ICO[r.ch],14)}</span><span class="text-[12px] font-semibold text-grey-1000">${esc(VAL.agency)}</span><span class="text-[10px] text-grey-500 ml-auto">${r.ch}</span></div><div class="flex-1 overflow-y-auto p-3">${inner}</div></div>`};
+const seg=(k,L,cur,lab)=>`<div class="inline-flex p-1 rounded-xl bg-primary-50 gap-1" role="radiogroup" aria-label="${lab}">${L.map(v=>`<button type="button" role="radio" aria-checked="${cur===v}" data-ag="${k}" data-v="${esc(v)}" class="h-9 px-3 rounded-lg text-sm font-medium inline-flex items-center gap-1.5 ${cur===v?'bg-white text-primary-1000 shadow-sm':'text-grey-700 hover:text-primary-1000'}">${esc(v)}</button>`).join('')}</div>`;
+const fullBtn=()=>{const F=$('#layer .modal .mfoot');if(F){F.classList.remove('justify-end');F.querySelector('button')?.classList.add('w-full','justify-center')}};
+
+/* ---------- edit / add a message */
+function dlg(it,r,save){const add=!r,st=r?{...r}:{ch:'WhatsApp',on:1,name:'',sub:'',b:'',att:'',days:'0'};let view='Message',tried=0,last='b';
+ const errs=()=>{const e={};if(add||!r.ready)if(!String(st.name||'').trim())e.name='Enter a name';if(st.ch==='Email'){if(!st.sub.trim())e.sub='Write a subject';else if(badVars(it,st.sub).length)e.sub=`{${badVars(it,st.sub)[0]}} can’t be used in this message`}
+  if(!st.b.trim())e.b='Write a message, or switch it off instead';else if(badVars(it,st.b).length)e.b=`{${badVars(it,st.b)[0]}} can’t be used in this message`;return e};
+ const er=k=>`<span class="block mt-1 text-xs font-normal text-red-600" data-ae="${k}" role="alert" hidden></span>`;
+ const left=()=>`<div class="flex flex-col gap-4">
+  ${add||!r.ready?`<label class="block text-sm font-medium text-grey-1000">Reminder name <span class="text-red-600">*</span><input class="inp mt-1.5" maxlength="60" data-af="name" value="${esc(st.name||'')}" placeholder="e.g. Start your application">${er('name')}</label>`:''}
+  ${add?`<div><div class="text-sm font-medium text-grey-1000 mb-1.5">Channel</div><div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Channel">${CH.map(c=>`<button type="button" role="radio" aria-checked="${st.ch===c}" data-ach="${c}" class="h-11 rounded-xl border text-sm font-medium inline-flex items-center justify-center gap-2 ${st.ch===c?'border-primary-1000 bg-primary-50 text-primary-1000':'border-primary-200 text-grey-900 hover:bg-primary-50'}">${vx(REM_ICO[c],18)}${c}</button>`).join('')}</div></div>`:''}
+  ${st.ch==='Email'?`<label class="block text-sm font-medium text-grey-1000">Subject <span class="text-red-600">*</span><input class="inp mt-1.5" maxlength="120" data-af="sub" value="${esc(st.sub)}">${er('sub')}</label>`:''}
+  <div><label class="block text-sm font-medium text-grey-1000">Message <span class="text-red-600">*</span><textarea class="inp mt-1.5 font-normal" rows="${st.ch==='Email'?9:6}" style="height:auto" data-af="b">${esc(st.b)}</textarea>${er('b')}</label>
+   <div class="text-xs text-grey-600 mt-2 mb-1.5">Add the student’s details</div><div class="flex flex-wrap gap-1.5">${varsOf(it).map(v=>`<button type="button" class="h-7 px-2.5 rounded-full border border-primary-200 bg-white text-xs text-primary-1000 hover:bg-primary-50" data-avar="${v}">${esc(up1(v.replace('_',' ')))}</button>`).join('')}</div></div>
+  ${st.ch==='WhatsApp'?hintBox('WhatsApp checks every new or changed text before it can be sent.'+(add?'':' Until it’s approved, students get the last approved text.')):''}
+  ${st.ch!=='SMS'?`<div><div class="text-sm font-medium text-grey-1000 mb-1.5">Attachments <span class="font-normal text-grey-600">(optional)</span></div>${upField(st.att,'Max size 10 MB','<input type="file" class="hidden" data-aatt aria-label="Upload attachment">',`data-aattx aria-label="Remove ${esc(st.att||'')}" data-tip="Remove file"`)}</div>`:''}
+  <div><div class="text-sm font-medium text-grey-1000 mb-1.5">Send</div><div class="flex items-center gap-2"><input class="inp text-center shrink-0" style="width:72px" inputmode="numeric" maxlength="3" data-af="days" value="${esc(st.days)}" aria-label="Days"><span class="text-sm text-grey-800">days after “${esc(it.type)}”</span></div><div class="text-xs text-grey-600 mt-1.5" data-awh></div></div></div>`;
+ const right=()=>{const P=$('#layer [data-aright]');P.innerHTML=`<div class="flex justify-center mb-3">${seg('view',['Message','Live Preview'],view,'Preview')}</div>${phone(st,view!=='Message')}`;P.querySelectorAll('[data-ag]').forEach(b=>b.onclick=()=>{view=b.dataset.v;right()})};
+ const mark=()=>{const e=tried?errs():{};$('#layer').querySelectorAll('[data-ae]').forEach(x=>{const m=e[x.dataset.ae];x.hidden=!m;x.textContent=m||'';const f=$(`#layer [data-af="${x.dataset.ae}"]`);f.classList.toggle('!border-red-500',!!m);f.setAttribute('aria-invalid',!!m)});const w=$('#layer [data-awh]'),d=+st.days||0;w.textContent=d?`Sent ${d} day${d===1?'':'s'} after the action.`:'Sent right after the action.'};
+ const paint=()=>{const L=$('#layer [data-aleft]');L.innerHTML=left();
+  L.querySelectorAll('[data-af]').forEach(f=>{f.onfocus=()=>{if(f.dataset.af==='b'||f.dataset.af==='sub')last=f.dataset.af};f.oninput=()=>{if(f.dataset.af==='days')f.value=f.value.replace(/\D/g,'');st[f.dataset.af]=f.value;mark();right()}});
+  L.querySelectorAll('[data-avar]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const f=L.querySelector(`[data-af="${last}"]`)||L.querySelector('[data-af=b]'),a=f.selectionStart,z=f.selectionEnd,t=`{${b.dataset.avar}}`;f.value=f.value.slice(0,a)+t+f.value.slice(z);f.focus();f.setSelectionRange(a+t.length,a+t.length);f.oninput()}});
+  L.querySelectorAll('[data-ach]').forEach(b=>b.onclick=()=>{st.ch=b.dataset.ach;last='b';if(st.ch==='SMS')st.att='';paint()});
+  const a=L.querySelector('[data-aatt]');if(a)a.onchange=()=>{const f=a.files[0];if(!f)return;if(f.size>10485760)return toast('The file is larger than 10 MB');st.att=f.name;paint()};
+  const x=L.querySelector('[data-aattx]');if(x)x.onclick=()=>{st.att='';paint()};mark();right()};
+ modal({title:add?'Create New Reminder':`Edit ${r.ready?r.ch+' message':'reminder'}`,body:`<p class="-mt-2 mb-4 text-sm text-grey-600">${esc(it.name||'Untitled rule')} · ${esc(it.type)}</p><div class="flex gap-6"><div class="flex-1 min-w-0" data-aleft></div><div class="w-[264px] shrink-0 rounded-2xl bg-primary-50 p-3 self-start" data-aright></div></div>`,
+  actions:[{label:add?'Add reminder':'Save message',cls:'btn-p',fn:()=>{tried=1;const e=errs(),k=Object.keys(e)[0];mark();if(k){$(`#layer [data-af="${k}"]`).focus();throw 'keep'}
+   const n={...st,days:String(+st.days||0),att:st.ch==='SMS'?'':st.att};if(n.ch==='WhatsApp'){if(add)n.pend=1;else if(n.b!==r.b){n.okB=r.okB||(r.pend?'':r.b);n.pend=n.okB!==n.b?1:0;if(!n.pend)delete n.okB}}setTimeout(()=>save(n))}}]});
+ const M=$('#layer .modal');M.style.width='860px';M.style.maxWidth='calc(100vw - 32px)';fullBtn();paint();$('#layer [data-af]').focus()}
+const at=t=>[curItems()[+t.dataset.i],+t.dataset.j];
+Object.assign(H,{
+ actType:t=>{const it=curItems()[+t.dataset.i],L=(D[it.stk]||[]).filter(d=>d[0]===it.rn).map(d=>d[1]),used=curItems().filter(x=>x.act&&x!==it&&x.rn===it.rn).map(x=>x.type);
+  openMenu(t,L.map(o=>({label:o,sub:used.includes(o)?'Added':'',disabled:used.includes(o)})),v=>{if(v===it.type)return;it.type=v;render(1)},{cur:it.type,fit:1,search:false})},
+ actRem:(t,e)=>{e?.stopPropagation?.();const [it,j]=at(t),r=t.dataset.j===undefined?null:it.rems[j];S.wiz.ruleSel=it.id;dlg(it,r,n=>{if(r)it.rems[j]=n;else it.rems.push(n);render(1);toast(r?(n.pend&&!r.pend?'Saved · waiting for WhatsApp approval':'Message saved'):'Reminder added')})},
+ actRemOn:(t,e)=>{e?.stopPropagation?.();const [it,j]=at(t),r=it.rems[j];r.on=r.on?0:1;render(1);toast(`${r.ch} ${r.on?'on':'off'} for ${it.type}`)},
+ actRemDel:(t,e)=>{e?.stopPropagation?.();const [it,j]=at(t),[r]=it.rems.splice(j,1);render(1);undoToast('Reminder deleted',()=>{it.rems.splice(j,0,r);render(1)})},
+ actPrev:(t,e)=>{e?.stopPropagation?.();const it=curItems()[+t.dataset.i],L=it.rems.filter(r=>r.on);let i=0;
+  modal({title:'Message preview',focus:0,body:`<p class="-mt-2 mb-4 text-sm text-grey-600">${esc(it.name||'Untitled rule')} · ${esc(it.type)}</p><div data-apv></div>`,actions:[{label:'Close'}]});fullBtn();
+  const names=L.map(r=>r.ready?r.ch:(r.name||r.ch)),draw=()=>{const P=$('#layer [data-apv]');P.innerHTML=L.length?`<div class="flex justify-center flex-wrap mb-4">${seg('ch',names,names[i],'Message')}</div>${phone(L[i],1)}`:`<div class="py-10 text-center"><div class="font-semibold text-grey-1000">No messages are on</div><div class="text-sm text-grey-600 mt-1">Switch on a message to preview it.</div></div>`;P.querySelectorAll('[data-ag]').forEach((b,x)=>b.onclick=()=>{i=x;draw()})};draw()}});
+
+/* ---------- Tracker: which outcome did this action record? */
+const lastV=r=>(r.vints||[]).slice(-1)[0]||{};
+const mini=r=>({stg:r.stg,pst:r.pst,ss:r.ss||'',fin:r.finalOn||'',dec:r.stuDec||'',ans:r.deferAns||'',v:lastV(r).res||'',vr:lastV(r).recvOn||'',vn:(r.vints||[]).length,enr:r.enr||''});
+const OWN=['Withdrawn by student','Accepted another offer']; /* the student left by choice: not a rejection by the agency */
+const outcome=(b,r)=>{const s=b.stg;if(b.pst!=='Active')return null;
+ if(r.pst==='Exited'){if(s==='Shortlist'||s==='Preparing')return OWN.includes(r.xr)?null:[s,'Rejection'];if(s==='Offer'&&r.xr==='Rejected by school')return [s,'Rejected'];if(r.detail==='Declined by student')return ['Deposit','Declines'];return null}
+ const mv=r.stg!==s||r.pst!==b.pst;
+ if(r.deferAns&&r.deferAns!==b.ans||b.ss==='Deferral requested'&&r.ss!==b.ss&&r.deferAns)return ['Approved by school','Rejected by school'].includes(r.deferAns)?['Deposit',r.deferAns]:null;
+ if(b.ss!=='Deferral requested'&&r.ss==='Deferral requested')return ['Deposit','Asks to defer'];
+ if(mv&&__sa.STG.indexOf(r.stg)<__sa.STG.indexOf(s))return null;
+ if(s==='Shortlist'&&r.stg==='Preparing')return [s,'Approve & Start Application'];
+ if(s==='Preparing'){if(mv)return r.movedAnyway?null:[s,'Approve and move'];return r.ss==='Fixing'&&b.ss!=='Fixing'?[s,'Return']:null}
+ if(s==='Uni Application'&&mv)return r.detail==='Submitted to the school'?[s,'Submitted']:null;
+ if(s==='Offer'){if(mv)return r.detail==='Offer received'?[s,'Accepted']:null;const o={'Waitlisted':'Waitlist','Interview requested':'Interview Requested','More info requested':'More Info Requested'}[r.ss];return o&&r.ss!==b.ss?[s,o]:null}
+ if(s==='Deposit'&&mv)return /^(Deposit paid|No deposit required)$/.test(r.detail||'')?[s,'Accepts']:null;
+ if(s==='Final Offer'){if(!b.dec&&r.stuDec==='Accepts')return ['Deposit','Accepts'];return !b.fin&&r.finalOn?[s,'Final offer recorded']:null}
+ if(s==='Visa'){const v=lastV(r);if(v.recvOn&&!b.vr)return [s,'Visa received'];return ['Approved','Refused','Administrative hold'].includes(v.res)&&(v.res!==b.v||(r.vints||[]).length>b.vn)?[s,v.res]:null}
+ if(s==='Flight'&&mv)return FLS&&r.fl?.arr?.date?[s,'Flight info added']:null; /* a plain “Move to” sends nothing */
+ if(s==='Join'&&!b.enr&&r.enr)return [s,'Join confirmed'];return null};
+let FLS=0;
+/* the program's own rules, or the ready ones for a program that was never edited here */
+const rulesOf=(r,k)=>{const w=Object.values(S.progWiz||{}).find(x=>x.saFixed&&(x.info?.name||'').trim()===r.program),st=w?.stages.find(s=>s.name===k);const L=st?.items.filter(x=>x.act);return L&&L.length?L:saActSeed(k)};
+const LOG=[];let bef=null;
+const snapA=()=>{bef=S.T?.saSch?new Map(S.T.saSch.map(r=>[r.id,mini(r)])):null;FLS=/flight info/i.test($('#layer .modal')?.textContent.slice(0,60)||'')};
+document.addEventListener('click',snapA,true);document.addEventListener('keydown',e=>{if(e.key==='Enter')snapA()},true);
+const andL=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
+const _u=undoToast;undoToast=function(msg,undo,label){const b0=bef;bef=null;if(!b0||!S.T?.saSch)return _u.apply(this,arguments);
+ const G=new Map();S.T.saSch.forEach(r=>{const b=b0.get(r.id);if(!b||JSON.stringify(b)===JSON.stringify(mini(r)))return;const o=outcome(b,r);if(!o)return;const rule=rulesOf(r,o[0]).find(x=>x.type===o[1]);if(!rule)return;const rems=rule.rems.filter(x=>x.on&&(x.ch!=='WhatsApp'||!x.pend||x.okB));const k=r.name+'|'+r.program+'|'+o.join('|');if(!G.has(k))G.set(k,{r,rule,rems,unis:[]});G.get(k).unis.push(r.school)});
+ const L=[...G.values()].filter(g=>g.rems.length);if(!L.length)return _u.apply(this,arguments);
+ let undone=0;const out=_u.call(this,msg,undo?()=>{undone=1;undo()}:undo,label),T=[...document.querySelectorAll('.tst-b')].pop();if(!T)return out;
+ const now=g=>[...new Set(g.rems.filter(x=>!+x.days).map(x=>x.ch))],later=L.reduce((a,g)=>a+g.rems.filter(x=>+x.days).length,0),chs=[...new Set(L.flatMap(now))];
+ const who=L.length>1?`${L.length} students`:L[0].r.name.split(' ')[0];
+ const sub=document.createElement('div');sub.className='tst-sub';sub.dataset.actmsg='';sub.textContent=[chs.length?`${who} will get a message on ${andL(chs)}. Undo cancels it.`:'',later?`${later} scheduled for later.`:''].filter(Boolean).join(' ');T.querySelector('.tst-m')?.after(sub);T.querySelector('.tst-sub:not([data-actmsg])')?.remove();
+ /* sent when the toast is gone: Undo means nothing was sent */
+ const iv=setInterval(()=>{if(T.isConnected)return;clearInterval(iv);if(undone)return;L.forEach(g=>g.rems.forEach(x=>LOG.unshift({n:g.r.name,p:g.r.program,ch:x.ch,rule:`${g.rule.name} · ${g.rule.type}`,unis:g.unis,d:+x.days||0})));if(route==='reminders'||/^reminders/.test(route))render()},250);return out};
+window.saActLog=()=>LOG.map(x=>[npWho(x.n),txtC(x.p),txtC(x.ch),txtC(x.rule),txtC('Stage action'),txtC(x.d?`In ${x.d} day${x.d===1?'':'s'}`:'Just now'),stC(x.d?'Scheduled':'Sent'),npAct('eye','export')]);
+window.__act={D,LOG,outcome};
+if(route==='sa/create/stages')render(); /* direct link or refresh: this page is defined after the first render */
+})();
+</script>
+<script>
 /* ===== 20 Dec 2026 — Program templates (Saeed 18:11): start from a template or blank, save a program as a template. Exchange + Study Abroad.
    Copied: description, type, country / city, parts included, payment plan and amounts, stages + rules, program sections, documents; Study Abroad: schools, hidden stages (commission always comes from the school).
    Not copied: program name, start / end dates, fixed due dates, program media, core questions (always from the current Core Application), participants.
@@ -10496,7 +10660,7 @@ const exT=()=>[
   return {info:info({ptype:'Internship',...plan(1500,[['Deposit',500,'enroll'],['Final payment',1000,'days']])}),stages:[st('Application review',[ru('Application','Application submission'),ru('CV','Document type',{did:D[1].id})]),st('Company matching',[ru('Company interview','Meeting'),tf('Placement',['Confirmed','Not confirmed'])]),st('Visa',[tf('Visa result',['Approved','Refused'])],'st-visa'),st('Travel',[ru('Flight details','Flight info')])],sections:[sec('Internship details',[c('Which field do you want to work in?','Short Answer',[],true),c('How long do you want to stay?','Radio',['3 months','6 months','12 months'],true),c('Portfolio or LinkedIn profile','URL Link')])],docs:D}})()),
  mk('Camp Counselor','Summer camp jobs working with children. Asks for police clearance and a medical certificate, checks if the student can swim, then books the camp interview.',(()=>{const D=[fx('Passport'),fx('Police Clearance'),fx('Medical Certificate'),cd('Introduction video','Video')],sw=c('Can you swim?','Radio',['Yes','No'],true);
   return {info:info({ptype:'Camp Counselor',country:'United States',...plan(1200)}),stages:[st('Registration',[ru('Application','Application submission'),ru('Police clearance','Document type',{did:D[1].id}),ru('Can swim','Program question',{qid:sw.id,ans:'Yes',req:false})]),st('Camp interview',[ru('Interview','Meeting')]),st('Visa',[tf('Visa result',['Approved','Refused'])],'st-visa'),st('Travel',[ru('Flight details','Flight info')])],sections:[sec('Camp experience',[sw,c('Have you worked with children before?','Radio',['Yes','No'],true),c('Tell us about your experience','Paragraph')])],docs:D}})())];
-const saSt=()=>__sa.STG.map(n=>({...st(n,[],n==='Visa'?'st-visa':undefined),fixedSt:1,hidden:0}));
+const saSt=()=>__sa.STG.map(n=>({...st(n,window.saActSeed?window.saActSeed(n):[],n==='Visa'?'st-visa':undefined),fixedSt:1,hidden:0}));
 const saT=()=>[
  mk('Bachelor’s degree','First degree abroad, after high school. Students pick their field and preferred countries, then apply to up to three universities by priority. Ready for the full journey from Shortlist to Commission.',{info:info({}),saFixed:1,stages:saSt(),sections:[sec('Study preferences',[c('Which field do you want to study?','Short Answer',[],true),c('Preferred countries','Multi Country'),c('Preferred intake','Dropdown',['Fall','Spring'],true)])],docs:[fx('Passport'),cd('High school certificate','PDF'),fx('English Test Certificate'),fx('Personal Photo')]}),
  mk('Master’s degree','Postgraduate study for bachelor’s graduates. Collects the student’s university, field of study and GPA, with transcripts, CV and recommendation letter as required documents.',{info:info({}),saFixed:1,stages:saSt(),sections:[sec('Academic background',[q('University'),q('Field of Study'),q('GPA')]),sec('Study preferences',[c('Which field do you want to study?','Short Answer',[],true),c('Preferred countries','Multi Country')])],docs:[fx('Passport'),fx('University Transcripts'),fx('CV'),fx('Recommendation Letter'),fx('English Test Certificate')]}),
@@ -10621,7 +10785,7 @@ function ruleView(it){const nm=it.name||'Untitled rule',d=it.desc||it.note||'',T
 function docView(d){const fmt=d.fixed?'Image or PDF':(FMT_INFO[docTy(d.type)]||{}).f||'Any format';return `<div class="sp-c">${head(d.name||d.sysName||'Untitled document',d.note,d.required)}${d.file?`<div class="sp-f">${ic('file',18)}<span class="truncate">Template: ${esc(d.file)}</span></div>`:''}${up(fmt)}</div>`}
 const pv=(title,note,html)=>{modal({title,wide:1,focus:0,body:`<div class="text-sm text-grey-600 mb-4">${note}</div><div class="sp" id="sp-root">${html}</div>`,actions:[{label:'Close'}]});const M=$('#layer .modal .mfoot');if(M){M.classList.remove('justify-end');M.querySelector('button').classList.add('w-full','justify-center')}};
 /* 21 Dec 15:31 (Saeed): the preview shows the stage as the student sees it — stage name, description and its rules as tasks; the rule you opened it from is expanded */
-function stageView(st,cur){const rules=st.items.filter(x=>x.kind!=='reminder'),txt=String(st.desc||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').trim();
+function stageView(st,cur){const rules=st.items.filter(x=>x.kind!=='reminder'&&!x.act),txt=String(st.desc||'').replace(/<[^>]+>/g,' ').replace(/&nbsp;/g,' ').trim();
  const row=it=>it===cur?ruleView(it).replace('class="sp-c"','class="sp-c" style="outline:2px solid #5962ED;outline-offset:-2px"'):`<div class="sp-c" style="flex-direction:row;align-items:center"><span class="sp-m r" style="border-color:#B2B2B2"></span><div class="flex-1 min-w-0"><div class="text-[14px] text-[#000] truncate">${esc(it.name||'Untitled rule')}${it.req?' <i style="color:#FF0000;font-style:normal">*</i>':''}</div>${it.desc?`<div class="sp-n truncate">${esc(it.desc)}</div>`:''}</div>${vx(ruleT(it.type)[1],18,'#999999')}</div>`;
  return `<div class="px-1 pb-3"><div class="text-[11px] text-[#666]">Stage</div><div class="text-[18px] font-semibold text-[#000]">${esc(st.name||'Untitled stage')}</div>${txt?`<div class="sp-n mt-1">${esc(txt)}</div>`:''}<div class="text-[12px] text-[#5962ED] mt-2">0 of ${rules.length} done</div></div>${rules.map(row).join('')}`}
 H.rulePrev=(t,e)=>{e?.stopPropagation?.();const it=curItems()[+t.dataset.i],st=S.wiz.stages[S.wiz.stageIdx];pv('Stage preview','This is how students see this stage in the app. The rule you opened it from is open. Nothing you enter here is saved.',stageView(st,it))};
@@ -10675,7 +10839,7 @@ function changes(){const w=W(),b=w.base,L=[],sa=isSA(),c=core(),add=(step,t)=>L.
   if(pay(f)!==pay(o)||JSON.stringify(inst(f))!==JSON.stringify(inst(o)))add('Program Info',`Payment: ${pay(o)} → ${pay(f)}`);if(f.images.length!==o.images.length)add('Program Info','Media changed');
   const inc=x=>JSON.stringify(x.inc||{pl:true,visa:true,flight:true});if(inc(f)!==inc(o))add('Program Info','Included parts changed');
   if(sa&&w.sch){const p=b.sch?.pick||['tum','rwth'],n=w.sch.pick.filter(x=>!p.includes(x)).length,r=p.filter(x=>!w.sch.pick.includes(x)).length;if(n)add('Schools',pl(n,'school')+' added');if(r)add('Schools',pl(r,'school')+' removed')}
-  const bs=sa&&!b.saFixed?(w.saFixed?w.stages.map(s=>({...s,items:[],hidden:0,desc:'',docName:'',videoName:''})):w.stages):b.stages;
+  const bs=sa&&!b.saFixed?(w.saFixed?w.stages.map(s=>({...s,items:window.saActSeed(s.name),hidden:0,desc:'',docName:'',videoName:''})):w.stages):b.stages;
   cmp('Stages','Stage',bs,w.stages,x=>x.name,x=>JSON.stringify([txt(x.desc),x.docName,x.videoName,!!x.hidden,x.items.map(({noteOpen,...r})=>r)]))}
  const A=b.sections,B=w.sections,qs=L2=>L2.flatMap(s=>s.qs);cmp('Application','Section',A,B,x=>x.name,x=>x.stage||'');cmp('Application','Question',qs(A),qs(B),x=>x.title||'Untitled question',x=>JSON.stringify([x.type,x.answers,x.required,x.note,x.file||'',!!x.hidden]));
  cmp('Documents','Document',b.docs,w.docs,x=>x.name||'Untitled document',x=>JSON.stringify([x.type,x.sysName,x.required,x.note||'',x.file||'']));return L}
@@ -10688,7 +10852,7 @@ const list=L=>`<ul class="flex flex-col divide-y divide-primary-100">${L.map(([a
 function summary(){const w=W(),c=core(),sa=isSA(),i=w.info,S2=secsOf(w),nq=S2.reduce((a,s)=>a+s.qs.length,0),vs=(w.stages||[]).filter(s=>!s.hidden);let h='';
  if(!c){h+=card('Program Info','info',row('Name',esc(i.name||'Not set'))+(sa?'':row('Type',esc(i.ptype||'Not set'))+row('Location',i.country?`<span class="inline-flex items-center gap-2">${cflag(i.country)}${esc([i.city,i.country].filter(Boolean).join(', '))}</span>`:'Not set')+row('Dates',i.allYear?'All year round':i.start&&i.end?`${esc(fcFmtDate(i.start))} to ${esc(fcFmtDate(i.end))}`:'Not set'))+row('Payment',esc(pay(i)))+row('Media',i.images.length?pl(i.images.length,'file'):'None'));
   if(sa)h+=card('Schools','schools',none((w.sch?.pick||[]).length?esc(w.sch.pick.map(id=>(SCH_ALL.find(s=>s[0]===id)||[])[1]).filter(Boolean).slice(0,4).join(', '))+(w.sch.pick.length>4?` and ${w.sch.pick.length-4} more`:''):'No schools selected'));
-  h+=card(`Stages <span class="font-normal text-grey-600">(${sa&&!w.saFixed?__sa.STG.length:vs.length})</span>`,'stages',sa&&!w.saFixed?list(__sa.STG.map((n,k)=>[`${k+1}. ${n}`,'No rules'])):vs.length?list(vs.map((s,k)=>{const n=s.items.filter(x=>x.kind==='rule').length;return[`${k+1}. ${s.name}`,n?pl(n,'rule'):'No rules']})):none('No stages yet'))}
+  h+=card(`Stages <span class="font-normal text-grey-600">(${sa&&!w.saFixed?__sa.STG.length:vs.length})</span>`,'stages',sa&&!w.saFixed?list(__sa.STG.map((n,k)=>{const c=window.saActSeed(n).length;return[`${k+1}. ${n}`,c?pl(c,'rule'):'No rules']})):vs.length?list(vs.map((s,k)=>{const n=s.items.filter(x=>x.kind==='rule').length;return[`${k+1}. ${s.name}`,n?pl(n,'rule'):'No rules']})):none('No stages yet'))}
  h+=card(`Application <span class="font-normal text-grey-600">(${pl(nq,'question')})</span>`,'application',(S2.length?list(S2.map(s=>[s.name,pl(s.qs.length,'question')])):none(c?'No sections yet':'No questions for this program only'))+(c?'':'<div class="text-xs text-grey-600 mt-2">Your Core Application questions are added on top.</div>'));
  h+=card(`Documents <span class="font-normal text-grey-600">(${w.docs.length})</span>`,'documents',w.docs.length?list(w.docs.map(d=>[d.name||'Untitled document',d.required?'Required':'Optional'])):none('No documents requested'));return h}
 function pgReview(){const c=core(),w=W(),live=c?w.created:w.live,I=issues(),E=I.filter(x=>x.lvl==='err'),Wn=I.filter(x=>x.lvl==='warn'),C=live?changes():[],no=live&&!C.length;st={I};const word=live?'Publish changes':c?'Publish application':'Publish program',busy=S._pub==='busy';
