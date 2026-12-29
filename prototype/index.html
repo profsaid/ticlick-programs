@@ -1305,7 +1305,7 @@ const gval=(r,f)=>{let v=f==='cc'?SA_DATA.c[r.cc]||r.cc:r[f];if(v==null||typeof 
 const GRP_HIDE={ceDocs:['pstat'],cePlace:['pls'],leads:['g:nat']};
 /* 7 Dec (Saeed): CE Tracker and CE Placements Group by = exactly these options, in this order (Participant status removed) */
 const GRP_FIX={ceTrack:['stage','visa','assigned','plc','partner','sponsor'],cePlace:['pls','sponsor','assigned','visa']};
-Object.assign(GRP_LBL,{stage:'Stage',sponsor:'Sponsor',plc:'Placement',pls:'Placement status'});
+Object.assign(GRP_LBL,{stage:'Stage',sponsor:'Sponsor',plc:'Placement status',pls:'Placement status'});
 const grpList=k=>GRP_FIX[k]?GRP_FIX[k]:grpList0(k).filter(f=>!(GRP_HIDE[k]||[]).includes(f));
 const grpList0=k=>{const base=GRP[k]||[];if(FSPEC_MANUAL.has(k))return base;const sp=ensureSpec(k)||[];const extra=sp.filter(x=>x.id.startsWith('c_')).map(x=>x.id.slice(2)).filter(f=>!base.includes(f));extra.forEach(f=>{if(!GRP_LBL[f]){const c=(COLS[k]||[]).find(y=>y.k===f);if(c)GRP_LBL[f]=String(c.label).replace(/<[^>]+>/g,'').trim()}});return [...base,...extra]};
 function rankTag(v){if(!v||v==='—')return '<span class="cell text-grey-400">—</span>';const m={Hot:['bg-red-100 text-red-600 border-red-100','🔥'],Warm:['bg-secondary-100 text-secondary-1100 border-secondary-200','😊'],Cold:['bg-blue-100 text-blue-700 border-blue-100','❄️']}[v]||['bg-grey-50 text-grey-700 border-grey-100',''];return `<span class="rank-tag inline-flex items-center gap-1 h-6 px-2 rounded-md border text-xs font-medium whitespace-nowrap ${m[0]}">${esc(v)}${m[1]?`<span aria-hidden="true">${m[1]}</span>`:''}</span>`}
@@ -3597,13 +3597,13 @@ function paxPage(key,title,cols,extra){
 function pgCeTrack(){const k='ceTrack',st=S.ceStg[k];
  const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('assigned','Assigned to',asgC,190),lc('partner','Partner',prtC,190),
   lc('stage','Stage',r=>stageCell(r,k),220),{k:'apps',label:tA('Applications Status'),sort:1,w:230,fv:r=>appStOf(r),r:appCell} /* 9 Dec 20:32: on every tab */,{k:'pst',label:tA('Participant status'),sort:1,w:240,fv:r=>pstOf(r)+(r.exit?' · '+exitR(r.exit.reason).label:''),r:r=>pstTag(r)} /* 7 Dec: Exit feature */,lc('reached','Reached at',r=>tx(r.reached),140),{k:'n',label:tA('Notes'),w:120,r:noteC},lc('sponsor','Sponsor',r=>tx(r.sponsor),130),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),/* 6 Dec: N Number column removed */
-  {k:'l',label:tA('Labels'),w:170,r:lblC},{k:'invoice',label:tA('Invoice'),sort:1,w:240,fv:r=>r.invoice,r:invCell},/* 6 Dec: Start + End merged into one column the admin controls */{k:'pdates',label:tA('Program Start & End Date'),sort:1,w:280,fv:r=>dateSt(r).s,dv:r=>r.start&&r.start!=='—'?dtIso(r.start):'',r:pdCell},{...lc('visa','Visa status',visaGoC,290),fspec:{vals:()=>VISA_ST,get:r=>r.visa||'Not started'}} /* 24 Dec (Saeed): before the flights, every stage */,...flCols(),{k:'plc',label:tA('Placement'),w:260,fv:plState,r:plCell},lc('upd','Last update',updC,200),
+  {k:'l',label:tA('Labels'),w:170,r:lblC},{k:'invoice',label:tA('Invoice'),sort:1,w:240,fv:r=>r.invoice,r:invCell},/* 6 Dec: Start + End merged into one column the admin controls */{k:'pdates',label:tA('Program Start & End Date'),sort:1,w:280,fv:r=>dateSt(r).s,dv:r=>r.start&&r.start!=='—'?dtIso(r.start):'',r:pdCell},{...lc('visa','Visa status',visaGoC,290),fspec:{vals:()=>VISA_ST,get:r=>r.visa||'Not started'}} /* 24 Dec (Saeed): before the flights, every stage */,...flCols(),{k:'plc',label:tA('Placement status'),w:260,fv:plState,fspec:{vals:()=>['Unassigned','Selecting','Waiting approval','Approved','Rejected'],get:plState},r:plCell},lc('upd','Last update',updC,200),
   ...(st==='Visa'&&window.ceVisaCols?window.ceVisaCols():(STEPS[st]||[]).map(stepCol).filter(c=>c.label!=='Application')),{k:'act',label:tA('Actions'),w:110,r:r=>actPax(r.id)}];
  return paxPage(k,'Tracker',cols,`<button class="btn btn-p h-10 px-4" data-act="addPart">${ic('plus',18)}Add</button>`)}
 function pgCePlace(){const k='cePlace',P=(f)=>r=>r.pl&&r.pl[f]?tx(r.pl[f]):dash;
  const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('gender','Gender',r=>fc(r,'gender'),110),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),lc('eng','English Level',r=>fc(r,'eng'),150),
   lc('assigned','Assigned to',asgC,190),{k:'l',label:tA('Labels'),w:170,r:lblC},{...lc('visa','Visa status',visaGoC,290),fspec:{vals:()=>VISA_ST,get:r=>r.visa||'Not started'}},lc('partner','Partner',prtC,190),lc('stage','Stage',r=>stageCell(r,k),220),{k:'n',label:tA('Notes'),w:120,r:noteC},lc('sponsor','Sponsor',r=>tx(r.sponsor),130),
-  {k:'pls',label:tA('Status'),w:260,fv:plState,r:plCell},lc('host','Host company',r=>{const x=plView(r).state==='Approved'&&plView(r).items[0];return x?`<span class="cell cursor-default" data-plcard="${r.id}" tabindex="0">${esc(x.host)}</span>`:dash},170) /* 6 Dec: the approved placement + hover card */,lc('pst','State',P('state'),120),lc('city','City',P('city'),120),lc('country','Country',P('country'),150),
+  {k:'pls',label:tA('Placement status'),w:260,fv:plState,fspec:{vals:()=>['Unassigned','Selecting','Waiting approval','Approved','Rejected'],get:plState},r:plCell} /* 29 Dec (Saeed): renamed; Host company column removed — the name shows in the cell (Approved) */,lc('pst','State',P('state'),120),lc('city','City',P('city'),120),lc('country','Country',P('country'),150),
   lc('ps','Start date',P('start'),130),lc('pe','End date',P('end'),130),...flCols(),lc('wage','Wage',P('wage'),110),lc('rent','Rent',P('rent'),130),lc('slots','Assigned placements',r=>r.pl?r.pl.slots:dash,180),{k:'act',label:tA('Actions'),w:110,r:r=>actPax(r.id)}];
  return paxPage(k,'Placements',cols,'')}
 const DOC_CLS={'Approved':'text-green-500','Pending':'bg-yellow-100 text-yellow-800','Rejected':'bg-red-100 text-red-600','Not uploaded':'text-grey-500','Not sent':'text-grey-500','Sent':'bg-blue-100 text-blue-700','Opened':'bg-primary-100 text-primary-1000','Downloaded':'bg-teal-100 text-teal-700'};
@@ -11336,6 +11336,77 @@ window.pvGoSec=(id,sel)=>{const go=()=>{const el=document.querySelector(sel);if(
  if(!(S.pv?.open===id&&go())){H.pvOpen({dataset:{id},matches:()=>false});setTimeout(go,120)}};
 H.secOpen=(t,e)=>{e?.stopPropagation?.();e?.preventDefault?.();window.pvGoSec(t.dataset.id,t.dataset.sec)};
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('[data-act=secOpen]');if(t&&(e.key==='Enter'||e.key===' ')&&t.tagName!=='BUTTON'){e.preventDefault();H.secOpen(t,e)}});
+/* ===== 49–50 (29 Dec, Saeed): Placement status column — host company for Approved (opens the side profile at Placements), Selecting · n / Rejected · n / Unassigned open one drawer to offer placements (multi-select); no hover card; filter by status + host company ===== */
+{const PL_STS=['Unassigned','Selecting','Waiting approval','Approved','Rejected'];
+ const PL_OPEN={PLC1:6,PLC2:2,PLC3:3,PLC4:0};/* [OUT OF SCOPE – suggestion] open spots per placement — sample data */
+ const plHosts=r=>{const v=plView(r);const ids=v.items?v.items.map(x=>x.host):(v.assigned||[]).map(id=>(PL_LIST.find(p=>p.id===id)||{}).host);return [...new Set(ids.filter(Boolean))]};
+ const rejOf=r=>{const v=plView(r);return new Set([...(v.items||[]).filter(x=>x.st==='Rejected').map(x=>x.id),...(v.rej||[])])};
+ window.plHosts=plHosts;
+ const CHV=`<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+ const _plCell=plCell;
+ plCell=function(r){const v=plView(r),st=v.state;
+  const wrap=h=>`<div class="pl-cell">${h}</div>`;
+  const pick=(t,tip)=>`<button type="button" class="pill !h-7 gap-1 ${PL_CLS2[st]} pl-pill" data-act="plPick" data-id="${r.id}" aria-haspopup="dialog" data-tip="${esc(tip)}">${esc(t)}${CHV}</button>`;
+  if(st==='Unassigned')return wrap(pick('Unassigned','Assign placements'));
+  if(st==='Selecting'){const n=(v.assigned||[]).length;return wrap(pick(`Selecting · ${n}`,`${n} placement${n===1?'':'s'} offered — the participant is choosing · click to change`))}
+  if(st==='Rejected'){const n=(v.items||[]).filter(x=>x.st==='Rejected').length;return wrap(pick(`Rejected · ${n}`,'Assign new placements'))}
+  if(st==='Approved'){const x=(v.items||[])[0]||{};return wrap(`<button type="button" class="inline-flex items-center gap-1.5 max-w-full min-w-0 rounded-md text-sm font-medium text-green-700 hover:underline focus-visible:ring-2 focus-visible:ring-primary-300" data-act="secOpen" data-id="${esc(r.id)}" data-sec="[data-plsec]" data-tip="Open the placement in the profile" aria-label="Approved · ${esc(x.host||'')} — open the placement in ${esc(r.name)}'s profile">${ic('tickCircle',16,'#057A55')}<span class="truncate">${esc(x.host||'Approved')}</span></button>`)}
+  return _plCell(r)};
+ /* the drawer — all placements, multi-select; offered ones ticked; rejected before / full can't be chosen */
+ window.plPick=r=>{if(!r)return;const v0=plView(r),rej=rejOf(r),was=new Set(v0.state==='Selecting'?v0.assigned||[]:[]),sel=new Set(was);let q='',city='All',ready=false;
+  const cities=['All',...new Set(PL_LIST.map(p=>p.city))];
+  const fact=(i,t)=>`<span class="inline-flex items-center gap-1">${vx(i,14)}${esc(t)}</span>`;
+  const card=p=>{const on=sel.has(p.id),rb=rej.has(p.id),open=PL_OPEN[p.id]??1,full=open<=0&&!was.has(p.id),dis=rb||full;
+   const tag=rb?`<span class="pill !h-6 bg-red-100 text-red-600 shrink-0">Rejected before</span>`:full?`<span class="pill !h-6 bg-grey-100 text-grey-700 shrink-0">Full</span>`:was.has(p.id)?`<span class="pill !h-6 bg-blue-100 text-blue-700 shrink-0">Offered</span>`:`<span class="text-xs text-grey-600 shrink-0">${open} open spot${open===1?'':'s'}</span>`;
+   return `<label class="flex items-start gap-3 p-3 rounded-xl border ${dis?'border-primary-100 bg-grey-50 opacity-70 cursor-not-allowed':on?'border-primary-1000 bg-primary-50 cursor-pointer':'border-primary-200 hover:bg-primary-50 cursor-pointer'}"><input type="checkbox" class="ck mt-0.5" data-plk="${p.id}" ${on?'checked':''} ${dis?'disabled':''} aria-label="${esc(p.pos+' at '+p.host)}"><span class="min-w-0 flex-1"><span class="flex items-start justify-between gap-2"><span class="min-w-0"><span class="block text-sm font-semibold text-grey-1000 truncate">${esc(p.pos)}</span><span class="block text-xs text-grey-600 truncate">${esc(p.host)}</span></span>${tag}</span><span class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-grey-700">${fact('location',[p.city,p.state,p.country].filter(Boolean).join(', '))}${fact('money',p.wage)}${fact('house',p.rent==='Included'?'Rent included':'Rent '+p.rent)}${fact('calendar',p.start+' – '+p.end)}</span></span></label>`};
+  const list=()=>{if(!ready)return [1,2,3].map(()=>`<div class="h-[92px] rounded-xl bg-primary-50 animate-pulse" aria-hidden="true"></div>`).join('')+`<span class="sr-only" role="status">Loading placements…</span>`;
+   if(!PL_LIST.length)return `<div class="py-10 text-center"><div class="text-sm font-medium text-grey-1000">No placements in this program yet</div><div class="text-xs text-grey-600 mt-1">Add placements to the program, then assign them here.</div><button class="btn btn-w h-10 px-4 mt-3" data-act="toast" data-msg="Add placement — opens the placement form">${ic('plus',16)}Add placement</button></div>`;
+   const L=PL_LIST.filter(p=>(city==='All'||p.city===city)&&(!q||(p.pos+' '+p.host+' '+p.city+' '+p.state).toLowerCase().includes(q)));
+   return L.length?L.map(card).join(''):`<div class="py-10 text-center text-sm text-grey-500">No placements match your search</div>`};
+  const chips=()=>cities.map(c=>`<button type="button" class="chip !h-8 !px-3 !text-xs ${city===c?'on':''}" data-plcity="${esc(c)}" aria-pressed="${city===c}">${esc(c)}</button>`).join('');
+  const cnt=()=>`${sel.size} selected${rej.size?` · ${rej.size} rejected before`:''}`;
+  const sync=()=>{const ly=$('#layer');const b=[...ly.querySelectorAll('.mdrawer button.btn')].pop();const ch=sel.size!==was.size||[...sel].some(x=>!was.has(x));
+   if(b){const lab=!sel.size&&was.size?'Remove all placements':sel.size?(was.size?`Save · ${sel.size} placement${sel.size>1?'s':''}`:`Assign ${sel.size} placement${sel.size>1?'s':''}`):'Assign placements';b.textContent=lab;const off=!ch;b.dataset.nochk=off?'1':'0';b.disabled=off;b.classList.toggle('opacity-50',off);b.classList.toggle('cursor-not-allowed',off)}
+   const c=ly.querySelector('[data-plcnt]');if(c)c.textContent=cnt()};
+  const redraw=()=>{const ly=$('#layer');ly.querySelector('[data-pll]').innerHTML=list();ly.querySelector('[data-plcities]').innerHTML=chips();sync()};
+  modal({drawer:1,title:'Assign placements',focus:0,body:`<div class="flex flex-col gap-3"><div class="text-sm text-grey-700">Choose the placements <b class="text-grey-1000">${esc(r.name)}</b> can pick from. They then choose the most suitable ones.</div>
+   <div class="flex items-center gap-2 h-10 rounded-xl border border-primary-200 bg-app-input px-3 focus-within:border-primary-1000">${ic('search',16,'#584777')}<input data-plq class="flex-1 min-w-0 bg-transparent border-0 p-0 text-sm focus:ring-0 outline-none" placeholder="Search position, company or city…" aria-label="Search placements"></div>
+   <div class="flex flex-wrap gap-2" data-plcities role="group" aria-label="City">${chips()}</div>
+   <div class="text-xs font-medium text-grey-600" data-plcnt aria-live="polite">${cnt()}</div>
+   <div class="flex flex-col gap-2" data-pll>${list()}</div></div>`,
+   actions:[{label:'Cancel'},{label:'Assign placements',cls:'btn-p',fn:()=>{const ch=sel.size!==was.size||[...sel].some(x=>!was.has(x));if(!ch)throw 'keep';
+    const prev=JSON.parse(JSON.stringify(plView(r))),ids=[...sel],keepRej=[...rej];
+    r.plx=ids.length?{state:'Selecting',assigned:ids,rej:keepRej}:{state:'Unassigned',rej:keepRej};r.upd=0;r.updWhat=ids.length?'Placements offered':'Placements removed';render();if(S.pv?.open)pvRender();
+    undoToast(ids.length?`${ids.length} placement${ids.length>1?'s':''} offered to ${r.name}`:`Placements removed for ${r.name}`,()=>{r.plx=prev;render();if(S.pv?.open)pvRender()})}}]});
+  const ly=$('#layer');sync();setTimeout(()=>{ready=true;if(ly.querySelector('[data-pll]'))redraw()},300);
+  ly.querySelector('[data-plq]').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();redraw()});
+  ly.querySelector('[data-plcities]').addEventListener('click',e=>{const b=e.target.closest('[data-plcity]');if(!b)return;city=b.dataset.plcity;redraw()});
+  ly.querySelector('[data-pll]').addEventListener('change',e=>{const c=e.target.closest('[data-plk]');if(!c)return;c.checked?sel.add(c.dataset.plk):sel.delete(c.dataset.plk);redraw();ly.querySelector(`[data-plk="${c.dataset.plk}"]`)?.focus()})};
+ H.plPick=(t,e)=>{e?.stopPropagation?.();e?.preventDefault?.();window.plPick(findRow(t.dataset.id).row)};
+ /* side profile Placements card: anchor for the scroll + the approved placement's facts */
+ const _pvs=pvSec;pvSec=function(name,r,kind){let out=_pvs.apply(this,arguments);if(name!=='Placements'||!r||!r.steps)return out;const v=plView(r);
+  if(v.state==='Approved'){const x=plFull((v.items||[])[0]||{});const row=(l,h)=>`<div class="flex items-center justify-between gap-3 text-sm py-1"><span class="text-grey-600 shrink-0">${l}</span><span class="text-grey-1000 font-medium text-right truncate min-w-0">${h}</span></div>`;
+   out=row('Status',`<span class="pill !h-6 bg-green-100 text-green-700">Approved</span>`)+row('Position',esc(x.pos||'—'))+row('Company',esc(x.host||'—'))+row('Location',esc([x.city,x.state,x.country].filter(Boolean).join(', ')||'—'))+row('Wage',esc(x.wage||'—'))+row('Rent',esc(x.rent||'—'))+row('Dates',esc(x.start&&x.end?x.start+' – '+x.end:'—'))}
+  return `<span data-plsec hidden></span>`+out};
+ /* header filter: Placement status + Host company */
+ const PLF=['pls','plc'];
+ {const _cfr=colFilterRows;colFilterRows=function(key,rows){let out=_cfr.apply(this,arguments);const F=S.colF[key];if(!F)return out;PLF.forEach(ck=>{const s=F['#'+ck];if(s&&s.size&&(COLS[key]||[]).some(c=>c.k===ck))out=out.filter(r=>plHosts(r).some(h=>s.has(h)))});return out}}
+ {const _fch=filterChips;filterChips=function(key){const o=_fch.apply(this,arguments);return typeof o==='string'?o.replace(/Placement status · notes/g,'Host company'):o}} /* the host part of the header filter reads "Host company" in its tag */
+ {const _cfp=colFiltPop;colFiltPop=function(anchor,key,ck){if(!PLF.includes(ck)||!(COLS[key]||[]).some(c=>c.k===ck))return _cfp.apply(this,arguments);closePop();anchor.setAttribute('aria-expanded','true');
+  const F=S.colF[key]||(S.colF[key]={}),ss=F[ck]||(F[ck]=new Set()),hs=F['#'+ck]||(F['#'+ck]=new Set());let hq='';
+  const src=(LIST[key]?LIST[key]():S.T[key]||[]),sc=new Map(PL_STS.map(s=>[s,0])),hc=new Map(PL_LIST.map(p=>[p.host,0]));src.forEach(r=>{const s=plState(r);sc.set(s,(sc.get(s)||0)+1);plHosts(r).forEach(h=>hc.set(h,(hc.get(h)||0)+1))});
+  const p=document.createElement('div');p.className='pop2 p-2';p.style.width='290px';p.setAttribute('role','dialog');p.setAttribute('aria-label','Filter Placement status');
+  const ck2=(attr,v,n,on)=>`<label class="opt cursor-pointer"><input type="checkbox" class="ck" ${attr}="${esc(v)}" ${on?'checked':''}><span class="flex-1 text-left truncate">${esc(v)}</span><span class="text-[11px] text-grey-500">${n}</span></label>`;
+  const hostList=()=>{const L=[...hc].filter(([h])=>!hq||h.toLowerCase().includes(hq));return L.length?L.map(([h,n])=>ck2('data-plfh',h,n,hs.has(h))).join(''):`<div class="px-2.5 py-2 text-xs text-grey-500">No companies match</div>`};
+  const draw=()=>{p.innerHTML=`<div class="flex flex-col"><div class="text-xs font-medium text-grey-600 mb-1 px-2.5 pt-1">Placement status</div>${[...sc].map(([s,n])=>ck2('data-plfs',s,n,ss.has(s))).join('')}
+   <div class="border-t border-primary-100 mt-1 pt-2"><div class="text-xs font-medium text-grey-600 mb-1 px-2.5">Host company</div><div class="px-2.5 pb-1"><input data-plfq class="w-full h-9 rounded-lg border border-primary-200 bg-[#FAF9FC] px-2.5 text-[13px]" placeholder="Search companies…" aria-label="Search host companies" value="${esc(hq)}"></div><div class="max-h-[200px] overflow-y-auto" data-plfhl>${hostList()}</div></div>
+   <div class="border-t border-primary-100 mt-1 pt-2 px-2.5 pb-1 flex items-center justify-between gap-2"><button class="text-xs font-medium text-red-600 hover:underline disabled:text-grey-400 disabled:no-underline shrink-0" data-plfclr ${ss.size||hs.size?'':'disabled'}>Clear Selection</button><span class="text-[11px] text-grey-500 truncate">${esc([...ss,...hs].join(', '))}</span></div></div>`};
+  const go=()=>{PG[key]=1;render()};
+  draw();document.body.appendChild(p);const rc=anchor.getBoundingClientRect();p.style.left=Math.max(8,Math.min(rc.left-8,innerWidth-298))+'px';p.style.top=(rc.bottom+6)+'px';
+  p.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-plfclr]')){ss.clear();hs.clear();go();closePop()}});
+  p.addEventListener('input',e=>{if(e.target.closest('[data-plfq]')){hq=e.target.value.trim().toLowerCase();p.querySelector('[data-plfhl]').innerHTML=hostList()}});
+  p.addEventListener('change',e=>{const s=e.target.closest('[data-plfs]'),h=e.target.closest('[data-plfh]');if(s){s.checked?ss.add(s.dataset.plfs):ss.delete(s.dataset.plfs)}else if(h){h.checked?hs.add(h.dataset.plfh):hs.delete(h.dataset.plfh)}else return;go();const y=p.querySelector('[data-plfhl]')?.scrollTop;draw();const l=p.querySelector('[data-plfhl]');if(l&&y)l.scrollTop=y})}}
+}
 {const _cc=window.saComCell;window.saComCell=r=>{const h=_cc(r);if(!r.invs?.length)return h;return `<button type="button" class="text-left min-w-0 rounded-md hover:bg-primary-50 focus-visible:ring-2 focus-visible:ring-primary-300" data-act="secOpen" data-id="${esc(r.id)}" data-sec="[data-comlog]" aria-label="Open the commission invoices of ${esc(r.name||'')}">${h}</button>`}}
 })();
 </script>
