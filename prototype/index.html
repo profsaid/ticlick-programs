@@ -2745,6 +2745,8 @@ const appCell=r=>{const st=appStOf(r),pc=appPcOf(r),c=APP_HEX[st]||'#5B31AA';ret
 const APP_ST={'Waiting screening':'bg-grey-100 text-grey-700','In progress':'bg-primary-100 text-primary-1000','Under review':'bg-blue-100 text-blue-700','Returned':'bg-secondary-100 text-secondary-1100','Sent by partner':'bg-yellow-100 text-yellow-800','Approved':'bg-green-100 text-green-700','Withdraw':'bg-red-100 text-red-600','Archive':'bg-grey-100 text-grey-700'};
 /* 8 Dec 15:51 (Saeed, live profile): Application header = (answered %) · application code · status dropdown */
 const appHead=r=>{if(!r||!r.id)return '';const st=appStOf(r),pc=appPcOf(r);return `<span class="text-xl font-medium text-grey-1000 ml-1">(${pc}%)</span><span class="text-sm text-grey-600 ml-2">APP-${2611000+appN(r)%999}</span><button type="button" class="app-hd ${APP_ST[st]||''}" data-act="appSt" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Application status ${esc(st)} — change">${esc(st)}${ic('chevD',14,'currentColor')}</button>`};
+/* 29 Dec (Saeed, note 48): › on row hover opens the application review page, like Study Abroad */
+const ceAppRvCell=r=>`<div class="flex items-center gap-1 min-w-0 w-full">${appCell(r)}<button type="button" class="ce-rv iconbtn !w-8 !h-8 !rounded-lg shrink-0 ml-auto" data-act="ceRvOpen" data-id="${r.id}" aria-label="Open ${esc(r.name)}'s application" data-tip="Open the application">${ic('chevR',16,'#5B31AA')}</button></div>`;
 function seedT(){
  const T={};
  const app=(pre,progs,stg,N)=>PPL.slice(0,N).map((n,i)=>{const L=progs.length,j=Math.floor(i/L);return{id:pre+i,name:n,code:'#APP-'+(2610125-i*3),email:xmail(n),phone:xphone(i),assigned:ASG[i%7],partner:PRT[i%8],age:['—','7 months','2 months','1 year'][i%4],enrolled:(1+i%28)+' Nov 2026',pending:j%3===2,program:progs[i%progs.length],nat:['Egypt','Jordan','Morocco','Tunisia','Qatar'][i%5],stage:stg[(()=>{const w=[34,22,16,12,9,7],h=(i*37+j*11)%100;let c=0;for(let q=0;q<stg.length;q++){c+=w[q]||0;if(h<c)return q}return stg.length-1})()] /* funnel: fewer in later stages */,source:['Website','Facebook','Booths','Manually Added'][i%4],sponsor:i%3?'—':'CIEE',eng:['Beginner','Intermediate','Advanced','—'][i%4],invoice:i%3?'Partially Paid':'Open',start:'01 Jun 2027',end:'30 Sep 2027',gender:i%2?'Female':'Male',pl:['Approved','Pending','Others'][j%3],host:i%3===2?'—':['Six Flags','Hilton Resort','Yellowstone Park'][i%3],city:['Orlando','Miami','Denver'][i%3],country:'United States',wage:'$15/hour',rent:'$400/month',schools:1+i%3,ccs:[...new Set([xsch(i)[2],xsch(i+5)[2],xsch(i+9)[2]].slice(0,1+i%3))]}});
@@ -2863,7 +2865,7 @@ function pgCeApps(){
  const pre=r=>ceProg(r);
  const rows=tRows('ceApps',pre);LIST.ceApps=()=>tRows('ceApps',pre);const all=S.T.ceApps.filter(ceProg);
  /* 7 Dec (Saeed): back to the 2 Dec (b) columns; the status column keeps the 8 live statuses + progress ring (T-011). The live All Participants columns moved to the All Participants page. */
- const cols=[{k:'name',label:'Participant',sort:1,w:200,r:nmC},{k:'email',label:'Email',sort:1,w:230,r:r=>fc(r,'email')},{k:'phone',label:'Phone Number',sort:1,w:220,r:r=>fc(r,'phone')},{k:'assigned',label:'Assigned to',sort:1,w:190,r:asgC},{k:'partner',label:'Partner',sort:1,w:190,r:prtC},{k:'page',label:'Age',sort:1,w:110,fv:r=>fcGet((fcSeed(r),r),'age'),r:r=>fcL(r,'age')},{k:'stage',label:'Stage',sort:1,w:140,r:r=>stgC(r.stage)},{k:'status',label:'Applications Status',sort:1,w:230,fspec:{get:r=>appStOf(r),vals:()=>APP_STS},r:appCell},{k:'appage',label:'Applications Age',sort:1,w:170,dv:null,fv:r=>appAgeD(r),r:r=>{const d=appAgeD(r);return txtC(d===0?'Today':d===1?'1 day':d+' days')}},{k:'n',label:'Notes',w:120,r:noteC},{k:'l',label:'Labels',w:170,r:lblC},{k:'enrolled',label:'Enrolled Date',sort:1,w:150,r:r=>txtC(r.enrolled)},{k:'nat',label:'Nationality',sort:1,w:180,r:r=>fc(r,'nat')},...flCols(),{k:'act',label:'Actions',w:110,r:r=>actDV(r.id,'openPart')}];
+ const cols=[{k:'name',label:'Participant',sort:1,w:200,r:nmC},{k:'email',label:'Email',sort:1,w:230,r:r=>fc(r,'email')},{k:'phone',label:'Phone Number',sort:1,w:220,r:r=>fc(r,'phone')},{k:'assigned',label:'Assigned to',sort:1,w:190,r:asgC},{k:'partner',label:'Partner',sort:1,w:190,r:prtC},{k:'page',label:'Age',sort:1,w:110,fv:r=>fcGet((fcSeed(r),r),'age'),r:r=>fcL(r,'age')},{k:'stage',label:'Stage',sort:1,w:140,r:r=>stgC(r.stage)},{k:'status',label:'Applications Status',sort:1,w:230,fspec:{get:r=>appStOf(r),vals:()=>APP_STS},r:ceAppRvCell},{k:'appage',label:'Applications Age',sort:1,w:170,dv:null,fv:r=>appAgeD(r),r:r=>{const d=appAgeD(r);return txtC(d===0?'Today':d===1?'1 day':d+' days')}},{k:'n',label:'Notes',w:120,r:noteC},{k:'l',label:'Labels',w:170,r:lblC},{k:'enrolled',label:'Enrolled Date',sort:1,w:150,r:r=>txtC(r.enrolled)},{k:'nat',label:'Nationality',sort:1,w:180,r:r=>fc(r,'nat')},...flCols(),{k:'act',label:'Actions',w:110,r:r=>actDV(r.id,'openPart')}];
  return `<div class="p-6 pb-8 tbl-page">${crumbHead('Cultural Exchange','Applications',EXP,S.ce.prog,'ceProg','ceApps')}
   ${S.collapsed.ceApps?'':statCards([['In progress','In progress'],['Under review','Under review'],['Approved by partner','Approved by partner'],['Approved','Approved']].map(([v,l])=>[l,all.filter(r=>r.status===v).length,'APPLICATIONS']))}
   <div class="card mt-6 overflow-hidden">${tbar('ceApps',{saved:1,filter:false,reminder:1,export:1,add:'Add',addAct:'addPart'})}${table('ceApps',cols,rows,'clickable')}</div></div>`}
@@ -2882,7 +2884,7 @@ function pgCeAll(){
   {k:'eng',label:'Level of English',sort:1,w:170,r:r=>fcL(r,'eng')},
   {k:'ref',label:'Refer',w:190,fv:refOf,r:r=>refOf(r)?`<span class="cell">${esc(refOf(r))}</span>`:dashC},
   {k:'l',label:'Labels',w:170,r:lblC},
-  {k:'status',label:'Application',sort:1,w:230,fspec:{get:r=>appStOf(r),vals:()=>APP_STS},r:appCell},
+  {k:'status',label:'Application',sort:1,w:230,fspec:{get:r=>appStOf(r),vals:()=>APP_STS},r:ceAppRvCell},
   {k:'invoice',label:'Invoice',sort:1,w:240,fv:r=>r.invoice||'',r:invCell},
   {k:'pay',label:'Payments',sort:1,w:140,fv:r=>invAmt(r).paid,r:r=>{const p=invAmt(r).paid;return r.invoice&&p>0?`<span class="tnum text-sm text-grey-900">${$$m(p)}</span>`:dashC}},
   {k:'wa',label:'WhatsApp Number',w:220,r:r=>fcL(r,'wa')},...flCols(),
@@ -3553,7 +3555,7 @@ function datePop(anchor,r){closePop();anchor.setAttribute('aria-expanded','true'
  p.addEventListener('input',e=>{if(e.target.matches('[data-dpwhy]'))why=e.target.value});
  p.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();p.remove();closePop();anchor.focus()}})}
 const STEP_DOC={'Passport copy':'Passport','Photo':'Photo'};
-const stepCol=(s,i)=>s==='Application form'?({k:'st'+i,label:'Application',w:230,fv:r=>appStOf(r),r:appCell}):STEP_DOC[s]?({k:'st'+i,label:STEP_DOC[s],w:150,fv:r=>docSt(r,STEP_DOC[s],0),r:r=>docCell(r,STEP_DOC[s],0)}):({k:'st'+i,label:s,w:150,fv:r=>i<r.steps[r.stage]?'Done':'Not done',r:r=>{const done=i<r.steps[r.stage];return done?`<span class="inline-flex items-center gap-1 text-green-500 text-sm">${ic('tickCircle',16,'#0E9F6E')}Done</span>`:dash}});
+const stepCol=(s,i)=>s==='Application form'?({k:'st'+i,label:'Application',w:230,fv:r=>appStOf(r),r:ceAppRvCell}):STEP_DOC[s]?({k:'st'+i,label:STEP_DOC[s],w:150,fv:r=>docSt(r,STEP_DOC[s],0),r:r=>docCell(r,STEP_DOC[s],0)}):({k:'st'+i,label:s,w:150,fv:r=>i<r.steps[r.stage]?'Done':'Not done',r:r=>{const done=i<r.steps[r.stage];return done?`<span class="inline-flex items-center gap-1 text-green-500 text-sm">${ic('tickCircle',16,'#0E9F6E')}Done</span>`:dash}});
 const actPax=id=>`<div class="flex items-center gap-2">${rb()==='documents'?`<button data-act="rowUpload" data-id="${id}" class="p-1 rounded hover:bg-primary-100" aria-label="Upload a document" title="Upload a document"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#584777" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M4 14v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg></button>`:''}<button data-act="pvOpen" data-id="${id}" class="p-1 rounded hover:bg-primary-100" aria-label="Preview">${ic('eye',20,'#584777')}</button><button data-act="pstRow" data-id="${id}" class="p-1 rounded hover:bg-primary-100 text-grey-800" aria-label="More actions" title="More actions" aria-haspopup="menu" aria-expanded="false">${kebab(20)}</button></div>`;
 const lc=(k,label,r,w,sort=1)=>({k,label:tA(label),r,w,sort});
 
@@ -3596,7 +3598,7 @@ function paxPage(key,title,cols,extra){
 
 function pgCeTrack(){const k='ceTrack',st=S.ceStg[k];
  const cols=[lc('name','Participant',paxName,240),lc('email','Email',r=>fc(r,'email'),230),lc('phone','Phone Number',r=>fc(r,'phone'),220),lc('assigned','Assigned to',asgC,190),lc('partner','Partner',prtC,190),
-  lc('stage','Stage',r=>stageCell(r,k),220),{k:'apps',label:tA('Applications Status'),sort:1,w:230,fv:r=>appStOf(r),r:appCell} /* 9 Dec 20:32: on every tab */,{k:'pst',label:tA('Participant status'),sort:1,w:240,fv:r=>pstOf(r)+(r.exit?' · '+exitR(r.exit.reason).label:''),r:r=>pstTag(r)} /* 7 Dec: Exit feature */,lc('reached','Reached at',r=>tx(r.reached),140),{k:'n',label:tA('Notes'),w:120,r:noteC},lc('sponsor','Sponsor',r=>tx(r.sponsor),130),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),/* 6 Dec: N Number column removed */
+  lc('stage','Stage',r=>stageCell(r,k),220),{k:'apps',label:tA('Applications Status'),sort:1,w:230,fv:r=>appStOf(r),r:ceAppRvCell} /* 9 Dec 20:32: on every tab */,{k:'pst',label:tA('Participant status'),sort:1,w:240,fv:r=>pstOf(r)+(r.exit?' · '+exitR(r.exit.reason).label:''),r:r=>pstTag(r)} /* 7 Dec: Exit feature */,lc('reached','Reached at',r=>tx(r.reached),140),{k:'n',label:tA('Notes'),w:120,r:noteC},lc('sponsor','Sponsor',r=>tx(r.sponsor),130),lc('enrolled','Enrolled date',r=>tx(r.enrolled),140),/* 6 Dec: N Number column removed */
   {k:'l',label:tA('Labels'),w:170,r:lblC},{k:'invoice',label:tA('Invoice'),sort:1,w:240,fv:r=>r.invoice,r:invCell},/* 6 Dec: Start + End merged into one column the admin controls */{k:'pdates',label:tA('Program Start & End Date'),sort:1,w:280,fv:r=>dateSt(r).s,dv:r=>r.start&&r.start!=='—'?dtIso(r.start):'',r:pdCell},{...lc('visa','Visa status',visaGoC,290),fspec:{vals:()=>VISA_ST,get:r=>r.visa||'Not started'}} /* 24 Dec (Saeed): before the flights, every stage */,...flCols(),{k:'plc',label:tA('Placement status'),w:260,fv:plState,fspec:{vals:()=>['Unassigned','Selecting','Waiting approval','Approved','Rejected'],get:plState},r:plCell},lc('upd','Last update',updC,200),
   ...(st==='Visa'&&window.ceVisaCols?window.ceVisaCols():(STEPS[st]||[]).map(stepCol).filter(c=>c.label!=='Application')),{k:'act',label:tA('Actions'),w:110,r:r=>actPax(r.id)}];
  return paxPage(k,'Tracker',cols,`<button class="btn btn-p h-10 px-4" data-act="addPart">${ic('plus',18)}Add</button>`)}
@@ -9173,13 +9175,13 @@ function build(){if(S.pv.kind!=='sch'||!S.pv.open||S.pv.setup)return;const r=rec
       Reject → Exit with one of the 8 reasons. Approve → Approve & submit to the school → Offer · Waiting school decision.
    b) Side profile in Application: a richer Application section and a footer Review Application · Reject · Approve (+ ⋮). ===== */
 (()=>{
-const A=__sa,rec=id=>S.T.saSch.find(x=>x.id===id),STU=r=>S.T.saApps.find(a=>a.name===r.name&&a.program===r.program);
+const A=__sa,rec=id=>(RV&&RV.ce?window.__ceRv.rec(id):null)||S.T.saSch.find(x=>x.id===id),STU=r=>S.T.saApps.find(a=>a.name===r.name&&a.program===r.program);
 const SECS=[['Personal info','main'],['Education','edu'],['English test','eng'],['Program questions','prog']];
 const blank=v=>v==null||v===''||v==='—';
-function data(r){const a=STU(r);if(!a)return null;a.ansEdit=a.ansEdit||{};const base=saAns(a),n=+String(r.id).replace(/\D/g,'')||0;
+function data(r){if(RV&&RV.ce&&RV.id===r.id)return window.__ceRv.data(r);const a=STU(r);if(!a)return null;a.ansEdit=a.ansEdit||{};const base=saAns(a),n=+String(r.id).replace(/\D/g,'')||0;
  return SECS.map(([title,k],si)=>({title,k,qs:base[k].map(([q,v],qi)=>{const key=k+':'+qi;let val=key in a.ansEdit?a.ansEdit[key]:v;
   if(!(key in a.ansEdit)&&r.ss==='In progress'&&(si*5+qi+n)%3===0)val='';return {key,q,val}})}))}
-function cm(r){if(!r.cmts){r.cmts=[];if(r.ss==='Fixing')r.cmts.push({id:'c'+r.id,key:'main',text:r.fixNote||'Please check this answer',notify:true,by:'Saeed Gamal',at:uaAdd(-2),resolved:false});
+function cm(r){if(!r.cmts&&RV&&RV.ce){r.cmts=window.__ceRv.cm0(r)}if(!r.cmts){r.cmts=[];if(r.ss==='Fixing')r.cmts.push({id:'c'+r.id,key:'main',text:r.fixNote||'Please check this answer',notify:true,by:'Saeed Gamal',at:uaAdd(-2),resolved:false});
  else if(r.ss==='Pending review'&&(+String(r.id).replace(/\D/g,'')%3===0))r.cmts.push({id:'c'+r.id,key:'edu',text:'GPA updated after the transcript — thanks.',notify:true,by:'Saeed Gamal',at:uaAdd(-6),resolved:true})}return r.cmts}
 const stat=D=>{const all=D.flatMap(s=>s.qs),ok=all.filter(q=>!blank(q.val)).length;return {ok,all:all.length,pct:all.length?Math.round(ok*100/all.length):0}};
 const open=(r,key)=>cm(r).filter(c=>!c.resolved&&(!key||c.key===key));
@@ -9187,8 +9189,8 @@ const open=(r,key)=>cm(r).filter(c=>!c.resolved&&(!key||c.key===key));
 /* ---------- a) review page ---------- */
 {const st=document.createElement('style');st.textContent='body.rv-open #layer .overlay{z-index:91}';document.head.appendChild(st)}
 let RV=null;
-window.saReview=(r,o={})=>{if(!r)return;if(S.pv.open){S.pv.open=null;pvRender()}const D=data(r);if(!D)return toast('No application found for this student');
- document.body.classList.add('rv-open');RV={id:r.id,sec:o.sec||0,draft:{},added:[],drawer:!!o.drawer,filter:'All',pop:null,toast:null};paint()};
+window.saReview=(r,o={})=>{if(!r)return;if(S.pv.open){S.pv.open=null;pvRender()}const D=o.ce?window.__ceRv.data(r):data(r);if(!D)return toast('No application found for this student');
+ document.body.classList.add('rv-open');RV={id:r.id,sec:o.sec||0,draft:{},added:[],drawer:!!o.drawer,filter:'All',pop:null,toast:null,ce:!!o.ce};paint()};
 function close(){RV=null;document.body.classList.remove('rv-open');$('#sa-rv')?.remove();document.body.style.overflow='';render()}
 function paint(){const r=rec(RV.id);if(!r)return close();const D=data(r);D.forEach(s=>s.qs.forEach(q=>{if(q.key in RV.draft)q.val=RV.draft[q.key]}));
  const C=cm(r),st=stat(D),S0=D[RV.sec];let l=$('#sa-rv');if(!l){l=document.createElement('div');l.id='sa-rv';document.body.appendChild(l);document.body.style.overflow='hidden'}
@@ -9202,14 +9204,14 @@ function paint(){const r=rec(RV.id);if(!r)return close();const D=data(r);D.forEa
  const drawer='';
  const tst=RV.toast?`<div class="fixed left-[324px] xl:left-[384px] 2xl:left-[449px] bottom-[96px] z-[93] w-[320px] rounded-xl bg-white shadow-xl border border-primary-100 p-4" role="status"><div class="flex items-start gap-3"><span class="w-8 h-8 rounded-lg bg-green-100 grid place-items-center shrink-0">${vx('tick-square',18,'#0E9F6E')}</span><div class="flex-1 min-w-0"><div class="text-sm font-semibold text-grey-1000">${esc(RV.toast.t)}</div><div class="text-sm text-grey-700">${esc(RV.toast.d)}</div></div><button class="iconbtn !w-7 !h-7" data-rv="tx" aria-label="Close">${ic('x',14)}</button></div><button class="btn btn-w h-9 w-full justify-center mt-3 !text-sm" data-rv="undo">Undo</button></div>`:'';
  l.innerHTML=`<div class="fixed inset-0 z-[90] flex bg-white" role="dialog" aria-modal="true" aria-label="Review application · ${esc(r.name)}">
-  <aside class="w-[300px] xl:w-[360px] 2xl:w-[425px] shrink-0 flex flex-col p-6 xl:p-8 2xl:p-10 overflow-y-auto" style="background:linear-gradient(160deg,#EEE9F7 0%,#FBF5F2 60%,#FDF1E7 100%)"><h1 class="text-xl xl:text-2xl font-semibold text-grey-1000 leading-tight">${esc(r.name)}’s application</h1><p class="text-sm text-grey-700 mt-2">${esc(r.major)} · ${esc(r.school)}</p><div class="mt-3">${A.ssWord(r)}</div>
+  <aside class="w-[300px] xl:w-[360px] 2xl:w-[425px] shrink-0 flex flex-col p-6 xl:p-8 2xl:p-10 overflow-y-auto" style="background:linear-gradient(160deg,#EEE9F7 0%,#FBF5F2 60%,#FDF1E7 100%)"><h1 class="text-xl xl:text-2xl font-semibold text-grey-1000 leading-tight">${esc(r.name)}’s application</h1><p class="text-sm text-grey-700 mt-2">${RV.ce?esc(window.__ceRv.sub(r)):esc(r.major)+' · '+esc(r.school)}</p><div class="mt-3">${RV.ce?window.__ceRv.pill(r):A.ssWord(r)}</div>
    <nav class="mt-6 xl:mt-10 flex flex-col gap-2" aria-label="Sections">${side}</nav><button class="mt-auto iconbtn !w-11 !h-11 self-start" data-rv="close" aria-label="Close the application" data-tip="Close">${vx('logout',24,'#5B31AA')}</button></aside>
   <main class="flex-1 min-w-0 flex flex-col"><div class="flex-1 overflow-y-auto px-6 xl:px-10 pt-8 xl:pt-10 pb-6"><div class="w-full"><div class="flex items-center gap-6"><div class="flex-1 h-1.5 rounded-full bg-secondary-100 overflow-hidden"><div class="h-full bg-secondary-1000 rounded-full" style="width:${st.pct}%"></div></div><span class="text-sm font-semibold text-grey-1000 tabular-nums">${st.pct}%</span></div>
    <div class="flex items-center gap-3 mt-8 xl:mt-10"><h2 class="text-xl font-semibold text-grey-1000 min-w-0 truncate">${esc(S0.title)}</h2><span class="flex-1"></span>${(()=>{const n=cm(r).filter(c=>c.key===S0.k).length;return n?`<button type="button" class="btn btn-w h-10 px-3 !text-sm" data-rv="cml" data-k="${S0.k}" aria-haspopup="dialog">${vx('message-text',18,'#5B31AA')}Comments<span class="ml-1 min-w-[22px] h-[22px] px-1.5 rounded-full text-xs font-semibold inline-flex items-center justify-center tabular-nums ${soc?'bg-red-100 text-red-700':'bg-primary-100 text-primary-1000'}">${n}</span></button>`:`<button type="button" class="btn btn-w h-10 px-3 !text-sm" data-rv="cmd" data-k="${S0.k}" aria-haspopup="dialog">${vx('message-question',18,'#5B31AA')}Add comment</button>`})()}</div><div class="mb-6"></div><div class="flex flex-col gap-5">${q}</div></div></div>
    <footer class="shrink-0 border-t border-primary-200 px-4 xl:px-6 py-4 flex items-center gap-2 xl:gap-3"><button class="iconbtn !w-12 !h-12 !rounded-xl" data-rv="prev" ${RV.sec===0?'disabled':''} aria-label="Previous section">${ic('chevL',18)}</button><button class="iconbtn !w-12 !h-12 !rounded-xl" data-rv="next" ${RV.sec===D.length-1?'disabled':''} aria-label="Next section">${ic('chevR',18)}</button><button class="btn h-12 px-4 !bg-secondary-100 !text-secondary-1100 !border-secondary-100" data-rv="save">Save Changes</button>
-    <span class="flex-1"></span><button class="btn h-12 px-5 xl:px-8 !bg-red-100 !text-red-600 !border-red-100" data-rv="reject">Reject</button><button class="btn h-12 px-5 xl:px-8 !bg-green-100 !text-green-700 !border-green-100" data-rv="approve">Approve</button></footer></main></div>${drawer}${tst}`;
+    <span class="flex-1"></span>${RV.ce?window.__ceRv.foot(r):`<button class="btn h-12 px-5 xl:px-8 !bg-red-100 !text-red-600 !border-red-100" data-rv="reject">Reject</button><button class="btn h-12 px-5 xl:px-8 !bg-green-100 !text-green-700 !border-green-100" data-rv="approve">Approve</button>`}</footer></main></div>${drawer}${tst}`;
  clearTimeout(window.__rvT);if(RV.toast){const tt=RV.toast;window.__rvT=setTimeout(()=>{if(RV&&RV.toast===tt){RV.toast=null;paint()}},6000)}if(RV.drawer){RV.drawer=false;setTimeout(()=>cmDrawer(r,0,'Unresolved'),0)}if(RV.pop)l.querySelector('[data-rvc]')?.focus();if(RV.write)l.querySelector('[data-rvw]')?.focus()}
-function fix(r,c){const was=r.ss,note=r.fixNote;Object.assign(r,{ss:'Fixing',fixNote:c.text,upd:'Just now'});render();undoToast(was==='Fixing'?'Comment added · status stays Fixing':`Comment added · status changed to Fixing${c.notify?' · student notified':''}`,()=>{const C=cm(r),i=C.indexOf(c);if(i>-1)C.splice(i,1);Object.assign(r,{ss:was,fixNote:note});render();if(RV){paint();$('#layer .mdrawer')&&window.__rvRedraw?.()}})}
+function fix(r,c){if(RV&&RV.ce)return window.__ceRv.fix(r,c,()=>{const C=cm(r),i=C.indexOf(c);if(i>-1)C.splice(i,1);if(RV){paint();$('#layer .mdrawer')&&window.__rvRedraw?.()}});const was=r.ss,note=r.fixNote;Object.assign(r,{ss:'Fixing',fixNote:c.text,upd:'Just now'});render();undoToast(was==='Fixing'?'Comment added · status stays Fixing':`Comment added · status changed to Fixing${c.notify?' · student notified':''}`,()=>{const C=cm(r),i=C.indexOf(c);if(i>-1)C.splice(i,1);Object.assign(r,{ss:was,fixNote:note});render();if(RV){paint();$('#layer .mdrawer')&&window.__rvRedraw?.()}})}
 function cmDrawer(r,add,flt){if(!RV)return;const C=cm(r),D=data(r),sec=D[RV.sec],tn=x=>{const s=D.find(s=>s.k===String(x).split(':')[0]);return s?s.title:''};let f=flt&&flt!=='All'?flt:'Unresolved',err='',txt='',ntf=true;const direct=add&&!C.length;
  const draw=()=>{const L=C.filter(c=>f==='All'||(f==='Unresolved'?!c.resolved:c.resolved)),cnt=x=>C.filter(c=>x==='All'||(x==='Unresolved'?!c.resolved:c.resolved)).length;
   const form=add?`<div class="shrink-0 px-5 pt-4 pb-1 bg-white border-t border-primary-200 flex flex-col gap-2" data-rvd-form><label class="text-sm font-medium text-grey-900" for="rvd-t">Comment on ${esc(sec.title)} <span class="text-red-600" aria-hidden="true">*</span></label><textarea id="rvd-t" class="w-full rounded-xl border ${err?'border-red-600':'border-primary-200'} px-3 py-2 text-sm font-normal focus:border-primary-1000 focus:ring-0 focus:outline-none" rows="3" placeholder="Write your comment" data-rvd="t" ${err?'aria-invalid="true"':''}>${esc(txt)}</textarea>${err?`<span class="text-xs text-red-600" role="alert">${esc(err)}</span>`:''}<label class="flex items-center gap-2 text-sm text-grey-800 cursor-pointer"><input type="checkbox" class="ck" data-rvd="n" ${ntf?'checked':''}> Notify the student with this comment</label></div>`:'';
@@ -9231,13 +9233,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('#sa-rv [data-rv]
  else if(k==='cdel'){const i=C.findIndex(x=>x.id===b.dataset.c);if(i>-1)C.splice(i,1)}else if(k==='write')RV.write=true;else if(k==='wx')RV.write=false;
  else if(k==='wadd'){const t=$('#sa-rv [data-rvw]').value.trim();if(!t)return;const c={id:'c'+Date.now(),key:SECS[RV.sec][1],text:t,notify:$('#sa-rv [data-rvwn]').checked,by:'Saeed Gamal',at:uaAdd(0),resolved:false};C.push(c);fix(r,c);RV.write=false}
  else if(k==='tx')RV.toast=null;else if(k==='undo'){RV.toast?.undo?.();RV.toast=null}
- else if(k==='save'){const a=STU(r),prev={...(a.ansEdit||{})};Object.assign(a.ansEdit,RV.draft);RV.draft={};r.upd='Just now';render();
+ else if(k==='save'){const a=RV.ce?r:STU(r);a.ansEdit=a.ansEdit||{};const prev={...(a.ansEdit||{})};Object.assign(a.ansEdit,RV.draft);RV.draft={};r.upd='Just now';render();
   undoToast('Changes saved',()=>{a.ansEdit=prev;render();if(RV)paint()})}
+ else if(RV.ce&&['cerA','cerP','cerR'].includes(k)){if(k==='cerR'){cmDrawer(r,1);return}const v=k==='cerA'?'Approved':'Returned to partner';close();window.__ceRv.set(r,v);return}
  else if(k==='reject'){close();A.exitDlg(r);return}
  else if(k==='approve'){close();window.saPrepApprove(r);return}
  paint()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&RV&&!$('#layer .overlay')){if(RV.pop||RV.drawer){RV.pop=null;RV.drawer=false;paint()}else close()}});
 window.saAppReview=r=>window.saReview(r);
+window.__rvClose=()=>{if(RV)close()};
 
 /* ---------- b) side profile: Application section + footer ---------- */
 window.saAppPct=r=>{const D=data(r);return D?stat(D).pct:null};
@@ -11337,6 +11341,28 @@ window.pvGoSec=(id,sel)=>{const go=()=>{const el=document.querySelector(sel);if(
  if(!(S.pv?.open===id&&go())){H.pvOpen({dataset:{id},matches:()=>false});setTimeout(go,120)}};
 H.secOpen=(t,e)=>{e?.stopPropagation?.();e?.preventDefault?.();window.pvGoSec(t.dataset.id,t.dataset.sec)};
 document.addEventListener('keydown',e=>{const t=e.target.closest?.('[data-act=secOpen]');if(t&&(e.key==='Enter'||e.key===' ')&&t.tagName!=='BUTTON'){e.preventDefault();H.secOpen(t,e)}});
+/* ===== 48 (29 Dec, Saeed): Cultural Exchange — › in Applications Status opens the Study Abroad review page, adapted:
+   answers by section (sample data built like the program's questions), comments per section; Return (with a comment → Returned),
+   Return to partner, Approve → the CE Applications Status in the table and side profile. ===== */
+{const CE_SECS=[['Personal information','main'],['Education','edu'],['English level','eng'],['Program questions','prog']];
+ const fld=r=>appFld(r),stOf=r=>appStOf(r);
+ const base=r=>{const n=+String(r.id).replace(/\D/g,'')||0;return {
+  main:[['Full Name',r.name],['Email',r.email],['Phone Number',r.phone],['Date of Birth',['12 Mar 2004','02 Aug 2003','21 Jan 2005','09 Nov 2002'][n%4]],['Gender',r.gender||(n%2?'Female':'Male')],['Nationality',r.nat||'Egypt']],
+  edu:[['University',['Cairo University','Ain Shams University','Alexandria University','Mansoura University'][n%4]],['Faculty / Major',['Commerce','Engineering','Tourism & Hotels','Languages'][n%4]],['Study year',['2nd year','3rd year','4th year'][n%3]],['Expected graduation',String(2027+n%3)]],
+  eng:[['English level',r.eng&&r.eng!=='—'?r.eng:['Intermediate','Upper Intermediate','Advanced'][n%3]],['English test',['IELTS Academic','TOEFL iBT','Duolingo','Not taken yet'][n%4]],['Score',['6.5','92','115','—'][n%4]]],
+  prog:[['Why do you want to join this program?','To improve my English, earn money for my studies and live the American culture for a summer.'],['Have you travelled to the US before?',n%5===2?'Yes — 2025':'No'],['Preferred job type',['Food & beverage','Lifeguard','Housekeeping','Amusement park'][n%4]],['Available from',r.start||'01 Jun 2027'],['Available until',r.end||'30 Sep 2027'],["Do you have a driver's license?",n%3?'No':'Yes']]}};
+ window.__ceRv={
+  rec:id=>findRow(id)?.row||null,
+  data:r=>{const b=base(r),n=+String(r.id).replace(/\D/g,'')||0,st=stOf(r);r.ansEdit=r.ansEdit||{};
+   return CE_SECS.map(([title,k],si)=>({title,k,qs:b[k].map(([q,v],qi)=>{const key=k+':'+qi;let val=key in r.ansEdit?r.ansEdit[key]:v;if(!(key in r.ansEdit)&&!(k==='main'&&qi<3)&&['In progress','Waiting screening'].includes(st)&&(si*5+qi+n)%3===0)val='';return {key,q,val}})}))},
+  cm0:r=>stOf(r)==='Returned'?[{id:'c'+r.id,key:'edu',text:'Please add your expected graduation year as on your university letter.',notify:true,by:'Saeed Gamal',at:uaAdd(-2),resolved:false}]:[],
+  sub:r=>`${r.program||'Program'} · ${r.partner&&r.partner!=='—'?'Partner: '+r.partner:'No partner'}`,
+  pill:r=>{const st=stOf(r);return `<span class="pill !h-7 ${APP_ST[st]||'bg-grey-100 text-grey-700'}">${esc(st)}</span>`},
+  foot:r=>{const st=stOf(r),hasP=r.partner&&r.partner!=='—';return `<button class="btn h-12 px-5 xl:px-6 !bg-red-100 !text-red-600 !border-red-100" data-rv="cerR" data-tip="Add a comment and send it back to the participant">Return</button>${hasP?`<button class="btn h-12 px-5 xl:px-6 !bg-yellow-100 !text-yellow-800 !border-yellow-100" data-rv="cerP" ${st==='Returned to partner'?'disabled':''} data-tip="${esc(r.partner)} reviews it again">Return to partner</button>`:''}<button class="btn h-12 px-5 xl:px-8 !bg-green-100 !text-green-700 !border-green-100" data-rv="cerA" ${st==='Approved'?'disabled':''}>Approve</button>`},
+  set:(r,v)=>{const f=fld(r),prev=r[f];r[f]=v;r.apAt='Just now';render();S.pv?.open&&pvRender?.();undoToast(`${r.name}: application ${v.toLowerCase()}`,()=>{r[f]=prev;render();S.pv?.open&&pvRender?.()})},
+  fix:(r,c,undoC)=>{const f=fld(r),prev=r[f];r[f]='Returned';r.apAt='Just now';render();undoToast(prev==='Returned'?'Comment added · status stays Returned':`Comment added · application returned${c.notify?' · participant notified':''}`,()=>{undoC();r[f]=prev;render()})}};
+ H.ceRvOpen=(t,e)=>{e?.stopPropagation?.();e?.preventDefault?.();const r=findRow(t.dataset.id)?.row;if(r)window.saReview(r,{ce:1})};
+ const st=document.createElement('style');st.textContent='.ce-rv{opacity:0;transition:opacity .15s}tr:hover .ce-rv,.ce-rv:focus-visible,.pv-drawer .ce-rv{opacity:1}@media (hover:none){.ce-rv{opacity:1}}';document.head.appendChild(st)}
 /* ===== 49–50 (29 Dec, Saeed): Placement status column — host company for Approved (opens the side profile at Placements), Selecting · n / Rejected · n / Unassigned open one drawer to offer placements (multi-select); no hover card; filter by status + host company ===== */
 {const PL_STS=['Unassigned','Selecting','Waiting approval','Approved','Rejected'];
  const plHosts=r=>{const v=plView(r);const ids=v.items?v.items.map(x=>x.host):(v.assigned||[]).map(id=>(PL_LIST.find(p=>p.id===id)||{}).host);return [...new Set(ids.filter(Boolean))]};
@@ -11393,6 +11419,12 @@ document.addEventListener('keydown',e=>{const t=e.target.closest?.('[data-act=se
  {const st=document.createElement('style');st.textContent=`#layer .mdrawer.mdrawer-xl{width:min(1180px,94vw)!important;max-width:94vw!important}
   #layer .plpk table th:last-child,#layer .plpk table td:last-child{display:none}
   #layer .plpk .np-tcard{box-shadow:none}
+  /* 52 (29 Dec, Saeed): the table fills the drawer like on the full page — pager at the bottom, only the rows scroll */
+  #layer .mdrawer-xl .mdrawer-b{display:flex;flex-direction:column;overflow:hidden}
+  #layer .mdrawer-xl .plpk{flex:1;min-height:0}
+  #layer .plpk [data-plpk]{flex:1;min-height:0;display:flex;flex-direction:column}
+  #layer .plpk .np-tcard{flex:1;min-height:0;display:flex;flex-direction:column}
+  #layer .plpk .np-tcard>.tbl-wrap{flex:1;min-height:0;overflow:auto}
   #layer .plpk .np-tcard>div:last-child:not(.pgr):not(.tbl-wrap){display:none} /* no bulk bar inside the drawer */
   #layer .plpk [data-act=toast]{display:none!important} /* no Add / row actions inside the drawer */
   #layer .plpk td .pk-cell{display:inline-block;max-width:calc(100% - 118px);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
