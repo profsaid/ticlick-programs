@@ -1185,7 +1185,7 @@ svg[data-ic="tc-stages"]>*,svg[data-ic="tc-pipeline"]>*,svg[data-ic="tc-ranking"
 
 /* ---------- wizard ---------- */
 #sa-host .wiz{display:flex;flex-direction:column;min-height:100%}
-#sa-host .wtitle{min-height:80px;display:flex;align-items:center;gap:8px;padding:8px 40px;background:var(--white)}
+#sa-host .wtitle{min-height:80px;display:flex;align-items:center;gap:8px;padding:8px 24px;background:var(--white)}
 #sa-host .wtitle h1{font:600 24px/1.3 var(--fP);color:var(--g1000)}
 #sa-host .wtitle button{display:grid;place-items:center;border-radius:8px;width:32px;height:32px;color:var(--g1000)}#sa-host .wtitle button:hover{background:var(--p50)}
 #sa-host .wmob{display:none;margin-left:auto;color:var(--g600);font-size:13px}
@@ -1699,6 +1699,7 @@ svg[data-ic="tc-stages"]>*,svg[data-ic="tc-pipeline"]>*,svg[data-ic="tc-ranking"
 #sa-host .menu .ohint{font-size:12px;color:#968CAA;font-weight:400}
 #sa-host .mck{width:16px;height:16px;border-radius:4px;border:1.5px solid #B7AFC6;display:inline-grid;place-items:center;font-size:11px;color:#fff;flex-shrink:0}
 #sa-host .mck.on{background:var(--p1000);border-color:var(--p1000)}
+#sa-host .opt.lock{cursor:not-allowed}#sa-host .opt.lock .mck.on{opacity:.45}
 #sa-host .menu .mclr{border-top:1px solid #EFEDF2;margin:0 6px;padding:4px 0 6px}
 #sa-host .menu .mclr button{display:flex;align-items:center;width:100%;height:36px;padding:0 10px;border-radius:8px;font:500 13px/1 var(--fP);color:#E02424;text-align:left}
 #sa-host .menu .mclr button:hover{background:#FDF2F2}
@@ -6107,20 +6108,7 @@ const COUNTRIES = {
 };
 const REGION_ORDER = ['Europe', 'Asia', 'Middle East', 'America'];
 const RECENT_COUNTRIES = ['DE', 'UK', 'NL', 'IE'];
-const INTAKE_PLAN = {
-  DE: [['Oct 2027', '2027-02-01', '2027-05-31'], ['Apr 2027', '2026-09-01', '2026-11-30']],
-  UK: [['Sep 2027', '2026-10-01', '2027-06-30'], ['Jan 2027', '2026-06-01', '2026-11-15']],
-  NL: [['Sep 2027', '2026-10-01', '2027-05-01'], ['Feb 2027', '2026-08-01', '2026-11-01']],
-  FR: [['Sep 2027', '2026-11-15', '2027-03-31']],
-  IT: [['Sep 2027', '2026-11-01', '2027-04-30'], ['Feb 2027', '2026-09-01', '2026-11-30']],
-  IE: [['Sep 2027', '2026-10-15', '2027-06-30'], ['Jan 2027', '2026-06-01', '2026-11-30']],
-  ES: [['Sep 2027', '2027-01-15', '2027-05-31']],
-  HU: [['Sep 2027', '2026-12-01', '2027-06-15'], ['Feb 2027', '2026-09-01', '2026-12-15']],
-  MY: [['Feb 2027', '2026-08-01', '2026-12-31'], ['Sep 2027', '2027-02-01', '2027-07-15']],
-  TR: [['Sep 2027', '2027-03-01', '2027-08-15'], ['Feb 2027', '2026-10-01', '2027-01-15']],
-  AE: [['Sep 2027', '2027-01-10', '2027-08-01'], ['Jan 2027', '2026-08-01', '2026-12-10']],
-  US: [['Aug 2027', '2026-09-01', '2027-01-15'], ['Jan 2027', '2026-05-01', '2026-11-01']]
-};
+const INTAKE_PLAN = SA_INTAKE_PLAN; /* one list for the program profile and the Tracker */
 
 /* sel = selectivity 0..3 (drives GPA / IELTS minimums) */
 const SCHOOLS = [
@@ -6269,7 +6257,10 @@ const PARTICIPANTS = [
   { id: 'nour', code: 'LD3875598', program: 'Work and Travel', stage: 3, source: 'Social Media', level: 'Beginner', counsellor: 'Mohamed Saeed', applying: null, intake: 'Jun 2027', status: 'Preparing documents', last: '2026-10-24T15:30', labels: ['Label 1', 'Label 2'], phone: '+201233344455', email: 'nour.samir@gmail.com', skype: 'nour@Skype.com', followUp: '2026-11-07T12:00',
     flights: { out: { number: '029835092879738910', airport: 'Cairo Airport', date: '2027-06-28', time: '03:00' }, back: { number: '', airport: '', date: '', time: '' }, by: 'Nada Ashraf', at: '2026-06-04T09:12' } }
 ];
-const VISIBILITY = ['CRM Only', '+ Student App', '+ Website'];
+/* 31 Dec 2026 (Saeed, HN-01): a school is visible in several places at once. CRM is always on; Student App and Website are chosen one by one. Stored as a list. */
+const VISIBILITY = ['CRM', 'Student App', 'Website'], VIS_FREE = VISIBILITY.slice(1);
+const visOf = v => Array.isArray(v) ? VISIBILITY.filter(x => x === 'CRM' || v.indexOf(x) > -1) : ['CRM'];
+const visTxt = v => visOf(v).join(', ');
 const AGREEMENT_TYPES = ['Direct Agreement', 'Aggregator', 'Sub-agent'];
 const AGREEMENT_STATUS = ['Active', 'Pending signature', 'Expired'];
 const CALC_ON = ['First-year tuition', 'Full program tuition'];
@@ -6521,7 +6512,7 @@ function sampleProposals() {
 }
 function initialState(sample) {
   const catalog = {};
-  if (sample) SAMPLE_CATALOG.forEach((id, i) => { catalog[id] = { source: i % 3 === 2 ? 'Uploaded' : 'Linked', visibility: VISIBILITY[i % 3], addedAt: '2026-0' + (1 + i % 9) + '-1' + (i % 9) } });
+  if (sample) SAMPLE_CATALOG.forEach((id, i) => { catalog[id] = { source: i % 3 === 2 ? 'Uploaded' : 'Linked', visibility: VISIBILITY.slice(0, 1 + i % 3), addedAt: '2026-0' + (1 + i % 9) + '-1' + (i % 9) } });
   return {
     route: parseRoute(), catalog, agreements: sample ? sampleAgreements() : {},
     setup: null,
@@ -6566,15 +6557,15 @@ const act = {
     const st = STATE.setup; const n = st.schools.length;
     update(s => {
       const next = {};
-      st.schools.forEach(id => { next[id] = s.catalog[id] ? Object.assign({}, s.catalog[id], { visibility: st.visibility[id] || 'CRM Only' }) : { source: 'Linked', visibility: st.visibility[id] || 'CRM Only', addedAt: TODAY.toISOString().slice(0, 10) } });
+      st.schools.forEach(id => { next[id] = s.catalog[id] ? Object.assign({}, s.catalog[id], { visibility: visOf(st.visibility[id]) }) : { source: 'Linked', visibility: visOf(st.visibility[id]), addedAt: TODAY.toISOString().slice(0, 10) } });
       Object.keys(s.catalog).forEach(id => { if (s.catalog[id].source !== 'Linked' && !next[id]) next[id] = s.catalog[id] });
       s.catalog = next; s.setup = null;
     });
     navigate('schools'); act.toast('Catalog published · ' + n + ' school' + (n === 1 ? ' is' : 's are') + ' now live for your counsellors.');
   },
-  addSchools(ids, source) { const fresh = ids.filter(id => !STATE.catalog[id]); update(s => { fresh.forEach(id => { s.catalog[id] = { source, visibility: 'CRM Only', addedAt: TODAY.toISOString().slice(0, 10) } }) }); return fresh.length },
+  addSchools(ids, source) { const fresh = ids.filter(id => !STATE.catalog[id]); update(s => { fresh.forEach(id => { s.catalog[id] = { source, visibility: ['CRM'], addedAt: TODAY.toISOString().slice(0, 10) } }) }); return fresh.length },
   removeSchools(ids) { update(s => { ids.forEach(id => { delete s.catalog[id] }); s.added = s.added.filter(p => s.catalog[PROGRAM[p].schoolId]); s.compare = s.compare.filter(p => s.catalog[PROGRAM[p].schoolId]) }) },
-  setVisibility(ids, v) { update(s => { ids.forEach(id => { if (s.catalog[id]) s.catalog[id].visibility = v }) }) },
+  setVisibility(ids, v, on) { update(s => { ids.forEach(id => { if (s.catalog[id]) s.catalog[id].visibility = visSet(s.catalog[id].visibility, v, on) }) }) },
   /* ---- finder ---- */
   finder(patch) { update(s => { if ('lead' in patch && patch.lead !== s.finder.lead) s.finder.profile = patch.lead ? profileFromStudent(patch.lead) : emptyProfile(); Object.assign(s.finder, patch) }) },
   profile(patch) { update(s => { s.finder.profile = Object.assign({}, s.finder.profile, patch) }) },
@@ -6700,14 +6691,14 @@ function Toggle({ checked, onChange, label, tone }) { return html`<label classNa
 function normOpts(options) { return options.map(o => typeof o === 'object' ? o : { value: o, label: String(o) }) }
 
 /* Select / combobox — keyboard: ↑ ↓ Enter Esc, type-to-search */
-function Select({ label, value, onChange, options, placeholder = 'Select', searchable: searchable0, clearable, clearLabel: clearLabel0, error, required, variant = 'field', icon, align, menuWidth, multiple, id, help, display, checkboxes, height, createLabel, onCreate, disabled }) {
-  const opts = normOpts(options); const searchable = searchable0 ?? true; const clearLabel = clearLabel0 || 'Clear Selection'; const [open, setOpen] = useState(false); const [q, setQ] = useState(''); const [hi, setHi] = useState(-1); const [creating, setCreating] = useState(false); const [newName, setNewName] = useState('');
+function Select({ label, value, onChange, options, placeholder = 'Select', searchable: searchable0, clearable, clearLabel: clearLabel0, error, required, variant = 'field', icon, align, menuWidth, multiple, id, help, display, checkboxes, height, createLabel, onCreate, disabled, partial }) {
+  const opts = normOpts(options); const isPart = v => !!partial && partial.indexOf(v) > -1; const searchable = searchable0 ?? true; const clearLabel = clearLabel0 || 'Clear Selection'; const [open, setOpen] = useState(false); const [q, setQ] = useState(''); const [hi, setHi] = useState(-1); const [creating, setCreating] = useState(false); const [newName, setNewName] = useState('');
   const ref = useRef(); const listId = useMemo(() => uid('lb'), []); const autoId = useMemo(() => uid('sel'), []); const fid = id || autoId;
   useOutside(ref, () => setOpen(false), open);
   useEffect(() => { if (!open) { setQ(''); setHi(-1); setCreating(false); setNewName('') } }, [open]);
   const list = q ? opts.filter(o => o.label.toLowerCase().indexOf(q.toLowerCase()) > -1) : opts;
   const isOn = v => multiple ? (value || []).indexOf(v) > -1 : value === v;
-  const pick = v => { if (multiple) { const nv = (value || []).slice(); toggleIn(nv, v); onChange(nv) } else { onChange(v); setOpen(false) } };
+  const pick = v => { if ((opts.find(o => o.value === v) || {}).locked) return; if (multiple) { const nv = (value || []).slice(); toggleIn(nv, v); onChange(nv) } else { onChange(v); setOpen(false) } };
   const cur = opts.find(o => o.value === value);
   const shown = display || (multiple ? ((value || []).length ? (value.length === 1 ? (opts.find(o => o.value === value[0]) || {}).label : value.length + ' selected') : '') : cur && cur.label);
   const onKey = e => {
@@ -6726,8 +6717,8 @@ function Select({ label, value, onChange, options, placeholder = 'Select', searc
   const menu = open && html`<div className=${cx('menu', align === 'right' && 'r')} style=${menuWidth ? { width: menuWidth } : null}>
     ${searchable && html`<div className="msrch"><input autoFocus placeholder=${'Search ' + (typeof label === 'string' ? label : typeof placeholder === 'string' && placeholder !== 'Select' ? placeholder : 'options').toLowerCase() + '…'} aria-label="Search options" value=${q} onChange=${e => { setQ(e.target.value); setHi(0) }} onKeyDown=${onKey} /></div>`}
     <div role="listbox" id=${listId} aria-multiselectable=${multiple ? 'true' : undefined} className="mlist">
-      ${list.length ? list.map((o, i) => html`<button type="button" key=${o.value} role="option" aria-selected=${isOn(o.value)} className=${cx('opt', isOn(o.value) && 'on', i === hi && 'hi')} onMouseEnter=${() => setHi(i)} onClick=${() => pick(o.value)}>
-        <span className="row g8 ell">${multiple && html`<span className=${cx('mck', isOn(o.value) && 'on')} aria-hidden="true">${isOn(o.value) ? '✓' : ''}</span>`}${o.flag && html`<${Flag} code=${o.flag} size=${24} />`}${o.icon && html`<${Icon} name=${o.icon} size=${20} />`}<span className="ell">${o.label}</span>${o.hint && html`<span className="ohint">${o.hint}</span>`}</span>
+      ${list.length ? list.map((o, i) => html`<button type="button" key=${o.value} role="option" aria-selected=${isOn(o.value)} aria-disabled=${o.locked ? 'true' : undefined} className=${cx('opt', isOn(o.value) && 'on', i === hi && 'hi', o.locked && 'lock')} onMouseEnter=${() => setHi(i)} onClick=${() => pick(o.value)}>
+        <span className="row g8 ell">${multiple && html`<span className=${cx('mck', (isOn(o.value) || isPart(o.value)) && 'on')} aria-hidden="true">${isOn(o.value) ? '✓' : isPart(o.value) ? '–' : ''}</span>`}${o.flag && html`<${Flag} code=${o.flag} size=${24} />`}${o.icon && html`<${Icon} name=${o.icon} size=${20} />`}<span className="ell">${o.label}</span>${o.hint && html`<span className="ohint">${o.hint}</span>`}</span>
         ${!multiple && isOn(o.value) && html`<${Icon} name="bold/tick-circle" size=${16} color="var(--p1000)" />`}</button>`) : html`<div className="opt muted">No matches</div>`}
     </div>
     ${onCreate && (creating ? html`<div className="mcreate"><input autoFocus value=${newName} placeholder=${createLabel} aria-label=${createLabel} onChange=${e => setNewName(e.target.value)} onKeyDown=${e => { if (e.key === 'Enter') { e.preventDefault(); doCreate() } if (e.key === 'Escape') setCreating(false) }} /><button type="button" className="btn btn-primary sm" disabled=${!newName.trim()} onClick=${doCreate}>Add</button></div>` : html`<button type="button" className="opt clear" onClick=${() => setCreating(true)}><span className="row g6"><${Icon} name="outline/add" size=${18} color="var(--p1000)" />${createLabel}</span></button>`)}
@@ -6768,7 +6759,7 @@ function DataTable({ columns, rows, rowKey = r => r.id, onRowClick, toolbarRight
   const [q, setQ] = useState(''); const [sort, setSort] = useState(initialSort || { key: null, dir: null }); const [page, setPage] = useState(1); const [size, setSize] = useState(10);
   const [sel, setSel] = useState([]); const [fv, setFv] = useState({}); const [fOpen, setFOpen] = useState(false); const fRef = useRef(); useOutside(fRef, () => setFOpen(false), fOpen);
   const text = (c, r) => String(c.text ? c.text(r) : r[c.key] == null ? '' : r[c.key]);
-  let list = rows.filter(r => { if (q) { const s = q.toLowerCase(); if (!columns.some(c => text(c, r).toLowerCase().indexOf(s) > -1)) return false } return filters.every(f => !fv[f.key] || f.get(r) === fv[f.key]) });
+  let list = rows.filter(r => { if (q) { const s = q.toLowerCase(); if (!columns.some(c => text(c, r).toLowerCase().indexOf(s) > -1)) return false } return filters.every(f => { const v = fv[f.key]; if (f.multi) return !(v || []).length || v.every(x => f.get(r).indexOf(x) > -1); return !v || f.get(r) === v }) });
   if (sort.key) { const c = columns.find(x => x.key === sort.key); const val = r => c.sort ? c.sort(r) : text(c, r); list = list.slice().sort((a, b) => { const x = val(a), y = val(b); const r = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true }); return sort.dir === 'desc' ? -r : r }) }
   const pages = Math.max(1, Math.ceil(list.length / size)); const pg = Math.min(page, pages); const slice = list.slice((pg - 1) * size, pg * size);
   const keys = list.map(rowKey); const selIn = sel.filter(k => keys.indexOf(k) > -1);
@@ -6776,15 +6767,15 @@ function DataTable({ columns, rows, rowKey = r => r.id, onRowClick, toolbarRight
   useEffect(() => { const all = rows.map(rowKey); if (sel.some(k => all.indexOf(k) < 0)) setSel(sel.filter(k => all.indexOf(k) > -1)) }, [rows]);
   const allOn = keys.length > 0 && selIn.length === keys.length;
   const toggleSort = k => setSort(s => s.key !== k ? { key: k, dir: 'asc' } : s.dir === 'asc' ? { key: k, dir: 'desc' } : { key: null, dir: null });
-  const activeF = filters.filter(f => fv[f.key]);
+  const activeF = filters.filter(f => f.multi ? (fv[f.key] || []).length : fv[f.key]);
   return html`<div className="sa-tbl">
     <div className="tbar2"><div className="row g12 f1 wrap">
       <div className="sgrp"><label className="si"><${Icon} name="Search" size=${16} color="var(--g800)" /><input value=${q} onChange=${e => setQ(e.target.value)} placeholder=${searchPlaceholder} aria-label="Search table" />${q && html`<button type="button" className="clr" aria-label="Clear search" onClick=${() => setQ('')}><${Icon} name="outline/close-circle" size=${18} color="var(--g600)" /></button>`}</label>
         ${filters.length > 0 && html`<div className="dd" ref=${fRef}><button type="button" className=${cx('fb', activeF.length && 'on')} aria-expanded=${fOpen} onClick=${() => setFOpen(o => !o)}><${Icon} name="twotone/filter-search" size=${24} color="var(--g800)" />Filter${activeF.length > 0 && html`<span className="badge-n p">${activeF.length}</span>`}</button>
-          ${fOpen && html`<div className="menu fpop" style=${{ width: 300 }}><div className="col g12" style=${{ padding: 16 }}>${filters.map(f => html`<${Select} key=${f.key} label=${f.label} value=${fv[f.key] || ''} options=${[{ value: '', label: 'All' }].concat(normOpts(f.options))} onChange=${v => setFv(Object.assign({}, fv, { [f.key]: v }))} />`)}
+          ${fOpen && html`<div className="menu fpop" style=${{ width: 300 }}><div className="col g12" style=${{ padding: 16 }}>${filters.map(f => f.multi ? html`<${Select} key=${f.key} label=${f.label} multiple=${true} searchable=${false} value=${fv[f.key] || []} display=${(fv[f.key] || []).join(', ')} placeholder="All" options=${normOpts(f.options)} onChange=${v => setFv(Object.assign({}, fv, { [f.key]: v }))} />` : html`<${Select} key=${f.key} label=${f.label} value=${fv[f.key] || ''} options=${[{ value: '', label: 'All' }].concat(normOpts(f.options))} onChange=${v => setFv(Object.assign({}, fv, { [f.key]: v }))} />`)}
             <div className="row jsb"><button type="button" className="link" onClick=${() => setFv({})}>Reset</button><${Button} size="md" onClick=${() => setFOpen(false)}>Done<//></div></div></div>`}</div>`}</div>
       ${selIn.length > 0 && html`<div className="bulk" role="region" aria-label="Bulk actions"><span className="cnt8"><button type="button" onClick=${() => setSel([])} aria-label="Clear selection"><${Icon} name="outline/close-circle" size=${24} color="var(--g600)" /></button><span className="badge-n">${selIn.length}</span>Selected</span>${bulk && bulk(selIn, () => setSel([]))}</div>`}
-      ${activeF.map(f => html`<span key=${f.key} className="fchip">${f.label}: ${(normOpts(f.options).find(o => o.value === fv[f.key]) || {}).label}<button type="button" aria-label=${'Remove ' + f.label + ' filter'} onClick=${() => setFv(Object.assign({}, fv, { [f.key]: '' }))}><${Icon} name="outline/close-circle" size=${16} /></button></span>`)}
+      ${activeF.map(f => html`<span key=${f.key} className="fchip">${f.label}: ${f.multi ? fv[f.key].join(', ') : (normOpts(f.options).find(o => o.value === fv[f.key]) || {}).label}<button type="button" aria-label=${'Remove ' + f.label + ' filter'} onClick=${() => setFv(Object.assign({}, fv, { [f.key]: f.multi ? [] : '' }))}><${Icon} name="outline/close-circle" size=${16} /></button></span>`)}
     </div><div className="row g12 je wrap">${toolbarRight}</div></div>
     ${rows.length === 0 && empty ? html`<div className="tscroll"><table className="dt" style=${{ minWidth }}><thead><tr><th className="w40"><${Checkbox} disabled=${true} ariaLabel="Select all" /></th>${columns.map(c => html`<th key=${c.key} style=${c.width ? { width: c.width } : null}><span className="h">${c.label}</span></th>`)}</tr></thead></table></div>${empty}` : html`
     <div className="tscroll"><table className="dt" style=${{ minWidth }}><thead><tr><th className="w40"><${Checkbox} checked=${allOn} indeterminate=${selIn.length > 0 && !allOn} onChange=${on => setSel(on ? Array.from(new Set(sel.concat(keys))) : sel.filter(k => keys.indexOf(k) < 0))} ariaLabel="Select all rows" /></th>
@@ -6856,8 +6847,15 @@ function Shell({ children, noTop, wide }) {
 /* =====================================================================
    MANAGING — Schools / Programs / Participants tables + Add Schools
    ===================================================================== */
-const VIS_ICON = { 'CRM Only': 'outline/monitor', '+ Student App': 'outline/mobile', '+ Website': 'outline/global' };
-const VIS_LABEL = { 'CRM Only': 'CRM', '+ Student App': 'CRM, App', '+ Website': 'CRM, App, Web' };
+const VIS_ICON = { 'CRM': 'outline/monitor', 'Student App': 'outline/mobile', 'Website': 'outline/global' };
+const visSet = (cur, v, on) => visOf(on ? visOf(cur).concat(v) : visOf(cur).filter(x => x !== v));
+/* one control for one school or many: checked = every school has it, dash = only some do */
+function VisSelect({ lists, onSet, placeholder }) {
+  const all = VISIBILITY.filter(v => lists.length && lists.every(l => visOf(l).indexOf(v) > -1)), some = VISIBILITY.filter(v => all.indexOf(v) < 0 && lists.some(l => visOf(l).indexOf(v) > -1));
+  const txt = placeholder || (some.length ? 'Mixed' : all.join(', '));
+  return html`<${Select} variant="chip" multiple=${true} label="Visible in" value=${all} partial=${some} display=${txt} icon=${placeholder ? 'outline/global' : some.length ? null : VIS_ICON[all[all.length - 1]]} align="right" menuWidth=${220} searchable=${false}
+    options=${VISIBILITY.map(v => ({ value: v, label: v, icon: VIS_ICON[v], locked: v === 'CRM' }))} onChange=${nv => { const v = VIS_FREE.find(x => (nv.indexOf(x) > -1) !== (all.indexOf(x) > -1)); if (v) onSet(v, nv.indexOf(v) > -1) }} />`;
+}
 function participantsFor(schoolId, s) { return s.participants.filter(p => p.applying && PROGRAM[p.applying].schoolId === schoolId).length }
 function agreementDeadline(a) { if (!a || !a.end) return { text: '—', sort: 9e15 }; const left = daysFrom(a.end); return { text: (left < 0 ? 'Ended ' : 'Ends ') + fmtDate(a.end), sort: d(a.end).getTime(), expired: left < 0, soon: left >= 0 && left <= (parseInt(a.rem) || 60) } }
 
@@ -6913,20 +6911,20 @@ function ScreenSchools() {
   const cols = [
     { key: 'name', label: 'School', width: 280, render: r => html`<span className="row g8"><${Logo} school=${r.school} size=${24} className="logoS" /><span className="ell">${r.name}</span></span>` },
     { key: 'country', label: 'Country', width: 150, render: r => html`<span className="row g6"><${Flag} code=${r.school.country} size=${18} />${r.country}</span>` }, { key: 'city', label: 'City', width: 120 },
-    { key: 'programs', label: 'Programs', width: 110, sort: r => r.programs }, { key: 'vis', label: 'Visibility', width: 140, text: r => VIS_LABEL[r.vis] },
+    { key: 'programs', label: 'Programs', width: 110, sort: r => r.programs }, { key: 'vis', label: 'Visibility', width: 230, text: r => visTxt(r.vis) },
     { key: 'src', label: 'Source', width: 110 }, { key: 'comm', label: 'Commission', width: 120, sort: r => parseFloat(r.comm) || -1 },
     { key: 'ag', label: 'Agreement Deadline', width: 190, text: r => r.ag.text, sort: r => r.ag.sort, render: r => html`<span className=${cx(r.ag.expired && 'txt-err', r.ag.soon && 'txt-warn')}>${r.ag.text}</span>` },
     { key: 'part', label: 'Participants', width: 120, sort: r => r.part }, { key: 'fee', label: 'Annual Tuition Fees', width: 190, sort: r => r.feeSort },
     { key: 'upd', label: 'Data Update', width: 140, text: r => fmtDate(r.upd), sort: r => d(r.upd).getTime() },
     { key: '_a', label: 'Actions', width: 96, sortable: false, render: r => html`<span className="acts" onClick=${e => e.stopPropagation()}><button type="button" aria-label="View school" data-tip="View" onClick=${() => navigate('school-' + r.id)}><${Icon} name="twotone/eye" size=${20} /></button>
-      <${Menu} width=${230} trigger=${p => html`<button type="button" aria-label="More actions" ...${p}><${Icon} name="outline/more" size=${20} /></button>`} items=${[{ label: 'Open agreement', icon: 'linear/lock', onClick: () => { act.ui({ schoolTab: 'agreement', keepTab: true }); navigate('school-' + r.id) } }].concat(VISIBILITY.filter(v => v !== r.vis).map(v => ({ label: 'Visible in ' + VIS_LABEL[v], icon: VIS_ICON[v], onClick: () => { act.setVisibility([r.id], v); act.toast(r.school.short + ' is now visible in ' + VIS_LABEL[v] + '.') } }))).concat([{ sep: 1 }, { label: 'Remove from catalog', icon: 'twotone/trash', danger: true, onClick: () => setConfirm([r.id]) }])} /></span>` }];
+      <${Menu} width=${230} trigger=${p => html`<button type="button" aria-label="More actions" ...${p}><${Icon} name="outline/more" size=${20} /></button>`} items=${[{ label: 'Open agreement', icon: 'linear/lock', onClick: () => { act.ui({ schoolTab: 'agreement', keepTab: true }); navigate('school-' + r.id) } }].concat(VIS_FREE.map(v => { const on = visOf(r.vis).indexOf(v) > -1; return { label: (on ? 'Hide from ' : 'Show in ') + v, icon: VIS_ICON[v], onClick: () => { act.setVisibility([r.id], v, !on); act.toast(r.school.short + (on ? ' is hidden from ' : ' is now visible in ') + v + '.') } } })).concat([{ sep: 1 }, { label: 'Remove from catalog', icon: 'twotone/trash', danger: true, onClick: () => setConfirm([r.id]) }])} /></span>` }];
   const tools = html`<${Button} variant="orange" size="md" icon="twotone/global-search" onClick=${() => navigate('finder')}>Program Finder<//>${ids.length > 0 && html`<${Button} variant="orange" size="md" icon="twotone/menu-board" onClick=${act.setupStart}>Catalog Setup<//>`}<${AddMenu} />`;
   const empty = html`<${EmptyState} title="Set up your schools catalog" text="Choose the schools your agency works with. Counsellors will be able to search their programs and send proposals to students.">
     <${Button} icon="linear/menu-board" onClick=${act.setupStart}>Choose from Ticlick database<//><span className="or">And / or</span><${UploadButton} /><button type="button" className="link row g4" data-proto-skip="1" onClick=${() => { act.reset(true); act.toast('Sample catalog loaded (prototype shortcut)') }}>Skip setup — load sample catalog (prototype only)</button><//>`;
   return html`<${Shell}><div className=${'page tblpage'}>
     <${DataTable} columns=${cols} rows=${rows} minWidth=${1620} onRowClick=${r => navigate('school-' + r.id)} toolbarRight=${tools} empty=${empty} initialSort=${{ key: 'name', dir: 'asc' }}
-      filters=${[{ key: 'country', label: 'Country', options: Array.from(new Set(rows.map(r => r.country))).sort(), get: r => r.country }, { key: 'vis', label: 'Visibility', options: VISIBILITY.map(v => ({ value: v, label: VIS_LABEL[v] })), get: r => r.vis }, { key: 'src', label: 'Source', options: ['Linked', 'Uploaded', 'Imported'], get: r => r.src }]}
-      bulk=${(sel, clear) => html`<${Select} variant="chip" placeholder="Set visibility" icon="outline/global" options=${VISIBILITY.map(v => ({ value: v, label: VIS_LABEL[v], icon: VIS_ICON[v] }))} value="" onChange=${v => { act.setVisibility(sel, v); act.toast(sel.length + ' schools now visible in ' + VIS_LABEL[v] + '.'); clear() }} />
+      filters=${[{ key: 'country', label: 'Country', options: Array.from(new Set(rows.map(r => r.country))).sort(), get: r => r.country }, { key: 'vis', label: 'Visibility', options: VISIBILITY, multi: true, get: r => visOf(r.vis) }, { key: 'src', label: 'Source', options: ['Linked', 'Uploaded', 'Imported'], get: r => r.src }]}
+      bulk=${(sel, clear) => html`<${VisSelect} placeholder="Set visibility" lists=${sel.map(id => (s.catalog[id] || {}).visibility)} onSet=${(v, on) => { act.setVisibility(sel, v, on); act.toast(sel.length + (sel.length === 1 ? ' school' : ' schools') + (on ? ' now visible in ' : ' hidden from ') + v + '.') }} />
         <button type="button" className="cv danger" onClick=${() => setConfirm(sel)}><${Icon} name="twotone/trash" size=${20} />Remove</button>`} />
     <${Confirm} open=${!!confirm} onClose=${() => setConfirm(null)} danger=${true} title="Remove from catalog?" confirmLabel="Remove"
       text=${confirm && (confirm.length === 1 ? SCHOOL[confirm[0]].name + ' and its ' + plural(programsOf(confirm[0]).length, 'program') + ' will no longer appear in Program Finder. Agreement data is kept.' : confirm.length + ' schools and their programs will no longer appear in Program Finder. Agreement data is kept.')}
@@ -6936,7 +6934,7 @@ function UploadButton() { const [t, setT] = useState(null); return html`<${Fragm
 
 function ScreenPrograms() {
   const s = useApp();
-  const rows = catalogPrograms(s).map(p => { const sc = SCHOOL[p.schoolId], n = nextIntake(p); return { id: p.id, p, school: sc, prog: p.name, sname: sc.name, country: COUNTRIES[sc.country].name, city: p.campus, level: p.level, field: p.field, fee: tuitionLabel(p).replace(' / year', ''), feeSort: convert(p.tuition, p.currency, 'EGP'), intake: n ? n.label : 'No open intake', intakeSort: n ? intakeDate(n.label).getTime() : 9e15, vis: VIS_LABEL[s.catalog[p.schoolId].visibility], part: s.participants.filter(x => x.applying === p.id).length, src: s.catalog[p.schoolId].source } });
+  const rows = catalogPrograms(s).map(p => { const sc = SCHOOL[p.schoolId], n = nextIntake(p); return { id: p.id, p, school: sc, prog: p.name, sname: sc.name, country: COUNTRIES[sc.country].name, city: p.campus, level: p.level, field: p.field, fee: tuitionLabel(p).replace(' / year', ''), feeSort: convert(p.tuition, p.currency, 'EGP'), intake: n ? n.label : 'No open intake', intakeSort: n ? intakeDate(n.label).getTime() : 9e15, vis: visTxt(s.catalog[p.schoolId].visibility), part: s.participants.filter(x => x.applying === p.id).length, src: s.catalog[p.schoolId].source } });
   const cols = [{ key: 'prog', label: 'Program', width: 250 }, { key: 'sname', label: 'School', width: 260, render: r => html`<span className="row g8"><${Logo} school=${r.school} size=${24} className="logoS" /><span className="ell">${r.sname}</span></span>` }, { key: 'country', label: 'Country', width: 150 }, { key: 'city', label: 'Campus', width: 130 }, { key: 'level', label: 'Level', width: 120 }, { key: 'field', label: 'Field', width: 160 }, { key: 'fee', label: 'Tuition / Year', width: 150, sort: r => r.feeSort }, { key: 'intake', label: 'Upcoming Intake', width: 160, sort: r => r.intakeSort }, { key: 'vis', label: 'Visibility', width: 140 }, { key: 'part', label: 'Participants', width: 120, sort: r => r.part }, { key: 'src', label: 'Source', width: 110 },
     { key: '_a', label: 'Actions', width: 96, sortable: false, render: r => html`<span className="acts" onClick=${e => e.stopPropagation()}><button type="button" aria-label="View program" data-tip="View" onClick=${() => navigate('program-' + r.id)}><${Icon} name="twotone/eye" size=${20} /></button><button type="button" aria-label=${s.added.indexOf(r.id) > -1 ? 'Remove from proposal' : 'Add to proposal'} data-tip=${s.added.indexOf(r.id) > -1 ? 'In proposal' : 'Add to proposal'} onClick=${() => act.add(r.id)}><${Icon} name=${s.added.indexOf(r.id) > -1 ? 'bold/tick-circle' : 'outline/add'} size=${20} /></button></span>` }];
   return html`<${Shell}><div className="page"><${Crumbs} items=${[{ label: 'Study Abroad', to: 'schools' }, { label: 'Programs' }]} />
@@ -7082,18 +7080,17 @@ function StepAgreement({ st }) {
 function StepVisibility(st, P) {
   const countries = st.countries.filter(c => st.schools.some(id => SCHOOL[id].country === c));
   const cur = countries.indexOf(st.visCountry) > -1 ? st.visCountry : countries[0];
-  const vis = id => st.visibility[id] || 'CRM Only'; const vq = (st.vq || '').toLowerCase(); const vf = st.vVis || [];
-  const ids = st.schools.filter(id => (vq ? true : SCHOOL[id].country === cur) && (!vq || SCHOOL[id].name.toLowerCase().indexOf(vq) > -1) && (!vf.length || vf.indexOf(vis(id)) > -1)); const chk = (st.visSel || []).filter(id => ids.indexOf(id) > -1);
-  const target = chk.length ? chk : ids; const vals = new Set(target.map(vis)); const headVal = vals.size > 1 ? 'Mixed' : [...vals][0];
-  const opts = VISIBILITY.map(v => ({ value: v, label: v, icon: VIS_ICON[v] }));
+  const vis = id => visOf(st.visibility[id]); const vq = (st.vq || '').toLowerCase(); const vf = st.vVis || [];
+  const ids = st.schools.filter(id => (vq ? true : SCHOOL[id].country === cur) && (!vq || SCHOOL[id].name.toLowerCase().indexOf(vq) > -1) && (!vf.length || vf.every(v => vis(id).indexOf(v) > -1))); const chk = (st.visSel || []).filter(id => ids.indexOf(id) > -1);
+  const target = chk.length ? chk : ids;
   const left = html`<aside className="card col g16 side-panel"><span className="sub14">${countries.length} Selected Countries</span>${countries.map(c => html`<button type="button" key=${c} className=${cx('cc', c === cur && 'on')} onClick=${() => P(x => { x.visCountry = c; x.visSel = [] })}><${Flag} code=${c} /><span className="col f1"><span className="nm">${COUNTRIES[c].name}</span><span className="sb">${st.schools.filter(id => SCHOOL[id].country === c).length} Selected Schools</span></span>${c === cur && html`<span className="tri"></span>`}</button>`)}</aside>`;
   const right = html`<div className="card col g16 f1"><${ListSearch} value=${st.vq} onChange=${v => P(x => { x.vq = v })} placeholder="Search here" count=${vf.length} onReset=${() => P(x => { x.vVis = [] })}>
-      <span className="lbl14">Visible in</span>${VISIBILITY.map(v => html`<${Checkbox} key=${v} checked=${vf.indexOf(v) > -1} onChange=${() => P(x => { x.vVis = toggleIn((x.vVis || []).slice(), v) })} label=${v} count=${st.schools.filter(id => vis(id) === v).length} />`)}<//>
+      <span className="lbl14">Visible in</span>${VISIBILITY.map(v => html`<${Checkbox} key=${v} checked=${vf.indexOf(v) > -1} onChange=${() => P(x => { x.vVis = toggleIn((x.vVis || []).slice(), v) })} label=${v} count=${st.schools.filter(id => vis(id).indexOf(v) > -1).length} />`)}<//>
     ${vq && html`<span className="mut t14">Showing matches in all selected countries.</span>`}<div className="row g8 wrap vishead"><${Checkbox} checked=${chk.length === ids.length && ids.length > 0} indeterminate=${chk.length > 0 && chk.length < ids.length} onChange=${on => P(x => { x.visSel = on ? ids.slice() : [] })} label=${html`<span className="t14 b5">${chk.length ? chk.length + ' Selected' : 'Select and manage visibility'}</span>`} /><span className="f1"></span>
-      <span className="row g8"><span className="mut">${chk.length ? 'Set for all selected' : 'Visible in (all)'}</span><${Select} variant="chip" value=${headVal} display=${headVal} icon=${VIS_ICON[headVal]} options=${opts} align="right" menuWidth=${200} onChange=${v => P(x => { target.forEach(id => { x.visibility[id] = v }) })} /><span data-tip="Applies to every school selected in this list." className="mut"><${Icon} name="outline/info-circle" size=${16} /></span></span></div>
-    <div className="col g16">${!ids.length && html`<span className="mut">No schools match your search or filters.</span>`}${ids.map(id => html`<${SchoolRow} key=${id} s=${SCHOOL[id]} checked=${chk.indexOf(id) > -1} onToggle=${() => P(x => { x.visSel = toggleIn((x.visSel || []).slice(), id) })} right=${html`<${Select} variant="chip" value=${vis(id)} icon=${VIS_ICON[vis(id)]} options=${opts} align="right" menuWidth=${200} onChange=${v => P(x => { x.visibility[id] = v })} />`} />`)}</div></div>`;
+      <span className="row g8"><span className="mut">${chk.length ? 'Set for all selected' : 'Visible in (all)'}</span><${VisSelect} lists=${target.map(vis)} onSet=${(v, on) => P(x => { target.forEach(id => { x.visibility[id] = visSet(x.visibility[id], v, on) }) })} /><span data-tip="Applies to every school selected in this list." className="mut"><${Icon} name="outline/info-circle" size=${16} /></span></span></div>
+    <div className="col g16">${!ids.length && html`<span className="mut">No schools match your search or filters.</span>`}${ids.map(id => html`<${SchoolRow} key=${id} s=${SCHOOL[id]} checked=${chk.indexOf(id) > -1} onToggle=${() => P(x => { x.visSel = toggleIn((x.visSel || []).slice(), id) })} right=${html`<${VisSelect} lists=${[vis(id)]} onSet=${(v, on) => P(x => { x.visibility[id] = visSet(x.visibility[id], v, on) })} />`} />`)}</div></div>`;
   return [html`<${TitleCard} title="Who can see each school ?" sub="Choose where each school appears. You can change this anytime from the Schools page." />
-    <div className="vislegend">${VISIBILITY.map(v => html`<span key=${v} className="row g6"><${Icon} name=${VIS_ICON[v]} size=${18} /><b>${v}</b><span className="mut">${v === 'CRM Only' ? 'Counsellors only' : v === '+ Student App' ? 'Also in the student app' : 'Also on your public website'}</span></span>`)}</div>
+    <div className="vislegend">${VISIBILITY.map(v => html`<span key=${v} className="row g6"><${Icon} name=${VIS_ICON[v]} size=${18} /><b>${v}</b><span className="mut">${v === 'CRM' ? 'Your team, always on' : v === 'Student App' ? 'Students see it in the app' : 'On your public website'}</span></span>`)}</div>
     <div className="split">${left}${right}</div>`,
     html`<${WizFoot} prev=${2}><span className="mut tnum hide-sm">${st.schools.length} schools · ${Object.keys(STATE.agreements).filter(x => st.schools.indexOf(x) > -1).length} agreements</span><${Button} className="r16 minw136" onClick=${act.publishSetup}>Publish<//><//>`];
 }
@@ -7582,7 +7579,7 @@ function Bars({ title, items }) { return html`<section className="card2 col g16"
 function AgencyCard({ id }) {
   const s = useApp(); const a = s.agreements[id]; const c = s.catalog[id];
   return html`<section className="card2 col g12 dashed agency"><div className="col"><span className="row g4 h18"><${Icon} name="linear/lock" size=${20} color="var(--g1000)" />Agency Only</span><span className="t16 mut">Hidden for sub-agents, students, parents, proposals and PDFs.</span></div>
-    ${a ? [['Agreement Type', a.type + (a.aggregator ? ' · ' + a.aggregator : '')], ['Status', a.status], ['Commission', commText(a, COUNTRIES[SCHOOL[id].country].currency)], ['Visibility', c ? VIS_LABEL[c.visibility] : 'Not in catalog']].map(x => html`<div key=${x[0]} className="col kv"><span className="k">${x[0]}</span><span className="v">${x[1]}</span></div>`) : html`<span className="mut">No agreement recorded yet.</span><${Button} variant="s2" size="md" onClick=${() => { act.ui({ schoolTab: 'agreement', keepTab: true }); navigate('school-' + id) }}>Add agreement<//>`}</section>`;
+    ${a ? [['Agreement Type', a.type + (a.aggregator ? ' · ' + a.aggregator : '')], ['Status', a.status], ['Commission', commText(a, COUNTRIES[SCHOOL[id].country].currency)], ['Visibility', c ? visTxt(c.visibility) : 'Not in catalog']].map(x => html`<div key=${x[0]} className="col kv"><span className="k">${x[0]}</span><span className="v">${x[1]}</span></div>`) : html`<span className="mut">No agreement recorded yet.</span><${Button} variant="s2" size="md" onClick=${() => { act.ui({ schoolTab: 'agreement', keepTab: true }); navigate('school-' + id) }}>Add agreement<//>`}</section>`;
 }
 function MapCard({ school, campus }) {
   const q = encodeURIComponent((campus && campus !== 'All' ? campus + ' ' : '') + school.name + ' ' + school.city);
@@ -7994,7 +7991,7 @@ const LINKED=[
  ['Years of Experience','brief','Dropdown',['None','Less than 1','1–2','3–5','6–10','More than 10']],
  ['Emergency Contact Name','userP','Short Answer'],['Emergency Contact Relationship','userP','Dropdown',['Father','Mother','Brother','Sister','Spouse','Guardian','Relative','Friend','Other']],['Emergency Contact Phone','qPhone','Phone Number'],['Emergency Contact Email','mail','Email']];
 const fxDef=n=>LINKED.find(x=>x[0]===n);
-const fxOpts=(q,L)=>{q.answers=L[3].slice();q.sys=L[3].slice();q.ar=L[3].map(()=>'');q.off=L[3].map(v=>(L[4]||[]).includes(v));return q};
+const fxOpts=(q,L)=>{q.answers=L[3].slice();q.sys=L[3].slice();q.off=L[3].map(v=>(L[4]||[]).includes(v));return q};
 const mkFx=(n,o={})=>{const L=fxDef(n),q=mkQ({fixed:true,sysName:n,title:n,type:L[2],answers:[],...o});return L[3]?fxOpts(q,L):q};
 const hasOpts=q=>!!(q&&q.fixed&&q.sys);
 const liveAns=q=>q.answers.filter((a,j)=>a.trim()&&!(q.off&&q.off[j]));
@@ -9223,7 +9220,7 @@ function addMedia(files){const i=S.wiz.info,bad=[];let n=0;[...files].forEach(f=
 document.addEventListener('dragover',e=>{if(e.dataTransfer?.types?.includes('Files')&&e.target.closest?.('[data-mdrop]'))e.preventDefault()});
 document.addEventListener('drop',e=>{if(e.dataTransfer?.files?.length&&e.target.closest?.('[data-mdrop]')){e.preventDefault();addMedia(e.dataTransfer.files)}});
 /* ===== Payment plan (installments) — pattern from Stripe / Dubsado / Dynamics payment schedules ===== */
-const PLAN_DUE={enroll:'On enrollment',days:'Days after enrollment',stage:'Before a stage',date:'Fixed date'};
+const PLAN_DUE={enroll:'On enrollment',days:'Days after enrollment',stage:'On a stage',date:'Fixed date'};
 const planOf=i=>i.plan||(i.plan={mode:'full',unit:'amt',items:[]});
 const planTotal=i=>parseFloat(String(i.amount).replace(/[^0-9.]/g,''))||0;
 const money=n=>{const v=Math.round(n*100)/100;return '$'+v.toLocaleString('en-US',{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
@@ -9270,6 +9267,7 @@ function planRefresh(){const i=S.wiz.info,el=$('#plan-sum');if(el)el.innerHTML=p
 function planValidate(i,e){const p=planOf(i);if(i.noPay||p.mode!=='inst')return;const pe={};
   p.items.forEach(it=>{const x={};if(!it.name.trim())x.name=1;if(!(parseFloat(it.val)>0))x.val=1;if(it.due==='days'&&it.days==='')x.days=1;if(it.due==='date'&&(!it.date||(!i.allYear&&i.end&&it.date>i.end)))x.date=1;if(it.due==='stage'&&!it.stage)x.stage=1;if(Object.keys(x).length)pe[it.id]=x});
   if(Object.keys(pe).length)e.plan=pe;const {T,diff}=planSum(i);if((p.unit==='pct'||T)&&Math.abs(diff)>=0.005)e.planSum=1}
+const SHOW_CITY=false; /* 31 Dec 2026 (Saeed, HN-13): City removed for now — true brings it back (field, review page, list of changes) */
 function stepInfo(){
   if(isSA())return stepInfoSA();
   const w=S.wiz,i=w.info,e=w.err;
@@ -9277,7 +9275,7 @@ function stepInfo(){
   ${fcard('Program Info',`${flabel('Program Name')}<input class="inp ${e.name?'!border-red-600':''}" data-bind="wiz.info.name" value="${esc(i.name)}" placeholder="Enter program Name" aria-label="Program Name">${errMsg('name',e.name)}
    ${editor('wiz.info.desc','Program Description',DESC_MAX,'e.g Up on the north Mediterranean coastline is Alexandria, with more pleasant temperatures and low rainfall, although slightly wetter than inland Egy…')}
    <div class="mt-4">${flabel('Program Type')}${selField('wiz.info.ptype',['Work and Travel','Camp Counselor','Internship'],'Select program type',e.ptype)}</div>`)}
-  ${fcard('Location Info',`<div class="grid grid-cols-2 gap-4"><div>${flabel('Country')}${geoField('country',i,e.country)}</div><div>${flabel('City (optional)')}${geoField('city',i)}</div></div>`)}
+  ${fcard('Location Info',`<div class="grid ${SHOW_CITY?'grid-cols-2':'grid-cols-1'} gap-4"><div>${flabel('Country')}${geoField('country',i,e.country)}</div>${SHOW_CITY?`<div>${flabel('City (optional)')}${geoField('city',i)}</div>`:''}</div>`)}
   <div class="wcard p-6 mb-3"><div class="flex items-center justify-between mb-3"><div class="text-sm text-grey-600">Date</div>${infoTg('wiz.info.allYear',i.allYear,'All year round')}</div><div class="grid grid-cols-2 gap-4">${infoDate('wiz.info.start','Start Date',e.start,i.allYear)}${infoDate('wiz.info.end','End Date',e.end,i.allYear)}</div></div>
   <div class="wcard p-6 mb-3"><div class="flex items-center justify-between gap-3 mb-1 flex-wrap"><div><div class="text-sm text-grey-600">Payments</div><div class="text-xs text-grey-600 mt-0.5">${planHint(i)}</div></div>${planSeg(i)}</div><div class="mt-4">${flabel('Amount')}<input class="inp ${e.amount&&!i.noPay?'!border-red-600':''} ${i.noPay?'opacity-50 cursor-not-allowed':''}" data-bind="wiz.info.amount" data-plamt value="${i.noPay?'':esc(i.amount)}" placeholder="${i.noPay?'No payment for this program':'e.g. 2000$'}" ${i.noPay?'disabled aria-disabled="true"':''} aria-label="Amount">${i.noPay?'':errMsg('amount',e.amount)}</div>${planMode(i)==='inst'?planBlock(i,e):''}</div>
   <div class="wcard p-6 mb-3"><div class="text-sm text-grey-600 mb-3">Program Media</div>
@@ -9462,16 +9460,15 @@ const ruleIssues=()=>S.wiz.stages.flatMap((s,si)=>s.hidden?[]:s.items.filter(x=>
 /* application questions */
 const curSecOf=ctx=>{const w=ctx==='wiz'?S.wiz:S.core;return w.sections[w.secIdx]};
 const sysLbl=q=>q.fixed?`<div class="text-xs text-grey-500 mt-1 truncate" data-syslbl data-sys="${esc(q.sysName)}" ${q.title===q.sysName?'hidden':''}>System name: ${esc(q.sysName)}</div>`:'';
-/* options of a fixed question: on / off + English and Arabic label. No add, no delete, no reorder */
+/* options of a fixed question: on / off + one label the admin can rename in any language (31 Dec 2026, Saeed HN-08: replaces the English + Arabic labels). No add, no delete, no reorder */
+const fuTip=a=>`Add a question that students see only if they choose ${String(a||'').trim()?'"'+String(a).trim()+'"':'this answer'}.`;
 function optList(q,ctx,qi,base){const live=liveAns(q).length,sec=curSecOf(ctx);
   return `<div class="mt-4" data-opts><div class="flex items-baseline gap-2 mb-1"><span class="text-sm font-medium text-grey-1000">Options</span><span class="text-xs text-grey-600" data-opt-n>${live} of ${q.answers.length} on</span></div>
   <div class="text-xs text-grey-600 mb-3">Rename an option or switch it off. Switching it off only hides it: answers students already gave stay.</div>
-  <div class="flex items-center gap-3 mb-1.5 text-xs text-grey-600 max-md:hidden" aria-hidden="true"><span class="w-[34px] shrink-0"></span><span class="flex-1 min-w-0">English label</span><span class="flex-1 min-w-0">Arabic label</span>${q.parent?'':'<span class="w-[118px] shrink-0"></span>'}</div>
   <div class="flex flex-col gap-3">${q.answers.map((a,j)=>{const off=q.off[j],last=!off&&live===1,n=kidsOf(sec,q.id).filter(k=>k.when===j).length,s=q.sys[j];
    return `<div data-opt="${j}"><div class="flex items-center gap-3 max-md:flex-wrap"><button type="button" class="toggle" role="switch" aria-checked="${!off}" data-act="optTg" data-i="${qi}" data-j="${j}" aria-label="Show ${esc(s)}" ${last?'aria-disabled="true" data-tip="Keep at least one option on"':''}></button>
-    <input class="inp !bg-white flex-1 min-w-0 !h-12 max-md:!flex-none max-md:!w-[calc(100%-46px)] ${off?'!text-grey-500':''}" data-bind="${base}.answers.${j}" data-optl="${qi}" data-j="${j}" data-sys="${esc(s)}" value="${esc(a)}" maxlength="60" placeholder="${esc(s)}" aria-label="English label for ${esc(s)}">
-    <input class="inp !bg-white flex-1 min-w-0 !h-12 max-md:!flex-none max-md:!w-[calc(100%-46px)] max-md:ml-[46px] ${off?'!text-grey-500':''}" dir="auto" lang="ar" data-bind="${base}.ar.${j}" value="${esc(q.ar[j])}" maxlength="60" placeholder="Add Arabic label" aria-label="Arabic label for ${esc(s)}">
-    ${q.parent?'':`<button class="h-10 w-[118px] max-md:ml-[46px] justify-center rounded-lg border border-dashed border-primary-300 text-primary-1000 text-xs font-medium inline-flex items-center gap-1 hover:bg-primary-50 shrink-0 ${off?'opacity-40 pointer-events-none':''}" ${off?'disabled':''} data-act="addFu" data-i="${qi}" data-j="${j}" aria-haspopup="menu" aria-expanded="false">${ic('plus',14,'currentColor',2)}Follow-up${n?` <span class="ml-0.5 px-1.5 rounded-full bg-primary-100">${n}</span>`:''}</button>`}</div>
+    <input class="inp !bg-white flex-1 min-w-0 !h-12 max-md:!flex-none max-md:!w-[calc(100%-46px)] ${off?'!text-grey-500':''}" data-bind="${base}.answers.${j}" data-optl="${qi}" data-j="${j}" data-sys="${esc(s)}" value="${esc(a)}" maxlength="60" placeholder="${esc(s)}" dir="auto" aria-label="Label for ${esc(s)}">
+    ${q.parent?'':`<button class="h-10 w-[118px] max-md:ml-[46px] justify-center rounded-lg border border-dashed border-primary-300 text-primary-1000 text-xs font-medium inline-flex items-center gap-1 hover:bg-primary-50 shrink-0 ${off?'opacity-40 pointer-events-none':''}" ${off?'disabled':`data-tip="${esc(fuTip(a))}"`} data-act="addFu" data-i="${qi}" data-j="${j}" aria-haspopup="menu" aria-expanded="false">${ic('plus',14,'currentColor',2)}Follow-up${n?` <span class="ml-0.5 px-1.5 rounded-full bg-primary-100">${n}</span>`:''}</button>`}</div>
     <div class="text-xs text-grey-500 mt-1 ml-[46px]" data-opt-sys ${a===s?'hidden':''}>System name: ${esc(s)}</div>${q.sysName==='Other Nationality'&&j===0?`<div class="text-xs text-grey-600 mt-1 ml-[46px] flex items-center gap-1.5" data-on-yes>${ic('globe',14,'#5B31AA')}Opens the country list for the student to choose from.</div>`:''}</div>`}).join('')}</div></div>`}
 /* Current Year of Study shows only for students: linked to Enrollment Status when it is in the application */
 const findFx=n=>[...(S.core.sections||[]),...(S.wiz.sections||[])].flatMap(s=>s.qs).find(q=>q.fixed&&q.sysName===n);
@@ -9498,8 +9495,8 @@ function qCard(q,ctx,si,qi){
     <button type="button" class="pill !h-7 bg-secondary-100 text-secondary-1100 shrink-0 hover:bg-secondary-200" data-act="toggleNote" data-i="${qi}">${ic('note',14,'#FD8100')}Add Note</button></div></div>${sysLbl(q)}</div>
    <button class="h-12 w-[220px] rounded-xl border ${q.fixed?'border-primary-100 bg-grey-50 text-grey-500 cursor-not-allowed':'border-primary-200 bg-white text-grey-1000 hover:bg-primary-50'} px-3 flex items-center gap-2 text-sm font-medium" ${q.fixed?'disabled aria-disabled="true" title="Fixed questions keep their type"':`data-act="qType" data-i="${qi}" aria-haspopup="menu" aria-expanded="false"`}><span class="text-primary-1000">${ic(ti,20)}</span><span class="flex-1 text-left truncate">${esc(q.type)}</span><svg width="8" height="5" viewBox="0 0 8 5" fill="#2E1955"><path d="M0 0h8L4 5Z"/></svg></button></div>
   ${q.noteOpen?`<div class="fl mt-3"><label>Note</label><input data-bind="${base}.note" value="${esc(q.note)}" placeholder="Helper text shown to the student"></div>`:''}
-  ${cyNote(q)}${fileChip(q.file,`<input type="file" class="hidden" data-qfile="${base}" aria-label="Upload file">`,base+'.file')}
-  ${isUni?uniNote():''}${hasOpts(q)?optList(q,ctx,qi,base):choice?`<div class="text-sm font-medium text-grey-1000 mt-4 mb-3">Answers :</div><div class="flex flex-col gap-3">${q.answers.map((a,j)=>`<div class="flex items-center gap-2"><span class="cursor-grab">${dragV}</span><input class="inp !bg-white flex-1 !h-12" data-bind="${base}.answers.${j}" value="${esc(a)}" aria-label="Answer ${j+1}">${q.parent?'':(()=>{const n=kidsOf(curSecOf(ctx),q.id).filter(k=>k.when===j).length;return `<button class="h-10 px-3 rounded-lg border border-dashed border-primary-300 text-primary-1000 text-xs font-medium inline-flex items-center gap-1 hover:bg-primary-50 shrink-0" data-act="addFu" data-i="${qi}" data-j="${j}" aria-haspopup="menu" aria-expanded="false">${ic('plus',14,'currentColor',2)}Follow-up${n?` <span class="ml-0.5 px-1.5 rounded-full bg-primary-100">${n}</span>`:''}</button>`})()}<button class="p-2 rounded hover:bg-red-100" data-act="delAns" data-i="${qi}" data-j="${j}" aria-label="Remove answer">${ic('trash',18,'#584777')}</button></div>`).join('')}
+  ${cyNote(q)}
+  ${isUni?uniNote():''}${hasOpts(q)?optList(q,ctx,qi,base):choice?`<div class="text-sm font-medium text-grey-1000 mt-4 mb-3">Answers :</div><div class="flex flex-col gap-3">${q.answers.map((a,j)=>`<div class="flex items-center gap-2"><span class="cursor-grab">${dragV}</span><input class="inp !bg-white flex-1 !h-12" data-bind="${base}.answers.${j}" value="${esc(a)}" aria-label="Answer ${j+1}">${q.parent?'':(()=>{const n=kidsOf(curSecOf(ctx),q.id).filter(k=>k.when===j).length;return `<button class="h-10 px-3 rounded-lg border border-dashed border-primary-300 text-primary-1000 text-xs font-medium inline-flex items-center gap-1 hover:bg-primary-50 shrink-0" data-tip="${esc(fuTip(a))}" data-act="addFu" data-i="${qi}" data-j="${j}" aria-haspopup="menu" aria-expanded="false">${ic('plus',14,'currentColor',2)}Follow-up${n?` <span class="ml-0.5 px-1.5 rounded-full bg-primary-100">${n}</span>`:''}</button>`})()}<button class="p-2 rounded hover:bg-red-100" data-act="delAns" data-i="${qi}" data-j="${j}" aria-label="Remove answer">${ic('trash',18,'#584777')}</button></div>`).join('')}
    <button class="dash h-12 inline-flex items-center justify-center gap-2" data-act="addAns" data-i="${qi}">${ic('addSq',16,'#5B31AA')}Add Another Answer</button></div>`
    :''}
   <div class="flex items-center ${q.fixed?'justify-between':'justify-end'} mt-4 text-sm text-grey-600">${q.fixed?fixedTagS:''}<div class="flex items-center">${prevBtn(qi)}<span class="w-px h-5 bg-primary-200 mx-3"></span>${footBtn('trash','Delete','delQ',qi)}<span class="w-px h-5 bg-primary-200 mx-3"></span>${footBtn('copy','Duplicate','dupQ',qi)}<span class="w-px h-5 bg-primary-200 mx-3"></span>${reqToggle(q,qi)}</div></div></div>`;
@@ -9568,15 +9565,24 @@ function stepApp(){
   return wizFrame(wizTitle(),'wizBack',wstepper(2),appBody('wiz'),`${fPrev('wprev')}${fRight(0,'wnext')}`);
 }
 const fixedTagD=fixedTagS.replace('Fixed: type is locked','Ready-made document linked to the student profile');
+/* 31 Dec 2026 (Saeed, HN-05): a document is asked for from the application start or at a stage — same "Appears at" control as the question sections, one per document */
+const whenStages=()=>{if(isSA())window.__sa?.wizSeed?.();return S.wiz.stages.filter(x=>!x.hidden)};
+const docEarly=d=>{const a=secStage(d);if(!a)return null;const L=S.wiz.stages,k=L.indexOf(a);return L.slice(0,k).find(s=>!s.hidden&&s.items.some(it=>it.kind==='rule'&&it.type==='Document type'&&it.did===d.id))||null}; /* a stage rule needs the document before students can see it */
+function docWhen(d,i){const sg=secStage(d),ea=docEarly(d);
+  return `<div class="flex items-center flex-wrap gap-x-3 gap-y-1 mt-4 text-sm font-normal text-grey-700" data-doc-when><span class="inline-flex items-center gap-1.5">${ic('stages',18,'#6D5E88')}Appears at</span>
+   <button type="button" class="chip !h-9 !px-3 max-w-[280px]" data-act="docWhen" data-i="${i}" aria-haspopup="menu" aria-expanded="false" aria-label="Appears at: ${esc(sg?sg.name:START_LBL)}"><span class="truncate">${esc(sg?sg.name:START_LBL)}</span>${ic('chevD',16)}</button>
+   <span class="text-grey-600">${sg?'Students see this document once they reach this stage.':'Students see this document from the start.'}</span></div>
+   ${ea?`<div class="mt-3 rounded-xl bg-yellow-100 text-yellow-800 px-3 py-2 text-sm font-normal flex items-start gap-2" role="status" data-doc-early>${ic('info',18,'#C27803')}<span>A rule in <b>${esc(ea.name)}</b> asks for this document before students can see it.</span></div>`:''}`}
 function docsBody(ctx){
   const w=ctx==='wiz'?S.wiz:S.core,sep='<span class="w-px h-5 bg-primary-200 mx-3"></span>';
   return `<div class="p-4 flex gap-4 items-start"><div class="flex-1 min-w-0 flex flex-col gap-3">${w.docs.length?w.docs.map((d,i)=>{const on=w.docSel===i,fx=d.fixed,ico=fx?ic((LINKED_DOCS.find(x=>x[0]===d.sysName)||[])[1]||'file',20,'#5B31AA'):vx((DOC_FMT.find(x=>x[0]===docTy(d.type))||DOC_FMT[0])[1],20,'#5B31AA');
-    if(!on)return cardClosed({root:`data-key="${d.id}" draggable="true" data-drag="doc" data-idx="${i}" data-qk="${d.id}"`,act:'selDoc',i,cls:' ',aria:'Edit document '+(d.name||d.sysName||'Untitled document'),name:d.name,ph:'Untitled document',req:d.required,tags:fx?fixedTagD:'',ico:ico.replace(/width="20" height="20"/,'width="18" height="18"'),type:fx?d.sysName:docTy(d.type),subs:[fx&&d.name!==d.sysName?'System name: '+d.sysName:'']});
+    if(!on)return cardClosed({root:`data-key="${d.id}" draggable="true" data-drag="doc" data-idx="${i}" data-qk="${d.id}"`,act:'selDoc',i,cls:' ',aria:'Edit document '+(d.name||d.sysName||'Untitled document'),name:d.name,ph:'Untitled document',req:d.required,tags:(fx?fixedTagD:'')+(ctx==='wiz'&&secStage(d)?`<span class="pill !h-6 !px-2.5 !text-xs bg-secondary-100 text-secondary-1100 shrink-0 max-w-[200px]" data-tip="Appears at ${esc(secStage(d).name)}" data-doc-stage><span class="truncate">${esc(secStage(d).name)}</span></span>`:''),ico:ico.replace(/width="20" height="20"/,'width="18" height="18"'),type:fx?d.sysName:docTy(d.type),subs:[fx&&d.name!==d.sysName?'System name: '+d.sysName:'']});
     return `<div data-key="${d.id}" class="wcard p-4 transition qsel" draggable="true" data-drag="doc" data-idx="${i}" data-act="selDoc" data-i="${i}" data-qk="${d.id}"><div class="flex justify-center -mt-1 mb-2 cursor-grab relative">${dragH}</div>
-    <div class="flex gap-4"><div class="flex-1 min-w-0"><div class="fl"><label>Document name (shown to students)</label><div class="fl-box flex items-center gap-2 !px-3"><input class="flex-1 min-w-0 bg-transparent outline-none text-sm !h-auto" data-bind="${ctx}.docs.${i}.name" value="${esc(d.name)}" placeholder="${fx?esc(d.sysName):'e.g. Signed agreement'}" aria-label="Document name">${fx?'':noteBtn('docNote',i,d)}</div></div>${fx?`<div class="text-xs text-grey-500 mt-1 truncate" data-syslbl data-sys="${esc(d.sysName)}" ${d.name===d.sysName?'hidden':''}>System name: ${esc(d.sysName)}</div>`:''}</div>
+    <div class="flex gap-4"><div class="flex-1 min-w-0"><div class="fl"><label>Document name (shown to students)</label><div class="fl-box flex items-center gap-2 !px-3"><input class="flex-1 min-w-0 bg-transparent outline-none text-sm !h-auto" data-bind="${ctx}.docs.${i}.name" value="${esc(d.name)}" placeholder="${fx?esc(d.sysName):'e.g. Signed agreement'}" aria-label="Document name">${noteBtn('docNote',i,d)}</div></div>${fx?`<div class="text-xs text-grey-500 mt-1 truncate" data-syslbl data-sys="${esc(d.sysName)}" ${d.name===d.sysName?'hidden':''}>System name: ${esc(d.sysName)}</div>`:''}</div>
     <button class="h-12 w-[220px] rounded-xl border border-primary-200 bg-white text-grey-1000 hover:bg-primary-50 px-4 flex items-center gap-2 text-sm font-medium" data-act="docType" data-i="${i}" aria-haspopup="menu" aria-expanded="false" aria-label="${fx?'Fixed document':'File format'}: ${esc(fx?d.sysName:docTy(d.type))}">${ico}<span class="flex-1 min-w-0 text-left flex flex-col"><span class="truncate">${esc(fx?d.sysName:docTy(d.type))}</span></span><svg width="8" height="5" viewBox="0 0 8 5" fill="#2E1955"><path d="M0 0h8L4 5Z"/></svg></button></div>
-    ${!fx&&d.noteOpen?`<div class="fl mt-4"><label>Note</label><input data-bind="${ctx}.docs.${i}.note" value="${esc(d.note||'')}" placeholder="Helper text shown to the student"></div>`:''}
-    ${on&&!fx?fileChip(d.file,`<input type="file" class="hidden" data-docfile="${i}" accept="${(FMT_INFO[docTy(d.type)]||{}).acc||''}" aria-label="Upload file">`,ctx+'.docs.'+i+'.file'):''}
+    ${d.noteOpen?`<div class="fl mt-4"><label>Note</label><input data-bind="${ctx}.docs.${i}.note" value="${esc(d.note||'')}" placeholder="Helper text shown to the student"></div>`:''}
+    ${fileChip(d.file,`<input type="file" class="hidden" data-docfile="${i}" accept="${fx?'':(FMT_INFO[docTy(d.type)]||{}).acc||''}" aria-label="Upload file">`,ctx+'.docs.'+i+'.file')}
+    ${ctx==='wiz'?docWhen(d,i):''}
     ${(on||fx)?`<div class="flex items-center ${fx?'justify-between':'justify-end'} ${on?'mt-4':'mt-2'} text-sm font-medium text-grey-1000">${fx?`<span class="inline-flex items-center gap-2">${fixedTagD}${on?'<span class="text-xs font-normal text-grey-600">Students upload an image or PDF</span>':''}</span>`:''}${on?`<div class="flex items-center fade-in"><button class="inline-flex items-center gap-2 h-8 px-1 rounded hover:text-primary-1000 transition" data-act="docPrev" data-i="${i}">${vx('mobile',18)}Preview</button>${sep}${footBtn('trash','Delete','delDoc',i)}${sep}${fx?'':footBtn('copy','Duplicate','dupDoc',i)+sep}<span class="inline-flex items-center gap-2 h-8">Required<button class="toggle" role="switch" aria-checked="${d.required}" data-act="toggleDocReq" data-i="${i}" aria-label="Required"></button></span></div>`:''}</div>`:''}</div>`}).join(''):`<div class="wcard py-16 flex flex-col items-center gap-2 text-center"><div class="w-14 h-14 rounded-full bg-primary-100 flex items-center justify-center">${ic('file',24,'#5B31AA')}</div><div class="font-semibold text-grey-1000">No documents yet</div><div class="text-sm text-grey-600">Add a custom document or pick a fixed one from the right.</div></div>`}</div>
   <div class="w-[400px] shrink-0">${panel('Custom Documents',DOC_FMT.map(([l,i])=>addRow(i,`${l} <span class="text-xs font-normal text-grey-600">· ${FMT_INFO[l].f}</span>`,'addDoc',`data-t="${l}"`)).join(''))}${lpanel('Fixed Documents',LINKED_DOCS,([l,i])=>docUsed(w,l)?`<div class="w-full h-12 px-3 rounded-xl border border-primary-100 bg-grey-50 flex items-center gap-2 text-sm font-medium text-grey-500" aria-disabled="true" data-added><span class="opacity-60">${ic(i,20)}</span><span class="flex-1">${l}</span><span class="pill !h-5 !px-2 !text-[11px] bg-green-100 text-green-700">Added</span></div>`:addRow(i,l,'addLinkedDoc',`data-l="${l}"`))}</div></div>`;
 }
@@ -9624,11 +9630,13 @@ function pgNotFound(){return `<div class="flex-1 flex flex-col items-center just
 /* Program Finder and Catalog Setup: code in saApp(), drawn in #sa-host. Each inner screen has its own address: #sa/finder/compare, #sa/catalog/school-tum … */
 const SA_IN=/^(finder|compare|builder|preview|proposal(-.+)?|schools|setup|(school|program)-.+)$/;
 function saMount(){let h=$('#sa-host');if(h)return h;h=document.createElement('div');h.id='sa-host';h.className='flex-1 min-h-0 w-full bg-white overflow-hidden';h.style.display='none';h.innerHTML='<div id="sa-app"></div>';$('#page').after(h);
-  window.__SA_route=x=>{const g=saGroup(x);if(!FRAME_ROUTES[g]){if(g!==route){window.__SA.go('schools');navigate(g)}return}S.saIn=x;if(!FRAME_ROUTES[route])return;if(g!==route){navigate(saHash(g));return}try{if(location.hash!=='#'+saHash(g))history.pushState(null,'','#'+saHash(g))}catch(e){}};
+  window.__SA_route=x=>{const g=saGroup(x);if(!FRAME_ROUTES[g]){if(g!==route){window.__SA.go('schools');navigate(g)}return}S.saIn=x;if(!FRAME_ROUTES[route])return;if(g!==route){navigate(saHash(g));return}saBar();try{if(location.hash!=='#'+saHash(g))history.pushState(null,'','#'+saHash(g))}catch(e){}};
   try{saLibs();saApp(h)}catch(e){console.error(e);h.textContent='Program Finder failed to start.'}
   return h}
 /* address of the inner screen that is open: the first screen has none */
 const saHash=g=>g+(S.saIn&&saGroup(S.saIn)===g&&S.saIn!==FRAME_ROUTES[g]?'/'+S.saIn:'');
+/* 31 Dec 2026 (Saeed, HN-02): creation and setup steps have no top bar, only the title bar — as in the Core Application */
+const saBar=()=>{if(FRAME_ROUTES[route])$('#statusbar').style.display=route==='sa/catalog'&&S.saIn==='setup'?'none':''};
 function syncFrame(){
   const fr=FRAME_ROUTES[route];let host=$('#sa-host');const page=$('#page');
   if(!fr){if(host)host.style.display='none';page.style.display='';return}
@@ -9637,6 +9645,7 @@ function syncFrame(){
   host.style.display='';
   const to=S.saIn&&saGroup(S.saIn)===route?S.saIn:fr;
   if(window.__SA&&window.__SA.cur()!==to)window.__SA.go(to);
+  saBar();
 }
 
 function pgNoSub(){
@@ -9680,7 +9689,7 @@ const UA_ST=['Shortlisted','Preparing','Submitted','Offer received','Offer accep
 const MAJ=[['MSc Mechanical Engineering','Master'],['BSc Computer Science','Bachelor'],['MBA','Master'],['Doctor of Medicine','Bachelor'],['MA Interior Design','Master'],['BSc Business Management','Bachelor'],['MSc Data Science','Master'],['BEng Civil Engineering','Bachelor']];
 const xmail=n=>n.toLowerCase().replace(/[^a-z]+/g,'.')+'@mail.com',xphone=i=>'+20 10'+String(44331656+i*7919).slice(0,8);
 const xsch=i=>SA_DATA.schools[i%SA_DATA.schools.length];
-const TF={ceApps:{f:'assigned',o:['Assigned','Unassigned']},ceAll:{f:'assigned',o:['Assigned','Unassigned']},ceTrack:{f:'stage'},saApps:{f:'assigned',o:['Assigned','Unassigned']},saSch:{f:'status',o:SCH_ST},saTrack:{f:'stage'},schools:{f:'cc'},majors:{f:'cc'},progEx:{f:'status',o:['Active','Draft','Closed']},progSa:{f:'status',o:['Active','Draft','Closed']},follow:{f:'fstat',o:['Overdue','Upcoming']}};
+const TF={ceApps:{f:'assigned',o:['Assigned','Unassigned']},ceAll:{f:'assigned',o:['Assigned','Unassigned']},ceTrack:{f:'stage'},saApps:{f:'assigned',o:['Assigned','Unassigned']},saSch:{f:'status',o:SCH_ST},saTrack:{f:'stage'},schools:{f:'cc'},majors:{f:'cc'},progEx:{f:'status',o:['Active','Inactive','Draft']},progSa:{f:'status',o:['Active','Inactive','Draft']},follow:{f:'fstat',o:['Overdue','Upcoming']}};
 /* 6 Dec (T-011): CE application statuses = the live system's 8, in its order. In progress purple and Approve green from the live screenshot; the rest from the status palette */
 const APP_STS=['Waiting screening','In progress','Under review','Returned','Sent by partner','Approved']; /* 13 Dec 16:40 (Saeed): Waiting screening added; Submit to partner + Pending approval = one status "Sent by partner"; names as in the Exit design doc */ /* 7 Dec 22:32: Withdraw and Archive removed — leaving a program is the Exit status */
 /* 6 Dec 20:21 (T-011): Application cell = progress ring (% of the application form answered) + status word, click → status menu */
@@ -9706,7 +9715,7 @@ function seedT(){
  ['saTrack','saApps'].forEach(k=>T[k].forEach(r=>{const L=T.saSch.filter(u=>u.name===r.name&&u.program===r.program);r.schools=L.length;r.ccs=[...new Set(L.map(u=>u.cc))]}));
  T.schools=SCH_ALL.map((s,i)=>({id:'SC'+i,name:s[1],cc:s[2],city:s[3],majors:tplFor(s[0]).length,apps:(i*7)%13,students:(i*3)%5,status:i%6===5?'Pending':'Connected'}));
  T.majors=SCH_ALL.flatMap((s,i)=>tplFor(s[0]).map((ti,k)=>{const m=FIN_TPL[ti];return{id:'MJ'+i+k,name:m[0],level:m[1],school:s[1],cc:s[2],tuition:['€0 / year','€1,500 / year','£18,000 / year','€6,200 / year'][(i+k)%4],intake:['September 2027','February 2027','October 2027'][(i+k)%3],fee:['€75','£0','€150'][(i+k)%3],apps:(i+k*3)%9}}));
- T.progEx=[...EXP,...EXP_MORE].map((n,i)=>({id:'PE'+i,name:n,code:'#PRG-'+(2610-i),status:i===8||i%11===3?'Draft':i===9||i%13===7?'Closed':'Active',start:i%2?'—':String(1+i%28).padStart(2,'0')+' '+['Dec 2026','Jan 2027','Mar 2027','Jun 2027'][i%4],deadline:i%2?'—':String(1+(i*3)%28).padStart(2,'0')+' '+['Apr 2027','May 2027','Jul 2027','Sep 2027'][i%4],stages:[4,8,3,8,14,15,6,5,7,9][i%10],responses:i<10?[4,3,6,7,23,22,11,8,0,15][i]:(i*37)%180,partners:[0,1,0,2,1,1,3,0,1,2][i%10]}));
+ T.progEx=[...EXP,...EXP_MORE].map((n,i)=>({id:'PE'+i,name:n,code:'#PRG-'+(2610-i),status:i===8||i%11===3?'Draft':i===9||i%13===7?'Inactive':'Active',start:i%2?'—':String(1+i%28).padStart(2,'0')+' '+['Dec 2026','Jan 2027','Mar 2027','Jun 2027'][i%4],deadline:i%2?'—':String(1+(i*3)%28).padStart(2,'0')+' '+['Apr 2027','May 2027','Jul 2027','Sep 2027'][i%4],stages:[4,8,3,8,14,15,6,5,7,9][i%10],responses:i<10?[4,3,6,7,23,22,11,8,0,15][i]:(i*37)%180,partners:[0,1,0,2,1,1,3,0,1,2][i%10]}));
  T.progSa=[...SAP,...SAP_MORE].map((n,i)=>{const cc=[['DE'],['UK','IE'],['HU'],['IT','FR','ES'],['NL'],['FR'],['IE'],['ES','IT']][i%8],sc=T.schools.filter(s=>cc.includes(s.cc));return{id:'PS'+i,name:n,code:'#PRG-'+(2504-i),status:i===3||i%9===5?'Draft':'Active',schools:Math.max(2,sc.length-(i%5)),ccs:cc,stages:[6,6,5,6,6,5,6,6][i%8],responses:i<8?[34,12,9,0,18,7,5,11][i]:(i*29)%140}});
  T.follow=PPL.slice(0,800).map((n,i)=>({id:'FU'+i,name:n,code:'#LD-'+(26979-i*11),email:xmail(n),phone:xphone(i),assigned:ASG[i%5]||'Ahmad Al-Mashaikh',program:[...EXP,...SAP][i%9],note:i%2?'Call after exams':'—',rank:['Hot','Warm','Cold'][i%3],lstatus:['Contacted','Interested','Qualified'][i%3],channel:['WhatsApp','Call','Email'][i%3],resolvedBy:i%8===7?'Ahmad':'—',resolvedAt:i%8===7?'22 Nov 2026':'—',fstat:i%3===0?'Upcoming':'Overdue',resolved:i%8===7,upd:(1+(22+i)%28)+' '+['Nov','Oct','Sep'][Math.floor(i/28)%3]+' 2026'}));
  return T}
@@ -9797,13 +9806,49 @@ function board(rows,stages,view){
   <div class="p-2 pt-0 flex flex-col gap-2 min-h-[80px]">${rs.map(r=>`<button class="text-left rounded-lg bg-white border border-primary-200 p-3 hover:border-primary-400 fade-in" data-act="${view}" data-id="${r.id}"><div class="text-sm font-medium text-grey-1000 truncate">${esc(r.name)}</div><div class="text-xs text-grey-600">${esc(r.code)} · ${esc(r.program)}</div><div class="mt-2 flex items-center gap-1.5 text-xs text-grey-700">${r.assigned?avatar(r.assigned,18)+esc(r.assigned):'<span class="text-grey-500">Unassigned</span>'}</div></button>`).join('')||'<div class="text-xs text-grey-500 text-center py-6">No participants</div>'}</div></div>`}).join('')}</div></div>`}
 
 /* ---- Programs Management */
+/* 31 Dec 2026 (Saeed, HN-04): the status of a program is a dropdown — Active, Inactive (was "Closed"), Archived, Draft.
+   Active → Inactive closes every active student after a consent · Archive only with no active students · Draft becomes Active only by publishing.
+   Archived programs are hidden; "Archived" is the last filter (rule for every table). */
+const PROG_CLS={Active:'bg-green-100 text-green-500',Inactive:'bg-red-100 text-red-600',Draft:'bg-grey-100 text-grey-700',Archived:'bg-primary-100 text-grey-700'};
+const progTag=v=>PROG_CLS[v]?`<span class="pill ${PROG_CLS[v]}">${esc(v)}</span>`:stC(v);
+const progStC=r=>`<button type="button" class="inline-flex items-center gap-1 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-1000" data-act="progSt" data-id="${r.id}" aria-haspopup="menu" aria-expanded="false" aria-label="Status of ${esc(r.name)}: ${esc(r.status)}"><span class="pill ${PROG_CLS[r.status]||''} !gap-1">${esc(r.status)}${ic('chevD',14)}</span></button>`;
+const progShow=key=>r=>{const A=S.xf?.[key]?.arch,on=r.status==='Archived';if(!A||!A.size)return !on;return (A.has('Archived')&&on)||(A.has('Not archived')&&!on)};
+{const _as=autoSpec;autoSpec=function(key){const o=_as.apply(this,arguments);if((key==='progEx'||key==='progSa')&&!o.some(x=>x.id==='arch'))o.push({id:'arch',label:'Archived',get:r=>r.status==='Archived'?'Archived':'Not archived',vals:()=>['Archived','Not archived']});return o}}
+const progIsSa=p=>S.T.progSa.includes(p);
+/* active records of a program: Cultural Exchange participants, or Study Abroad applications (one student can have several) */
+const progActive=p=>{if(progIsSa(p)){window.__sa?.seed?.();return S.T.saSch.filter(r=>r.program===p.name&&r.pst==='Active')}return (S.T.ceTrack||[]).filter(r=>r.program===p.name&&pstOf(r)==='Active')};
+const progPeople=L=>new Set(L.map(r=>r.code&&!r.pst?r.id:r.name)).size;
+const progWho=(p,n)=>(progIsSa(p)?'student':'participant')+(n===1?'':'s');
+function progView(p){const sa=progIsSa(p);if(sa){S.sa.prog=p.name;if(S.saT)Object.assign(S.saT,{tab:'All',wp:0})}else{S.ce.prog=p.name;S.kb=false;pstS().view='Active';S.ceStg.ceTrack='All'}navigate(sa?'sa/tracker':'tracker')}
+function progSet(p,v,msg,L=[]){const was=p.status,keep=L.map(r=>[r,{...r}]),by=typeof ADMIN_NAME==='string'?ADMIN_NAME:'Saeed Gamal';p.status=v;
+ L.forEach(r=>{if(progIsSa(p))Object.assign(r,{pst:'Exited',xr:'Program closed',xs:r.stg,xn:'',was:r.status,status:'Closed',detail:'Program closed',closedOn:uaAdd(0),closedBy:by,upd:'Just now'});else Object.assign(r,{pstat:'Exited',exit:{reason:'program',sub:null,other:'',note:'',at:daysAgo(0),by},wreq:null,upd:0,updWhat:'Program closed'})});
+ render();S._progClose=1; /* closing a program sends no stage messages: the rejection texts don't fit it */
+ try{undoToast(msg,()=>{p.status=was;keep.forEach(([r,o])=>{Object.keys(r).forEach(k=>{if(!(k in o))delete r[k]});Object.assign(r,o)});render()})}finally{S._progClose=0}}
+function progInactive(p){const L=progActive(p),n=progPeople(L),w=progWho(p,n),apps=progIsSa(p)&&L.length>n?` (${L.length.toLocaleString()} applications)`:'';let ok=!n,err='';
+ const draw=()=>{modal({title:'Make this program inactive?',body:`<div class="flex flex-col gap-4"><p><b class="font-medium text-grey-1000">${esc(p.name)}</b> will stop taking new applications.</p>${n?`<div class="rounded-xl bg-yellow-100 text-yellow-800 p-3 flex items-start gap-3">${ic('info',20,'#C27803')}<div><b class="font-semibold">${n.toLocaleString()} active ${w}${apps}</b> will be closed. They move to Exited with the reason "Program closed".</div></div>
+   <label class="flex items-start gap-3 cursor-pointer text-grey-1000"><input type="checkbox" class="ck mt-0.5" data-prog-ok ${ok?'checked':''} ${err?'aria-invalid="true"':''}><span>I agree to close all active ${progWho(p,2)} under this program.</span></label>${err?`<p class="text-xs text-red-600 -mt-2" role="alert">${esc(err)}</p>`:''}`:`<p>It has no active ${progWho(p,2)}.</p>`}</div>`,
+  actions:[{label:'Cancel'},{label:'Make inactive',cls:'btn-red',fn:()=>{if(!ok){err='Check the box to continue';draw();throw 'keep'}progSet(p,'Inactive',`${p.name} is inactive`+(n?` · ${n.toLocaleString()} ${w} closed`:''),L)}}]});
+  $('#layer [data-prog-ok]')?.addEventListener('change',e=>{ok=e.target.checked;if(ok&&err){err='';draw()}})};
+ draw()}
+function progArchive(p){const n=progPeople(progActive(p));if(!n)return progSet(p,'Archived',`${p.name} archived`);
+ modal({title:"This program can't be archived yet",body:`<p><b class="font-medium text-grey-1000">${esc(p.name)}</b> still has <b class="font-medium text-grey-1000">${n.toLocaleString()} active ${progWho(p,n)}</b>. Complete or exit them first, or make the program inactive to close them all.</p>`,actions:[{label:'Close'},{label:`View ${progWho(p,2)}`,cls:'btn-p',fn:()=>setTimeout(()=>progView(p),0)}]})}
+window.progStMenu=(t,p)=>{const c=p.status,dr=c==='Draft',I=[
+  {label:'Active',sub:dr?'Open it and publish':'Students can apply'},
+  {label:'Inactive',sub:dr?'Publish it first':'Closes the active '+progWho(p,2),disabled:dr},
+  c==='Archived'?{label:'Unarchive',sub:'Back to the list as Inactive'}:{label:'Archive',sub:dr?'Publish it first':'Only with no active '+progWho(p,2),disabled:dr},
+  {label:'Draft',sub:dr?'Not published yet':'Published programs stay published',disabled:!dr}];
+ openMenu(t,I,v=>{if(v===c)return;
+  if(v==='Active')return dr?H.progEdit({dataset:{id:p.id}}):progSet(p,'Active',`${p.name} is active`);
+  if(v==='Inactive')return c==='Active'?progInactive(p):progSet(p,'Inactive',`${p.name} is inactive`);
+  if(v==='Archive')return progArchive(p);
+  if(v==='Unarchive')return progSet(p,'Inactive',`${p.name} unarchived`)},{cur:c})};
 function pgProgsEx(){
- const rows=tRows('progEx',null,['name','code']);LIST.progEx=()=>tRows('progEx',null,['name','code']);
- const cols=[{k:'name',label:'Program',sort:1,w:230,r:nmC},{k:'status',label:'Status',sort:1,r:r=>stC(r.status)},{k:'start',label:'Start Date',sort:1,r:r=>txtC(r.start)},{k:'deadline',label:'Deadline',sort:1,r:r=>txtC(r.deadline)},{k:'stages',label:'Num of Stages',sort:1,r:r=>r.stages},{k:'responses',label:'Responses',sort:1,r:r=>cntC(r.responses,'bg-secondary-100 text-secondary-1100')},{k:'partners',label:'Partners',sort:1,r:r=>cntC(r.partners,'bg-primary-100 text-primary-1000')},{k:'act',label:'Actions',w:176,r:r=>actProg(r.id)}];
+ const rows=tRows('progEx',progShow('progEx'),['name','code']);LIST.progEx=()=>tRows('progEx',progShow('progEx'),['name','code']);
+ const cols=[{k:'name',label:'Program',sort:1,w:230,r:nmC},{k:'status',label:'Status',sort:1,w:150,r:progStC},{k:'start',label:'Start Date',sort:1,r:r=>txtC(r.start)},{k:'deadline',label:'Deadline',sort:1,r:r=>txtC(r.deadline)},{k:'stages',label:'Num of Stages',sort:1,r:r=>r.stages},{k:'responses',label:'Responses',sort:1,r:r=>cntC(r.responses,'bg-secondary-100 text-secondary-1100')},{k:'partners',label:'Partners',sort:1,r:r=>cntC(r.partners,'bg-primary-100 text-primary-1000')},{k:'act',label:'Actions',w:176,r:r=>actProg(r.id)}];
  return `<div class="p-6 pb-8 tbl-page"><div class="card overflow-hidden">${tbar('progEx',{saved:1,add:'Add',addAct:'newProgram'})}${table('progEx',cols,rows)}</div></div>`}
 function pgProgsSa(){
- const rows=tRows('progSa',null,['name','code']);LIST.progSa=()=>tRows('progSa',null,['name','code']);
- const cols=[{k:'name',label:'Program',sort:1,w:250,r:nmC},{k:'status',label:'Status',sort:1,r:r=>stC(r.status)},{k:'schools',label:'Schools',sort:1,r:r=>`<span class="pill !h-8 !px-3 !text-sm bg-primary-100 text-primary-1000">${r.schools} ${ic('building',16)}</span>`},{k:'ccs',label:'Countries',r:r=>flagsC(r.ccs)},{k:'stages',label:'Num of Stages',sort:1,r:r=>r.stages},{k:'responses',label:'Responses',sort:1,r:r=>cntC(r.responses,'bg-secondary-100 text-secondary-1100')},{k:'act',label:'Actions',w:176,r:r=>actProg(r.id)}];
+ const rows=tRows('progSa',progShow('progSa'),['name','code']);LIST.progSa=()=>tRows('progSa',progShow('progSa'),['name','code']);
+ const cols=[{k:'name',label:'Program',sort:1,w:250,r:nmC},{k:'status',label:'Status',sort:1,w:150,r:progStC},{k:'schools',label:'Schools',sort:1,r:r=>`<span class="pill !h-8 !px-3 !text-sm bg-primary-100 text-primary-1000">${r.schools} ${ic('building',16)}</span>`},{k:'ccs',label:'Countries',r:r=>flagsC(r.ccs)},{k:'stages',label:'Num of Stages',sort:1,r:r=>r.stages},{k:'responses',label:'Responses',sort:1,r:r=>cntC(r.responses,'bg-secondary-100 text-secondary-1100')},{k:'act',label:'Actions',w:176,r:r=>actProg(r.id)}];
  return `<div class="p-6 pb-8 tbl-page"><div class="card overflow-hidden">${tbar('progSa',{saved:1,add:'Add',addAct:'newProgram',extra:`<a href="#sa/finder" class="btn btn-w h-10 px-4">${PF_ICON}Program Finder</a>`})}${table('progSa',cols,rows)}</div></div>`}
 
 /* ---- Cultural Exchange */
@@ -9896,11 +9941,30 @@ const UA_CUR={UK:'£',US:'$',USA:'$',DE:'€',NL:'€',FR:'€',IT:'€',ES:'€
 const uaIso=d=>d.toISOString().slice(0,10);
 const uaAdd=n=>{const d=new Date();d.setDate(d.getDate()+n);return uaIso(d)};
 const uaDays=v=>Math.round((new Date(v+'T00:00')-new Date(new Date().toDateString()))/864e5);
+/* Intakes and deadlines of the university program profiles: [intake, opens, deadline] per country (Program Finder › program › Intakes and deadlines) */
+const SA_INTAKE_PLAN = {
+  DE: [['Oct 2027', '2027-02-01', '2027-05-31'], ['Apr 2027', '2026-09-01', '2026-11-30']],
+  UK: [['Sep 2027', '2026-10-01', '2027-06-30'], ['Jan 2027', '2026-06-01', '2026-11-15']],
+  NL: [['Sep 2027', '2026-10-01', '2027-05-01'], ['Feb 2027', '2026-08-01', '2026-11-01']],
+  FR: [['Sep 2027', '2026-11-15', '2027-03-31']],
+  IT: [['Sep 2027', '2026-11-01', '2027-04-30'], ['Feb 2027', '2026-09-01', '2026-11-30']],
+  IE: [['Sep 2027', '2026-10-15', '2027-06-30'], ['Jan 2027', '2026-06-01', '2026-11-30']],
+  ES: [['Sep 2027', '2027-01-15', '2027-05-31']],
+  HU: [['Sep 2027', '2026-12-01', '2027-06-15'], ['Feb 2027', '2026-09-01', '2026-12-15']],
+  MY: [['Feb 2027', '2026-08-01', '2026-12-31'], ['Sep 2027', '2027-02-01', '2027-07-15']],
+  TR: [['Sep 2027', '2027-03-01', '2027-08-15'], ['Feb 2027', '2026-10-01', '2027-01-15']],
+  AE: [['Sep 2027', '2027-01-10', '2027-08-01'], ['Jan 2027', '2026-08-01', '2026-12-10']],
+  US: [['Aug 2027', '2026-09-01', '2027-01-15'], ['Jan 2027', '2026-05-01', '2026-11-01']]
+};
+/* 31 Dec 2026 (Saeed, HN-03): the application deadline comes from the university program profile. '' = the profile has none (sample: these programs are not in the profiles), then the admin adds it in "Mark as submitted". */
+const SA_NO_PROFILE=['Doctor of Medicine','MA Interior Design','BSc Business Management'];
+window.saProfDl=r=>SA_NO_PROFILE.includes(r.major)?'':((SA_INTAKE_PLAN[r.cc]||[]).find(p=>p[0]===r.intake)||[])[2]||'';
 function uaSeed(){if(S.T.saSch._ua)return;const T=S.T.saSch,byName={};T.forEach(r=>(byName[r.name]=byName[r.name]||[]).push(r));
  const W=[0,1,1,2,2,2,3,3,4,5,6,7];
  T.forEach((r,i)=>{let hh=7;for(const ch of r.name+r.school+r.major)hh=(hh*31+ch.charCodeAt(0))%100003;const st=SCH_ST[W[hh%W.length]],cur=UA_CUR[r.cc]||'£',tu=12000+(i*733)%22000,grp=byName[r.name];
+  {const P=SA_INTAKE_PLAN[r.cc]||[],O=i%9?P.filter(p=>uaDays(p[2])>=0):P,L=O.length?O:P;if(L.length)r.intake=L[i%L.length][0]} /* sample: an intake the school really has */
   Object.assign(r,{status:st,detail:UA_DET[st][i%UA_DET[st].length],prio:grp.indexOf(r)+1,of:grp.length,cur,tuition:tu,fee:i%3?cur+(50+i%4*20):'',feeSt:'',ch:['Direct','ApplyBoard','Edvoy'][i%3],ref:'',
-   appDl:uaAdd(-5+i%60),sub:st==='Shortlisted'||st==='Preparing'?'':uaAdd(-(3+i%40)),comRate:i%4===3?'fixed':'10%',com:i%4===3?1500:Math.round(tu*0.1),comSt:'',offer:'',acceptBy:'',dep:0,depPaid:0,depDue:'',doc:'',docNo:'',enr:'',reason:'',was:'',closedOn:'',upd:['Today','Yesterday','2d ago','5d ago','1w ago'][i%5]});
+   appDl:window.saProfDl(r),sub:st==='Shortlisted'||st==='Preparing'?'':uaAdd(-(3+i%40)),comRate:i%4===3?'fixed':'10%',com:i%4===3?1500:Math.round(tu*0.1),comSt:'',offer:'',acceptBy:'',dep:0,depPaid:0,depDue:'',doc:'',docNo:'',enr:'',reason:'',was:'',closedOn:'',upd:['Today','Yesterday','2d ago','5d ago','1w ago'][i%5]});
   if(st==='Submitted'){r.ref='REF-'+(48000+i);if(r.detail==='Interview requested')r.next=uaAdd(1+i%9),r.nextT='Interview';else if(r.detail==='More info requested')r.next=uaAdd(2+i%6),r.nextT='Info due';else r.next=uaAdd(10+i%30),r.nextT='Expected response'}
   if(['Offer received','Offer accepted','Confirmed','Enrolled'].includes(st)){r.offer=i%2?'Unconditional':'Conditional';r.met=i%2?'':'1 of 3 met';r.offerOn=uaAdd(-(4+i%20));r.dep=Math.round(tu*0.15/100)*100}
   if(st==='Offer received'){r.acceptBy=uaAdd(-1+i%20);if(r.detail==='Deferral requested')r.deferTo='Jan 2028'}
@@ -10261,7 +10325,7 @@ const SV_BTN=`<button class="h-10 px-4 shrink-0 rounded-xl border border-primary
    Source: "Design brief: Participants area (Tracker, Placements, Documents, Profile preview)". Sample data only. */
 const STEPS={Profile:['Application form','Passport copy','Photo'],Ticket:['Flight booked','Ticket uploaded'],Interview:['Interview booked','Interview passed'],Visa:['DS-160 submitted','Visa appointment','Visa result'],Travel:['Pre-departure briefing','Arrival confirmed']}; /* GAP: step names per stage are sample — real steps come from each program */
 const DOCS_P=['Passport','Photo','CV','Bank Statement','Medical Certificate'],DOCS_A=[]; /* 30 Nov: provided documents are per student (r.xdocs), not table columns */ /* GAP: sample required documents */
-const VISA_ST=['Not started','No interview yet','Interview scheduled','Waiting for result','Approved · Waiting to receive visa','Visa received','Refused','Administrative hold','Not required'],PAX_ST=['Active','Completed','Exited'] /* 7 Dec (Exit feature): status per program — Active, Completed, Exited with a reason */,EXIT_R=[{id:'canceled',label:'Canceled',help:'Rejected by the placement, the partner or the agency.',subs:['Rejected by the placement','Rejected by the partner','Rejected by the agency']},{id:'withdrawn',label:'Withdrawn',help:'The participant left the program.',subs:['Student asked to withdraw','Stopped responding',"Didn't pay"]},{id:'visa',label:'Visa refused',help:'The visa was refused. The participant can’t apply again.',subs:[]},{id:'other',label:'Other',help:'Type the reason.',subs:[],text:true}] /* Saeed 7 Dec 21:52 — sub-reasons = his examples until the final list */,PAY_ST=['Paid','Partially Paid','Unpaid'];
+const VISA_ST=['Not started','No interview yet','Interview scheduled','Waiting for result','Approved · Waiting to receive visa','Visa received','Refused','Administrative hold','Not required'],PAX_ST=['Active','Completed','Exited'] /* 7 Dec (Exit feature): status per program — Active, Completed, Exited with a reason */,EXIT_R=[{id:'canceled',label:'Canceled',help:'Rejected by the placement, the partner or the agency.',subs:['Rejected by the placement','Rejected by the partner','Rejected by the agency']},{id:'withdrawn',label:'Withdrawn',help:'The participant left the program.',subs:['Student asked to withdraw','Stopped responding',"Didn't pay"]},{id:'visa',label:'Visa refused',help:'The visa was refused. The participant can’t apply again.',subs:[]},{id:'other',label:'Other',help:'Type the reason.',subs:[],text:true},{id:'program',label:'Program closed',help:'The program was made inactive.',subs:[],auto:1}] /* Saeed 7 Dec 21:52 — sub-reasons = his examples until the final list */,PAY_ST=['Paid','Partially Paid','Unpaid'];
 const REJ=['Photo is blurry','Expired passport','Wrong file uploaded'];
 const tA=s=>s;
 const daysAgo=n=>{const d=new Date(2026,10,24-n);return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})};
@@ -12130,6 +12194,7 @@ const H={
  schStat:(t,e)=>{e.stopPropagation();const r=S.T.saSch.find(x=>x.id===t.dataset.id);openMenu(t,SCH_ST,v=>{r.status=v;render();toast('Status updated')},{cur:r.status})},
  schTab:(t)=>{S.majSchool=null;navigate(t.dataset.r)},goMajors:(t,e)=>{e.stopPropagation();S.majSchool=t.dataset.s;navigate('sa/majors')},clrMajSchool:()=>{S.majSchool=null;render()},
  openSchool:(t,e)=>{e?.stopPropagation?.();navigate('sa/catalog')},openMajor:(t,e)=>{e?.stopPropagation?.();navigate('sa/catalog')},goCatalog:()=>navigate('sa/catalog'),
+ progSt:(t,e)=>{e?.stopPropagation?.();const f=findRow(t.dataset.id);f?.row&&progStMenu(t,f.row)},
  progEdit:(t,e)=>{e?.stopPropagation?.();wizFromRow(t.dataset.id&&findRow(t.dataset.id).row);S.wiz.base=structuredClone({info:S.wiz.info,stages:S.wiz.stages,sections:S.wiz.sections,docs:S.wiz.docs,sch:S.wiz.sch||null,saFixed:S.wiz.saFixed});go('create/info')},
  statusDDL:(t)=>openMenu(t,S.profile.stages,v=>{S.profile.status=v;S.profile.cur=S.profile.stages.indexOf(v);render()},{cur:S.profile.status}),
  stage:(t)=>{const i=+t.dataset.i;S.profile.cur=i;S.profile.status=S.profile.stages[i];render()},
@@ -12209,10 +12274,10 @@ const H={
  selStage:(t,e)=>{if(e.target.closest('[data-act=delStage]'))return;S.wiz.stageIdx=+t.dataset.i;render()},
  stageNav:(t)=>{const w=S.wiz,n=w.stages.length;if(!n)return;w.stageIdx=(w.stageIdx+ +t.dataset.d+n)%n;render();slideNav(+t.dataset.d)},
  addStage:()=>{const w=S.wiz;w.stages.push({id:uid(),name:'New Stage',desc:'',docName:'',videoName:'',items:[]});w.stageIdx=w.stages.length-1;render();toast('Stage added');focusNew('[data-stname]',{input:'[data-stname]',flash:0})},
- delStage:(t,e)=>{e.stopPropagation();const i=+t.dataset.i,w=S.wiz,sg=w.stages[i],linked=w.sections.filter(s=>s.stage===sg.id);
-  const doDel=()=>{w.stages.splice(i,1);w.sections.forEach(s=>{if(s.stage===sg.id)s.stage=null});w.stageIdx=Math.max(0,Math.min(w.stageIdx,w.stages.length-1));render();if(linked.length)toast(linked.length+' section'+(linked.length>1?'s':'')+' moved to '+START_LBL)};
-  if(!linked.length)return confirmDel('"'+sg.name+'"',doDel);
-  modal({title:'Delete "'+sg.name+'"?',body:`<p>${linked.length} section${linked.length>1?'s are':' is'} linked to this stage (${linked.map(s=>'<b>'+esc(s.name)+'</b>').join(', ')}). ${linked.length>1?'They':'It'} will move to <b>${START_LBL}</b> stage.</p>`,actions:[{label:'Cancel'},{label:'Delete',cls:'btn-p !bg-red-600 hover:!bg-red-800',fn:doDel}]})},
+ delStage:(t,e)=>{e.stopPropagation();const i=+t.dataset.i,w=S.wiz,sg=w.stages[i],linked=w.sections.filter(s=>s.stage===sg.id),dl=w.docs.filter(d=>d.stage===sg.id),what=[linked.length&&linked.length+' section'+(linked.length>1?'s':''),dl.length&&dl.length+' document'+(dl.length>1?'s':'')].filter(Boolean).join(' and '),many=linked.length+dl.length>1;
+  const doDel=()=>{w.stages.splice(i,1);[...w.sections,...w.docs].forEach(s=>{if(s.stage===sg.id)s.stage=null});w.stageIdx=Math.max(0,Math.min(w.stageIdx,w.stages.length-1));render();if(what)toast(what+' moved to '+START_LBL)};
+  if(!what)return confirmDel('"'+sg.name+'"',doDel);
+  modal({title:'Delete "'+sg.name+'"?',body:`<p>${what} ${many?'are':'is'} linked to this stage (${[...linked,...dl].map(s=>'<b>'+esc(s.name||s.sysName||'Untitled document')+'</b>').join(', ')}). ${many?'They':'It'} will move to <b>${START_LBL}</b> stage.</p>`,actions:[{label:'Cancel'},{label:'Delete',cls:'btn-p !bg-red-600 hover:!bg-red-800',fn:doDel}]})},
  addRule:()=>{const st=S.wiz.stages[S.wiz.stageIdx];if(!st)return toast('Add a stage first');const n=newRule();st.items.unshift(n);S.wiz.ruleSel=n.id;render();focusNew(`[data-key="${n.id}"]`,{input:'input'})},
  selRule:(t)=>{S.wiz.ruleSel=curItems()[+t.dataset.i].id;render(1)},
  ruleDesc:(t)=>{const it=curItems()[+t.dataset.i];if(it.note&&!it.desc){it.desc=it.note;it.note=''}document.querySelector('.pop2.rdesc')?.remove();const anc=t.closest('[data-rule]')?.querySelector('[data-act=ruleDesc]')||t,r=anc.getBoundingClientRect(),P=document.createElement('div');P.className='pop2 rdesc p-4';P.setAttribute('role','dialog');P.setAttribute('aria-label','Rule description');P.style.cssText=`width:360px;left:${Math.max(8,Math.min(innerWidth-368,r.right-360))}px;top:${Math.min(r.bottom+6,innerHeight-240)}px`;
@@ -12243,7 +12308,7 @@ const H={
  selSec:(t,e)=>{if(e.target.closest('[data-act=delSec]')||e.target.isContentEditable)return;cx().secIdx=+t.dataset.i;render()},
  secNav:(t)=>{const w=cx(),n=w.sections.length;if(!n)return;w.secIdx=(w.secIdx+ +t.dataset.d+n)%n;render();slideNav(+t.dataset.d)},
  addSec:()=>{if(rb().startsWith('core')){const w=S.core;w.sections.push({id:uid(),name:'New Section',badge:'',qs:[]});w.secIdx=w.sections.length-1;render();toast('Section added');focusNew('[data-secrn="'+(w.sections.length-1)+'"]');return}addSecModal()},
- secWhen:(t)=>{const s=curSec(),st=S.wiz.stages;if(!st.length)return toast('Add a stage in the Stages step first');
+ secWhen:(t)=>{const s=curSec(),st=whenStages();if(!st.length)return toast('Add a stage in the Stages step first');
   openMenu(t,[START_LBL,...st.map(x=>x.name)],(v,i)=>{s.stage=i?st[i-1].id:null;render();toast(i?'Appears at '+v:START_LBL)},{cur:secStage(s)?.name||START_LBL}) /* menu keyed by label; stage names assumed unique enough */},
  delSec:(t,e)=>{e.stopPropagation();const w=cx(),i=+t.dataset.i;confirmDel('"'+w.sections[i].name+'"',()=>{w.sections.splice(i,1);w.secIdx=Math.max(0,Math.min(w.secIdx,w.sections.length-1));render()})},
  pcol:(t)=>{const k=t.dataset.t;pSet(k,!pOpen(k));render(1)},
@@ -12271,12 +12336,14 @@ const H={
  toastFile:()=>{},noop:()=>{},
  /* docs */
  selDoc:(t,e)=>{if(e.target.closest('button,input,label'))return;cx().docSel=+t.dataset.i;render()},
+ docWhen:(t)=>{const d=S.wiz.docs[+t.dataset.i],st=whenStages();if(!st.length)return toast('Add a stage in the Stages step first');
+  openMenu(t,[START_LBL,...st.map(x=>x.name||'Untitled stage')],(v,i)=>{d.stage=i?st[i-1].id:null;render();toast(i?'Appears at '+v:START_LBL)},{cur:secStage(d)?.name||START_LBL})},
  docType:(t)=>{const w=cx(),d=w.docs[+t.dataset.i];
   if(!d.fixed)return openMenu(t,DOC_FMT.map(([label,v])=>({label,sub:FMT_INFO[label].f,svg:vx(v,18,'#5B31AA')})),(_,ix)=>{const v=DOC_FMT[ix]?.[0];if(!v)return;if(d.file&&!fmtOk(v,d.file)){d.file='';toast('The attached file was removed: it isn’t a '+v.toLowerCase()+' format')}d.type=v;render()},{cur:docTy(d.type),fit:1});
   openMenu(t,LINKED_DOCS.map(([label,icon])=>docUsed(w,label,d)?{label,icon,disabled:true,badge:'Added',tip:'Already in this application'}:{label,icon}),v=>{if(d.name===d.sysName||!d.name.trim())d.name=v;d.sysName=v;render()},{cur:d.sysName,fit:1,search:1})},
  docNote:(t)=>{const d=cx().docs[+t.dataset.i];d.noteOpen=!d.noteOpen;cx().docSel=+t.dataset.i;render();if(d.noteOpen)focusNew(`[data-key="${d.id}"]`,{input:'input[data-bind$=".note"]',flash:0})},
  addDoc:(t)=>{const w=cx();w.docs.push({id:uid(),name:'',type:t.dataset.t||'Image',note:'',file:'',required:false});w.docSel=w.docs.length-1;render();focusNew('[data-key="'+w.docs[w.docs.length-1].id+'"]',{input:'input[data-bind]'})},
- addLinkedDoc:(t)=>{const w=cx(),n=t.dataset.l;if(docUsed(w,n))return toast(n+' is already added');w.docs.push({id:uid(),fixed:true,sysName:n,name:n,required:false});w.docSel=w.docs.length-1;render();toast(n+' added');focusNew('[data-key="'+w.docs[w.docs.length-1].id+'"]',{input:'input[data-bind]'})},
+ addLinkedDoc:(t)=>{const w=cx(),n=t.dataset.l;if(docUsed(w,n))return toast(n+' is already added');w.docs.push({id:uid(),fixed:true,sysName:n,name:n,note:'',file:'',required:false});w.docSel=w.docs.length-1;render();toast(n+' added');focusNew('[data-key="'+w.docs[w.docs.length-1].id+'"]',{input:'input[data-bind]'})},
  delDoc:(t)=>{const w=cx(),i=+t.dataset.i;confirmDel('"'+(w.docs[i].name||'this document')+'"',()=>{w.docs.splice(i,1);w.docSel=Math.min(w.docSel,w.docs.length-1);render()})},
  dupDoc:(t)=>{const w=cx(),i=+t.dataset.i;const nd={...w.docs[i],id:uid()};w.docs.splice(i+1,0,nd);w.docSel=i+1;render();focusNew('[data-key="'+nd.id+'"]',{input:'input[data-bind]'})},
  toggleDocReq:(t)=>{const d=cx().docs[+t.dataset.i];d.required=!d.required;render()}
@@ -12481,7 +12548,7 @@ const lpProgRows=R=>{const all=[...(S.T.progEx||[]),...(S.T.progSa||[])];return 
 function lpProgs(R){const rows=lpProgRows(R);
  const bar=`<div class="p-4 flex items-center justify-between gap-3"><h2 class="text-xl font-medium text-grey-1000">Interested Programs <span class="text-base text-grey-600 font-normal">(${rows.length})</span></h2><div class="flex items-center gap-2"><button class="btn btn-w h-10 px-4" data-act="lpProgAdd" aria-haspopup="menu" aria-expanded="false">${ic('plus',16)}Add Program</button><button class="btn btn-w h-10 px-4 !border-secondary-300 ${rows.length?'':'opacity-50 pointer-events-none'}" data-act="lpProgExport" ${rows.length?'':'disabled'}>${ic('export',18,'#FD8100')}Export</button></div></div>`;
  if(!rows.length)return `<div class="card !rounded-xl overflow-hidden">${bar}<div class="border-t border-primary-100">${emptyT('No interested programs yet','Add a program to show what '+esc(R.name.split(' ')[0])+' is interested in.')}<div class="flex justify-center pb-10"><button class="btn btn-p h-10 px-4" data-act="lpProgAdd" aria-haspopup="menu" aria-expanded="false">${ic('plus',16,'#fff')}Add Program</button></div></div></div>`;
- return `<div class="card !rounded-xl overflow-hidden">${bar}${npTbl(['Program','Status','Start Date','End Date','Stages Number','Responses','Actions'],rows.map(r=>[nmC(r),stC(r.status),txtC(r.start),txtC(r.deadline),`<span class="tnum">${r.stages}</span>`,cntC(r.responses,'bg-secondary-100 text-secondary-1100'),(R.progs||[]).includes(r.name)?`<span class="pill !h-7 bg-green-100 text-green-700 gap-1" data-tip="Enrolled — can’t be removed">${ic('tickCircle',14,'#0E9F6E')}Enrolled</span>`:`<button class="p-1 rounded hover:bg-red-50" data-act="lpProgDel" data-n="${esc(r.name)}" aria-label="Remove ${esc(r.name)}" data-tip="Remove">${ic('trash',20,'#E02424')}</button>`]),{bare:1,key:'profInt',w:[240,120,130,130,160,150]})}</div>`}
+ return `<div class="card !rounded-xl overflow-hidden">${bar}${npTbl(['Program','Status','Start Date','End Date','Stages Number','Responses','Actions'],rows.map(r=>[nmC(r),progTag(r.status),txtC(r.start),txtC(r.deadline),`<span class="tnum">${r.stages}</span>`,cntC(r.responses,'bg-secondary-100 text-secondary-1100'),(R.progs||[]).includes(r.name)?`<span class="pill !h-7 bg-green-100 text-green-700 gap-1" data-tip="Enrolled — can’t be removed">${ic('tickCircle',14,'#0E9F6E')}Enrolled</span>`:`<button class="p-1 rounded hover:bg-red-50" data-act="lpProgDel" data-n="${esc(r.name)}" aria-label="Remove ${esc(r.name)}" data-tip="Remove">${ic('trash',20,'#E02424')}</button>`]),{bare:1,key:'profInt',w:[240,120,130,130,160,150]})}</div>`}
 const pvRefresh=()=>{if(S.pv?.open)pvRender();if(/^#lead(\?|$)/.test(location.hash))render()};
 function lpMajs(R){const L=leadMajs(R).map(majOf).filter(Boolean);
  const bar=`<div class="p-4 flex items-center justify-between gap-3"><h2 class="text-xl font-medium text-grey-1000">Majors Interested <span class="text-base text-grey-600 font-normal">(${L.length})</span></h2><button class="btn btn-w h-10 px-4" data-act="pvMajAdd" data-id="${R.id}" aria-haspopup="menu" aria-expanded="false">${ic('plus',16)}Add Major</button></div>`;
@@ -12636,8 +12703,7 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset?.files==='images'&&t.files.length)addMedia(t.files);
   if(t.dataset?.fileset){const st=S.wiz.stages[S.wiz.stageIdx];if(t.files[0]){st[t.dataset.fileset]=t.files[0].name;render();toast('File attached')}}
-  if(t.dataset?.qfile!==undefined&&t.files[0]){if(t.files[0].size>10485760)toast('The file is larger than 10 MB');else{setPath(S,t.dataset.qfile+'.file',t.files[0].name);render();toast('File attached')}}
-  if(t.dataset?.docfile!==undefined&&t.files[0]){const d=cx().docs[+t.dataset.docfile];if(t.files[0].size>10485760)toast('The file is larger than 10 MB');else if(!fmtOk(d.type,t.files[0].name))toast(`${docTy(d.type)} accepts ${FMT_INFO[docTy(d.type)].f}`);else{d.file=t.files[0].name;render();toast('File attached')}t.value=''}
+  if(t.dataset?.docfile!==undefined&&t.files[0]){const d=cx().docs[+t.dataset.docfile];if(t.files[0].size>10485760)toast('The file is larger than 10 MB');else if(!d.fixed&&!fmtOk(d.type,t.files[0].name))toast(`${docTy(d.type)} accepts ${FMT_INFO[docTy(d.type)].f}`);else{d.file=t.files[0].name;render();toast('File attached')}t.value=''}
   if(t.dataset?.act==='toastFile'&&t.files[0])toast(t.files[0].name+' attached');
 });
 document.addEventListener('focusout',e=>{
@@ -12872,7 +12938,7 @@ function pstExit(r,pre={}){S.exD={id:r.id,reason:pre.reason||null,sub:pre.sub||n
 function exRead(){const L=$('#layer'),d=S.exD;if(!d)return;const o=L.querySelector('[data-exo]'),n=L.querySelector('[data-exn]');if(o)d.other=o.value;if(n)d.note=n.value}
 function exModal(focusSel){const d=S.exD,r=findRow(d.id).row;if(!r)return;
  const body=`<p class="text-grey-700 -mt-1">${esc(r.name)} · ${esc(r.program)}. Only this program changes.</p>
-  <div class="flex flex-col gap-2 mt-4" role="radiogroup" aria-label="Exit reason">${EXIT_R.map(R=>{const on=d.reason===R.id;return `<div class="ex-r ${on?'on':''}"><button type="button" role="radio" aria-checked="${on}" class="ex-rb" data-act="exR" data-v="${R.id}"><span class="ex-dot" aria-hidden="true"></span><span class="min-w-0 text-left"><span class="block text-sm font-medium text-grey-1000">${R.label}</span><span class="block text-xs text-grey-600 mt-0.5">${R.help}</span></span></button>
+  <div class="flex flex-col gap-2 mt-4" role="radiogroup" aria-label="Exit reason">${EXIT_R.filter(R=>!R.auto).map(R=>{const on=d.reason===R.id;return `<div class="ex-r ${on?'on':''}"><button type="button" role="radio" aria-checked="${on}" class="ex-rb" data-act="exR" data-v="${R.id}"><span class="ex-dot" aria-hidden="true"></span><span class="min-w-0 text-left"><span class="block text-sm font-medium text-grey-1000">${R.label}</span><span class="block text-xs text-grey-600 mt-0.5">${R.help}</span></span></button>
    ${on&&R.subs.length?`<div class="ex-subs" role="radiogroup" aria-label="${R.label}: what happened">${R.subs.map(s=>`<button type="button" role="radio" aria-checked="${d.sub===s}" class="ex-sub ${d.sub===s?'on':''}" data-act="exS" data-v="${esc(s)}">${d.sub===s?ic('tickCircle',14,'#5B31AA'):''}${esc(s)}</button>`).join('')}</div>`:''}
    ${on&&R.text?`<div class="px-3 pb-3 pl-[42px]"><input class="ex-in" data-exo maxlength="120" placeholder="Type the reason" aria-label="Reason" value="${esc(d.other)}"></div>`:''}</div>`}).join('')}</div>
   ${d.err?`<p class="text-xs text-red-600 mt-2 flex items-center gap-1" role="alert">${ic('info',14,'#E02424')}${esc(d.err)}</p>`:''}
@@ -13079,7 +13145,7 @@ function exSync(focus){const L=$('#layer'),d=S.exD;
 function exModal(){const d=S.exD,r=findRow(d.id).row;if(!r)return;
  const body=`${pstMI('r')}<p class="text-grey-700">${esc(r.name)} · ${esc(r.program)}. Only this program changes.</p>
   <p class="ex-err ex-err-top" data-for="none" role="alert"></p>
-  <div class="flex flex-col gap-2 mt-4" role="radiogroup" aria-label="Exit reason" data-exg>${EXIT_R.map(R=>`<div class="ex-r" data-r="${R.id}"><button type="button" role="radio" aria-checked="false" class="ex-rb" data-act="exR" data-v="${R.id}"><span class="ex-dot" aria-hidden="true"></span><span class="min-w-0 text-left"><span class="block text-sm font-medium text-grey-1000">${R.label}</span><span class="block text-xs text-grey-600 mt-0.5">${R.help}</span></span></button>
+  <div class="flex flex-col gap-2 mt-4" role="radiogroup" aria-label="Exit reason" data-exg>${EXIT_R.filter(R=>!R.auto).map(R=>`<div class="ex-r" data-r="${R.id}"><button type="button" role="radio" aria-checked="false" class="ex-rb" data-act="exR" data-v="${R.id}"><span class="ex-dot" aria-hidden="true"></span><span class="min-w-0 text-left"><span class="block text-sm font-medium text-grey-1000">${R.label}</span><span class="block text-xs text-grey-600 mt-0.5">${R.help}</span></span></button>
    <div class="ex-x" inert><div class="ex-xi">${R.subs.length?`<div class="ex-subs" role="radiogroup" aria-label="${R.label}: what happened">${R.subs.map(s=>`<button type="button" role="radio" aria-checked="false" class="ex-sub" data-act="exS" data-v="${esc(s)}">${ic('tickCircle',14,'currentColor')}<span>${esc(s)}</span></button>`).join('')}</div>`:''}${R.text?`<div class="ex-ot"><input class="ex-in" data-exo dir="auto" maxlength="120" placeholder="Type the reason" aria-label="Reason" value="${esc(d.other)}"></div>`:''}<p class="ex-err" data-for="${R.id}" role="alert"></p></div></div></div>`).join('')}</div>
   <label class="block mt-4 text-sm font-medium text-grey-800">Note <span class="font-normal text-grey-500">(optional)</span><textarea data-exn rows="3" dir="auto" class="ex-in ex-ta mt-1.5" placeholder="Anything the team should know">${esc(d.note)}</textarea></label>`;
  modal({wide:1,title:d.req?'Accept withdrawal request':'Mark as exit',body,actions:[{label:'Cancel',fn:()=>{S.exD=null}},{label:'Mark as exit',cls:'btn-p !bg-red-600 hover:!bg-red-800',fn:()=>{exRead();const R=d.reason&&exitR(d.reason);
@@ -13266,7 +13332,7 @@ function exErr(msg,where){const L=$('#layer');L.querySelectorAll('.ex-err').forE
 function exModal(){const d=S.exD,r=findRow(d.id).row;if(!r)return;
  const body=`${pstMI('r')}<p class="text-grey-700">${esc(r.name)} · ${esc(r.program)}. Only this program changes.</p>
   <p class="ex-err ex-err-top" data-for="none" role="alert"></p>
-  <div class="flex flex-col gap-2 mt-4" role="radiogroup" aria-label="Exit reason" data-exg>${EXIT_R.map(R=>`<div class="ex-r" data-r="${R.id}"><button type="button" role="radio" aria-checked="false" class="ex-rb" data-act="exR" data-v="${R.id}"><span class="ex-dot" aria-hidden="true"></span><span class="min-w-0 text-left"><span class="block text-sm font-medium text-grey-1000">${R.label}</span><span class="block text-xs text-grey-600 mt-0.5">${R.text?'Write the reason in the Reason box below.':R.help}</span></span></button>
+  <div class="flex flex-col gap-2 mt-4" role="radiogroup" aria-label="Exit reason" data-exg>${EXIT_R.filter(R=>!R.auto).map(R=>`<div class="ex-r" data-r="${R.id}"><button type="button" role="radio" aria-checked="false" class="ex-rb" data-act="exR" data-v="${R.id}"><span class="ex-dot" aria-hidden="true"></span><span class="min-w-0 text-left"><span class="block text-sm font-medium text-grey-1000">${R.label}</span><span class="block text-xs text-grey-600 mt-0.5">${R.text?'Write the reason in the Reason box below.':R.help}</span></span></button>
    <div class="ex-x" inert><div class="ex-xi">${R.subs.length?`<div class="ex-subs" role="radiogroup" aria-label="${R.label}: what happened">${R.subs.map(s=>`<button type="button" role="radio" aria-checked="false" class="ex-sub" data-act="exS" data-v="${esc(s)}">${ic('tickCircle',14,'currentColor')}<span>${esc(s)}</span></button>`).join('')}</div>`:''}<p class="ex-err" data-for="${R.id}" role="alert"></p></div></div></div>`).join('')}</div>
   <label class="block mt-4 text-sm font-medium text-grey-800">Reason <span class="text-red-600" aria-hidden="true">*</span><textarea data-exn rows="3" dir="auto" required aria-required="true" class="ex-in ex-ta mt-1.5" placeholder="Why is the participant leaving the program?">${esc(d.note)}</textarea></label>
   <p class="ex-err" data-for="note" role="alert"></p>`;
@@ -15735,7 +15801,7 @@ ROUTES['create/stages']=stepStages;ROUTES['sa/create/stages']=stepStages;
 Object.assign(H,{saHideSt:(t,e)=>{e?.stopPropagation?.();const w=S.wiz,s=w.stages[+t.dataset.i];if(!s||!HIDABLE.includes(s.name))return;s.hidden=s.hidden?0:1;render();toast(`${s.name} ${s.hidden?'hidden':'shown'} in this program`)}});
 {const _p=H.wpublish;H.wpublish=function(){if(isSA()&&S.wiz.saFixed){const nm=(S.wiz.info.name||'').trim();if(nm)S.saHide[nm]=S.wiz.stages.filter(s=>s.hidden).map(s=>s.name)}return _p.apply(this,arguments)}}
 {const _r=resetWiz;resetWiz=function(){const x=_r.apply(this,arguments);S.wiz.saFixed=0;return x}}
-window.__sa={STG,EXR8,EXR_BY,seed,step,exitDlg,rejoin,move,comLbl,nextOf,stgsOf,hasCom,stLbl,SS_CLS,SS_SUB,ssCell,ssWord,nx,joinDlg};
+window.__sa={STG,EXR8,EXR_BY,seed,step,exitDlg,rejoin,move,comLbl,nextOf,stgsOf,hasCom,stLbl,SS_CLS,SS_SUB,ssCell,ssWord,nx,joinDlg,wizSeed};
 })();
 </script>
 
@@ -16377,13 +16443,13 @@ window.saSubmitDlg=r=>{const nx=nextOf(r)||'Offer',feeN=+String(r.fee||'').repla
  modal({wide:1,title:'Mark as submitted',body:`<div class="flex flex-col gap-4"><p class="-mt-2 text-sm text-grey-600">${esc(r.name)} · ${esc(r.major)} · ${esc(r.school)}</p>
   ${window.saChField(r.ch||'Direct')}
   ${uaGrid(uaF('Submitted on *',uaIn('date',uaAdd(0),'data-uf="so"')),uaF('School reference number',uaIn('text',r.ref||'','data-uf="ref" placeholder="e.g. REF-30417"')))}
-  ${uaGrid(uaF('Application deadline',uaIn('text',r.appDl?uaDate(r.appDl):'—','disabled')),uaF('Response expected (optional)',uaIn('date',r.respBy||'','data-uf="re"')))}
+  ${uaGrid(window.saProfDl(r)?uaF('Application deadline',uaIn('text',uaDate(window.saProfDl(r)),'disabled data-dl-lock')+'<span class="text-xs font-normal text-grey-600">From the program profile</span>'):uaF('Application deadline',uaIn('date',r.appDl||'','data-uf="adl"')+'<span class="text-xs font-normal text-grey-600">Not in the program profile. Add it here.</span>'),uaF('Response expected (optional)',uaIn('date',r.respBy||'','data-uf="re"')))}
   ${uaF('Application fee',window.saMoneyIn(Object.assign({},r,{cur:(String(r.fee||'').match(/^[^\d\s]+/)||[])[0]||r.cur}),'fam',r.fee||''))}
   <div data-feew class="${feeN>0?'':'hidden'}">${uaF('Who paid? *',radios('fee',['Paid by student','Paid by agency','Not paid yet','Waived'],r.feeSt||'Not paid yet'))}</div>
   ${uaF('Proof of submission (optional)',uaFile('Attach file','sp'))}
   ${uaNote(`After saving, the application moves to <b>${esc(nx)}</b> stage as <b>Waiting school decision</b>. If you pick a response date, the table shows it as the next deadline.`)}</div>`,
   actions:[{label:'Confirm',cls:'btn-p',fn:()=>{req(uaVal('so'),'[data-uf=so]','Enter the submission date');
-   toStage(r,nx,{ss:'Waiting school decision',status:'Submitted',detail:'Submitted to the school',sub:uaVal('so'),ch:window.saChVal(),ref:uaVal('ref'),respBy:uaVal('re'),fee:+uaVal('fam')>0?window.saMoneyFmt('fam',uaVal('fam')):'',feeSt:+uaVal('fam')>0?uaV('fee'):'',subFile:fname('sp')},`${r.name}: submitted to ${r.school} → ${nx} stage`)}}]});
+   toStage(r,nx,{ss:'Waiting school decision',status:'Submitted',detail:'Submitted to the school',sub:uaVal('so'),appDl:window.saProfDl(r)||uaVal('adl'),ch:window.saChVal(),ref:uaVal('ref'),respBy:uaVal('re'),fee:+uaVal('fam')>0?window.saMoneyFmt('fam',uaVal('fam')):'',feeSt:+uaVal('fam')>0?uaV('fee'):'',subFile:fname('sp')},`${r.name}: submitted to ${r.school} → ${nx} stage`)}}]});
  {const f=$('#layer [data-uf=fam]'),w=$('#layer [data-feew]');f&&w&&f.addEventListener('input',()=>w.classList.toggle('hidden',!(+f.value>0)))}
  oneBtn(moveH(nx))};
 
@@ -16400,7 +16466,7 @@ window.saDeferAns=r=>{
   <div data-dnote>${uaNote('Pick the school’s answer.')}</div></div>`,
   actions:[{label:'Save answer',cls:'btn-p',fn:()=>{const v=uaV('da');if(!v){toast('Choose what the school said');throw 'keep'}
    const ok=v==='Approved by school',p=snap(r);
-   const inFO=r.stg==='Final Offer';Object.assign(r,{...(ok?{intakeOld:r.intake,intake:r.deferTo||r.intake,acceptBy:uaVal('nab')||r.acceptBy,stg:'Preparing',ss:'In progress',depPaid:0}:{ss:inFO?'':'Deposit due'}),deferAns:v,deferTo:'',deferFile:fname('dfl'),detail:v,upd:'Just now'});
+   const inFO=r.stg==='Final Offer';Object.assign(r,{...(ok?{intakeOld:r.intake,intake:r.deferTo||r.intake,acceptBy:uaVal('nab')||r.acceptBy,stg:'Preparing',ss:'In progress',depPaid:0,appDl:window.saProfDl({...r,intake:r.deferTo||r.intake})}:{ss:inFO?'':'Deposit due'}),deferAns:v,deferTo:'',deferFile:fname('dfl'),detail:v,upd:'Just now'});
    redraw();undoToast(`${r.name}: deferral ${ok?'approved — intake '+r.intake+' → Preparing':(v==='Rejected by school'?'rejected by the school':'cancelled by the student')+' · stays in '+(inFO?'Final Offer':'Deposit')+' stage'}`,()=>back(r,p))}}]});
  oneBtn('<span>Save answer</span>');
  onPick('da',v=>{$('#layer [data-nabw]')?.classList.toggle('hidden',v!=='Approved by school');window.mFit?.();$('#layer [data-dnote]').innerHTML=uaNote(v==='Approved by school'?`The intake changes to <b>${esc(r.deferTo||'the new intake')}</b> and the old intake (${esc(r.intake||'—')}) stays in the history. The application moves to <b>Preparing</b> stage for the new intake.`:`The intake stays <b>${esc(r.intake||'—')}</b>. ${r.stg==='Final Offer'?'The application stays in <b>Final Offer</b> stage: record whether the student accepts or declines the offer.':'The application stays in <b>Deposit</b> stage: the student pays the deposit, or exits the program.'}`);oneBtn(v==='Approved by school'?moveH('Preparing'):'<span>Save answer</span>')})};
@@ -16811,15 +16877,18 @@ const VR=['Student left the university','University refused to pay','Other'];
 window.saAskDone=(r,on)=>{if(r.pst!=='Active'||!closedAll(r))return;try{if(S.pv?.open&&typeof keepPv==='function')keepPv()}catch(e){}const p=r.invs.filter(x=>x.paid).length,v=r.invs.filter(x=>x.void).length;
  modal({title:`Move ${esc(r.name)} to Completed?`,body:`<div class="flex flex-col gap-3"><p class="text-grey-700">Every commission invoice for <b class="font-medium">${esc(r.school)}</b> is now paid or voided.</p><div class="flex flex-wrap gap-2">${p?`<span class="pill !h-7 bg-green-100 text-green-700">${p} paid</span>`:''}${v?`<span class="pill !h-7 bg-grey-100 text-grey-700">${v} voided</span>`:''}</div><p class="text-sm text-grey-600">If you stay, the next action becomes Move to Completed.</p></div>`,
   actions:[{label:'Stay in Commission'},{label:'Move to Completed',cls:'btn-p',fn:()=>{const s0=snap(r);Object.assign(r,{pst:'Completed',ss:'',comSt:'Received',comPaidOn:on||uaAdd(0),upd:'Just now'});redraw();undoToast(`${r.name} moved to Completed`,()=>back(r,s0))}}]})};
-window.saVoidInv=(r,no)=>{const x=(r.invs||[]).find(i=>i.no===no);if(!x)return;if(!canVoid(x)){toast('Remove or edit its payments first, then void the whole invoice');return}let rs=VR[0],err='';
+/* 31 Dec 2026 (Saeed, HN-14): one text field. Picking a reason writes its text in it; the admin can edit it. "Other" starts empty. Used by both void popups. */
+window.voidTxt=(txt,err)=>`<div data-ivo>${uaF('<span>Reason details <span class="text-red-600" aria-hidden="true">*</span></span>',`<textarea class="inp w-full !h-auto py-2.5" rows="3" dir="auto" data-uf="ivo" maxlength="500" ${err?'aria-invalid="true"':''} placeholder="Why this invoice won't be paid">${esc(txt)}</textarea>`)}${err?`<p class="text-xs text-red-600 mt-1" role="alert">${esc(err)}</p>`:''}</div>`;
+window.voidWire=()=>{const g=$('#layer [data-ug="ivr"]');if(!g)return;const own=[...g.querySelectorAll('[data-v]')].map(b=>b.dataset.v);
+ g.addEventListener('click',e=>{if(!e.target.closest('.ua-opt'))return;setTimeout(()=>{const v=g.dataset.v,f=$('#layer [data-uf="ivo"]');if(!f)return;const t=f.value.trim();if(!t||own.includes(t)){f.value=v==='Other'?'':v;f.dispatchEvent(new Event('input',{bubbles:true}))}if(v==='Other')f.focus()})},true)};
+window.saVoidInv=(r,no)=>{const x=(r.invs||[]).find(i=>i.no===no);if(!x)return;if(!canVoid(x)){toast('Remove or edit its payments first, then void the whole invoice');return}let rs=VR[0],err='',txt=rs;
  const draw=()=>modal({title:'Void invoice?',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(x.no)} · Year ${x.y} · ${money(r,x.amt)} · ${esc(r.school)} · ${esc(r.name)}`)}
    ${uaF('<span>Reason <span class="text-red-600" aria-hidden="true">*</span></span>',uaOpts('ivr',VR,rs))}
-   <div data-ivo class="${rs==='Other'?'':'hidden'}">${uaF('<span>Other reason <span class="text-red-600" aria-hidden="true">*</span></span>',`<input class="inp w-full" data-uf="ivo" maxlength="120" placeholder="Why this invoice won't be paid">`)}${err?`<p class="text-xs text-red-600 mt-1" role="alert">${esc(err)}</p>`:''}</div>
-   ${uaF('<span>Note (optional)</span>','<textarea class="inp w-full" data-uf="ivn" maxlength="500" placeholder="Anything the team should know"></textarea>')}
+   ${window.voidTxt(txt,err)}
    <p class="text-sm text-grey-600">The invoice stays in the record as Voided and no longer counts as due. You can restore it later.</p></div>`,
-  actions:[{label:'Cancel'},{label:'Void invoice',cls:'btn-red',fn:()=>{rs=uaV('ivr')||rs;const o=uaVal('ivo').trim();if(rs==='Other'&&!o){err='Write the reason';draw();throw 'keep'}const s0=snap(r);
-   x.void={reason:rs==='Other'?o:rs,note:uaVal('ivn').trim(),on:uaAdd(0),by:'Saeed Gamal'};r.upd='Just now';r._ask=1;redraw();undoToast(`${x.no} voided`,()=>back(r,s0));if(closedAll(r))setTimeout(()=>window.saAskDone(r),300)}}]});
- draw();const g=$('#layer [data-ug="ivr"]');g&&g.addEventListener('click',()=>setTimeout(()=>{const v=g.dataset.v;$('#layer [data-ivo]')?.classList.toggle('hidden',v!=='Other');if(v==='Other')$('#layer [data-uf="ivo"]')?.focus()}),true)};
+  actions:[{label:'Cancel'},{label:'Void invoice',cls:'btn-red',fn:()=>{rs=uaV('ivr')||rs;txt=uaVal('ivo').trim();if(!txt){err='Write the reason';draw();throw 'keep'}const s0=snap(r);
+   x.void={reason:txt,type:rs,note:'',on:uaAdd(0),by:'Saeed Gamal'};r.upd='Just now';r._ask=1;redraw();undoToast(`${x.no} voided`,()=>back(r,s0));if(closedAll(r))setTimeout(()=>window.saAskDone(r),300)}}]});
+ draw();window.voidWire()};
 window.saRestoreInv=(r,no)=>{const x=(r.invs||[]).find(i=>i.no===no);if(!x||!x.void)return;const s0=snap(r);delete x.void;if(r.pst==='Completed'){Object.assign(r,{pst:'Active',stg:'Commission',comSt:'Invoice sent'})}r.upd='Just now';redraw();undoToast(`${x.no} restored`,()=>back(r,s0))};
 /* table cell: counts leave voided invoices out */
 {const _cc=window.saComCell;window.saComCell=r=>{const I=r.invs||[];if(!I.some(x=>x.void))return _cc(r);const act=I.filter(x=>!x.void),vn=I.length-act.length,vt=`${vn} voided`;if(!act.length)return dotW('Voided','#6B7280',vt);
@@ -17763,7 +17832,7 @@ const LOG=[];let bef=null;
 const snapA=()=>{bef=S.T?.saSch?new Map(S.T.saSch.map(r=>[r.id,mini(r)])):null;FLS=/flight info/i.test($('#layer .modal')?.textContent.slice(0,60)||'')};
 document.addEventListener('click',snapA,true);document.addEventListener('keydown',e=>{if(e.key==='Enter')snapA()},true);
 const andL=L=>L.length<2?L.join(''):L.slice(0,-1).join(', ')+' and '+L[L.length-1];
-const _u=undoToast;undoToast=function(msg,undo,label){const b0=bef;bef=null;if(!b0||!S.T?.saSch)return _u.apply(this,arguments);
+const _u=undoToast;undoToast=function(msg,undo,label){const b0=bef;bef=null;if(S._progClose||!b0||!S.T?.saSch)return _u.apply(this,arguments);
  const G=new Map();S.T.saSch.forEach(r=>{const b=b0.get(r.id);if(!b||JSON.stringify(b)===JSON.stringify(mini(r)))return;const o=outcome(b,r);if(!o)return;const rule=rulesOf(r,o[0]).find(x=>x.type===o[1]);if(!rule)return;const rems=rule.rems.filter(x=>x.on&&(x.ch!=='WhatsApp'||!x.pend||x.okB));const k=r.name+'|'+r.program+'|'+o.join('|');if(!G.has(k))G.set(k,{r,rule,rems,unis:[]});G.get(k).unis.push(r.school)});
  const L=[...G.values()].filter(g=>g.rems.length);if(!L.length)return _u.apply(this,arguments);
  let undone=0;const out=_u.call(this,msg,undo?()=>{undone=1;undo()}:undo,label),T=[...document.querySelectorAll('.tst-b')].pop();if(!T)return out;
@@ -17915,7 +17984,7 @@ function field(q){const id=q.id,t=q.type,v=val(id),e=A['e'+id]?bad(t,v):'',er=e?
  if(t==='Phone Number'){const d=A['d'+id]||DIAL()[0];return `<div class="flex gap-2"><button type="button" class="sp-in !w-[112px] shrink-0" data-sp="dl" data-id="${id}" aria-haspopup="menu" aria-expanded="false" aria-label="Country code">${cflag(d.n)}<span class="flex-1">${d.c}</span>${chev}</button>${text(id,'Phone number',v,{bad:e,mode:'tel'})}</div>${er}`}
  return text(id,{Email:'name@mail.com','URL Link':'https://',Numbers:'0'}[t]||'Type your answer',v,{bad:e,mode:{Email:'email','URL Link':'url',Numbers:'decimal'}[t]})+er}
 function one(q){const v=val(q.id),on=j=>Array.isArray(v)?v.includes(j):v===j;
- return `<div class="sp-c" data-sp-q="${q.id}"><div class="sp-q">${esc(q.title||'Untitled question')}${q.required?' <i aria-label="required">*</i>':''}</div>${q.note?`<div class="sp-n">${esc(q.note)}</div>`:''}${q.file?`<div class="sp-f">${ic('file',18)}<span class="truncate">${esc(q.file)}</span></div>`:''}${field(q)}</div>`+kidsOf(SEC,q.id).filter(k=>on(k.when)).sort((a,b)=>a.when-b.when).map(one).join('')+(q.fixed&&q.sysName==='Enrollment Status'&&(v===0||v===1)?SEC.qs.filter(k=>k.fixed&&k.sysName==='Current Year of Study'&&!k.parent&&k!==Q).map(one).join(''):'')}
+ return `<div class="sp-c" data-sp-q="${q.id}"><div class="sp-q">${esc(q.title||'Untitled question')}${q.required?' <i aria-label="required">*</i>':''}</div>${q.note?`<div class="sp-n">${esc(q.note)}</div>`:''}${field(q)}</div>`+kidsOf(SEC,q.id).filter(k=>on(k.when)).sort((a,b)=>a.when-b.when).map(one).join('')+(q.fixed&&q.sysName==='Enrollment Status'&&(v===0||v===1)?SEC.qs.filter(k=>k.fixed&&k.sysName==='Current Year of Study'&&!k.parent&&k!==Q).map(one).join(''):'')}
 function draw(){const r=$r();if(r)r.innerHTML=one(Q)}
 /* 21 Dec (Saeed 14:59): Preview on every rule and document too — the student's view. Internal rules are not shown to the student. */
 const up=(fmt,req)=>`<div class="rounded-lg border border-dashed border-[#B2B2B2] bg-[#FAFAFA] py-5 flex flex-col items-center gap-1 text-center">${ic('upload',22,'#5962ED')}<div class="text-sm text-[#333]">Tap to upload</div><div class="text-[11px] text-[#999]">${esc(fmt)} · Max size 10 MB</div></div>`;
@@ -17978,11 +18047,12 @@ function issues(){const w=W(),L=[],add=(lvl,step,t,fn,sub='')=>L.push({lvl,step,
   s.qs.forEach(q=>{if(q.kind==='core')return;if(!(q.title||'').trim())add('err','Application','A question has no name',at(q),s.name);if(CHOICE.includes(q.type)){const n=liveAns(q).length;if(!n)add('err','Application',`"${lim(q.title||'Untitled question')}" has no answers to choose from`,at(q),s.name);else if(n===1)add('warn','Application',`"${lim(q.title||'Untitled question')}" has only one answer`,at(q),s.name)} /* one answer is allowed: the live Levntura application uses it to confirm a note */})});
  w.docs.forEach((d,i)=>{if(!(d.name||'').trim())add('err','Documents',d.fixed?`${d.sysName} has no name`:'A custom document has no name',()=>{w.docSel=i;go((c?'core/':'create/')+'documents');setTimeout(()=>focusNew(`[data-key="${d.id}"]`,{input:'input[data-bind]'}),350)})});
  if(!w.docs.length)add('warn','Documents','No documents requested',to('documents'));
+ if(!c)w.docs.forEach((d,i)=>{const ea=docEarly(d);if(ea)add('warn','Documents',`"${lim(d.name||d.sysName||'Untitled document')}" is asked for in ${ea.name} before students can see it`,()=>{w.docSel=i;go('create/documents')})});
  return L}
 /* ---- what changed since the last publish */
 function changes(){const w=W(),b=w.base,L=[],sa=isSA(),c=core(),add=(step,t)=>L.push([step,t]);if(!b)return L;
  const cmp=(step,word,A,B,name,same)=>{const a=new Map(A.map(x=>[x.id,x])),n=new Map(B.map(x=>[x.id,x]));B.forEach(x=>{if(!a.has(x.id))add(step,`${word} "${lim(name(x))}" added`);else{const o=a.get(x.id);if(name(o)!==name(x))add(step,`${word} "${lim(name(o))}" renamed to "${lim(name(x))}"`);if(same(o)!==same(x))add(step,`${word} "${lim(name(x))}" edited`)}});A.forEach(x=>{if(!n.has(x.id))add(step,`${word} "${lim(name(x))}" removed`)});const k=A.filter(x=>n.has(x.id)).map(x=>x.id).join(),m=B.filter(x=>a.has(x.id)).map(x=>x.id).join();if(k!==m)add(step,`${word} order changed`)};
- if(!c){const f=w.info,o=b.info,v=x=>x||'empty',F={name:'Program name',ptype:'Program type',country:'Country',city:'City',start:'Start date',end:'End date'};
+ if(!c){const f=w.info,o=b.info,v=x=>x||'empty',F={name:'Program name',ptype:'Program type',country:'Country',...(SHOW_CITY?{city:'City'}:{}),start:'Start date',end:'End date'};
   Object.entries(F).forEach(([k,l])=>{if((f[k]||'')!==(o[k]||''))add('Program Info',`${l}: ${v(/start|end/.test(k)&&o[k]?fcFmtDate(o[k]):o[k])} → ${v(/start|end/.test(k)&&f[k]?fcFmtDate(f[k]):f[k])}`)});
   if(txt(f.desc)!==txt(o.desc))add('Program Info','Description edited');if(!!f.allYear!==!!o.allYear)add('Program Info',f.allYear?'Runs all year round':'No longer runs all year round');
   if(pay(f)!==pay(o)||JSON.stringify(inst(f))!==JSON.stringify(inst(o)))add('Program Info',`Payment: ${pay(o)} → ${pay(f)}`);if(f.images.length!==o.images.length)add('Program Info','Media changed');
@@ -17990,8 +18060,8 @@ function changes(){const w=W(),b=w.base,L=[],sa=isSA(),c=core(),add=(step,t)=>L.
   if(sa&&w.sch){const p=b.sch?.pick||['tum','rwth'],n=w.sch.pick.filter(x=>!p.includes(x)).length,r=p.filter(x=>!w.sch.pick.includes(x)).length;if(n)add('Schools',pl(n,'school')+' added');if(r)add('Schools',pl(r,'school')+' removed')}
   const bs=sa&&!b.saFixed?(w.saFixed?w.stages.map(s=>({...s,items:window.saActSeed(s.name),hidden:0,desc:'',docName:'',videoName:''})):w.stages):b.stages;
   cmp('Stages','Stage',bs,w.stages,x=>x.name,x=>JSON.stringify([txt(x.desc),x.docName,x.videoName,!!x.hidden,x.items.map(({noteOpen,...r})=>r)]))}
- const A=b.sections,B=w.sections,qs=L2=>L2.flatMap(s=>s.qs);cmp('Application','Section',A,B,x=>x.name,x=>x.stage||'');cmp('Application','Question',qs(A),qs(B),x=>x.title||'Untitled question',x=>JSON.stringify([x.type,x.answers,x.required,x.note,x.file||'',!!x.hidden]));
- cmp('Documents','Document',b.docs,w.docs,x=>x.name||'Untitled document',x=>JSON.stringify([x.type,x.sysName,x.required,x.note||'',x.file||'']));return L}
+ const A=b.sections,B=w.sections,qs=L2=>L2.flatMap(s=>s.qs);cmp('Application','Section',A,B,x=>x.name,x=>x.stage||'');cmp('Application','Question',qs(A),qs(B),x=>x.title||'Untitled question',x=>JSON.stringify([x.type,x.answers,x.required,x.note,!!x.hidden]));
+ cmp('Documents','Document',b.docs,w.docs,x=>x.name||'Untitled document',x=>JSON.stringify([x.type,x.sysName,x.required,x.note||'',x.file||'',x.stage||'']));return L}
 const inst=i=>planOf(i).mode==='inst'?planOf(i).items.map(x=>[x.name,x.val,x.due,x.days,x.date,x.stage]):[];
 const pay=i=>i.noPay?'No payment':!planTotal(i)?'Not set':planMode(i)==='inst'?`${money(planTotal(i))} in ${pl(planOf(i).items.length,'installment')}`:`${money(planTotal(i))}, paid in full`;
 /* ---- page */
@@ -17999,11 +18069,11 @@ const card=(t,r,body)=>`<div class="wcard p-5 mb-3"><div class="flex items-cente
 const row=(a,b)=>`<div class="flex gap-3 py-1.5 text-sm"><span class="w-[140px] shrink-0 text-grey-600">${a}</span><span class="flex-1 min-w-0 text-grey-1000">${b}</span></div>`,none=t=>`<div class="text-sm text-grey-600">${t}</div>`;
 const list=L=>`<ul class="flex flex-col divide-y divide-primary-100">${L.map(([a,b])=>`<li class="flex items-center justify-between gap-3 py-2 text-sm"><span class="text-grey-1000 truncate">${esc(a)}</span><span class="text-grey-600 shrink-0">${b}</span></li>`).join('')}</ul>`;
 function summary(){const w=W(),c=core(),sa=isSA(),i=w.info,S2=secsOf(w),nq=S2.reduce((a,s)=>a+s.qs.length,0),vs=(w.stages||[]).filter(s=>!s.hidden);let h='';
- if(!c){h+=card('Program Info','info',row('Name',esc(i.name||'Not set'))+(sa?'':row('Type',esc(i.ptype||'Not set'))+row('Location',i.country?`<span class="inline-flex items-center gap-2">${cflag(i.country)}${esc([i.city,i.country].filter(Boolean).join(', '))}</span>`:'Not set')+row('Dates',i.allYear?'All year round':i.start&&i.end?`${esc(fcFmtDate(i.start))} to ${esc(fcFmtDate(i.end))}`:'Not set'))+row('Payment',esc(pay(i)))+row('Media',i.images.length?pl(i.images.length,'file'):'None'));
+ if(!c){h+=card('Program Info','info',row('Name',esc(i.name||'Not set'))+(sa?'':row('Type',esc(i.ptype||'Not set'))+row('Location',i.country?`<span class="inline-flex items-center gap-2">${cflag(i.country)}${esc([SHOW_CITY&&i.city,i.country].filter(Boolean).join(', '))}</span>`:'Not set')+row('Dates',i.allYear?'All year round':i.start&&i.end?`${esc(fcFmtDate(i.start))} to ${esc(fcFmtDate(i.end))}`:'Not set'))+row('Payment',esc(pay(i)))+row('Media',i.images.length?pl(i.images.length,'file'):'None'));
   if(sa)h+=card('Schools','schools',none((w.sch?.pick||[]).length?esc(w.sch.pick.map(id=>(SCH_ALL.find(s=>s[0]===id)||[])[1]).filter(Boolean).slice(0,4).join(', '))+(w.sch.pick.length>4?` and ${w.sch.pick.length-4} more`:''):'No schools selected'));
   h+=card(`Stages <span class="font-normal text-grey-600">(${sa&&!w.saFixed?__sa.STG.length:vs.length})</span>`,'stages',sa&&!w.saFixed?list(__sa.STG.map((n,k)=>{const c=window.saActSeed(n).length;return[`${k+1}. ${n}`,c?pl(c,'rule'):'No rules']})):vs.length?list(vs.map((s,k)=>{const n=s.items.filter(x=>x.kind==='rule').length;return[`${k+1}. ${s.name}`,n?pl(n,'rule'):'No rules']})):none('No stages yet'))}
  h+=card(`Application <span class="font-normal text-grey-600">(${pl(nq,'question')})</span>`,'application',(S2.length?list(S2.map(s=>[s.name,pl(s.qs.length,'question')])):none(c?'No sections yet':'No questions for this program only'))+(c?'':'<div class="text-xs text-grey-600 mt-2">Your Core Application questions are added on top.</div>'));
- h+=card(`Documents <span class="font-normal text-grey-600">(${w.docs.length})</span>`,'documents',w.docs.length?list(w.docs.map(d=>[d.name||'Untitled document',d.required?'Required':'Optional'])):none('No documents requested'));return h}
+ h+=card(`Documents <span class="font-normal text-grey-600">(${w.docs.length})</span>`,'documents',w.docs.length?list(w.docs.map(d=>[d.name||'Untitled document',(d.required?'Required':'Optional')+(!c&&secStage(d)?' · '+esc(secStage(d).name):'')])):none('No documents requested'));return h}
 function pgReview(){const c=core(),w=W(),live=c?w.created:w.live,I=issues(),E=I.filter(x=>x.lvl==='err'),Wn=I.filter(x=>x.lvl==='warn'),C=live?changes():[],no=live&&!C.length;st={I};const word=live?'Publish changes':c?'Publish application':'Publish program',busy=S._pub==='busy';
  const it=x=>`<li class="flex items-center gap-3 py-2.5 text-sm">${ic('info',18,x.lvl==='err'?'#E02424':'#C2410C')}<span class="flex-1 min-w-0"><span class="block text-grey-1000">${esc(x.t)}</span><span class="block text-xs text-grey-600">${esc(x.step)}${x.sub?' · '+esc(x.sub):''}</span></span><button class="text-sm font-medium text-primary-1000 hover:underline shrink-0" data-act="rvGo" data-i="${I.indexOf(x)}">Go to step</button></li>`;
  const top=E.length?`<div class="rounded-xl border border-red-200 bg-white p-5 mb-3" role="alert" data-rv-err><div class="text-base font-semibold text-red-700">${pl(E.length,'thing')} to fix before you publish</div><ul class="divide-y divide-primary-100 mt-2">${E.map(it).join('')}</ul></div>`:`<div class="rounded-xl bg-green-50 border border-green-200 px-5 py-4 mb-3 flex items-center gap-3 text-sm text-green-800" role="status" data-rv-ok>${ic('tickCircle',22,'#0E9F6E')}<span><b class="font-semibold">${no?'Nothing has changed yet.':'Everything required is complete.'}</b> ${no?'Edit a step, then come back to publish.':'Review the details, then publish.'}</span></div>`;
@@ -18020,7 +18090,7 @@ function pgReview(){const c=core(),w=W(),live=c?w.created:w.live,I=issues(),E=I.
 /* ---- done */
 window.pubDone=()=>{const w=S.wiz,sa=isSA(),k=sa?'progSa':'progEx',L=S.T[k],f=w.info,d=x=>x?new Date(x+'T12:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).replace('Sept','Sep'):'—',was=w.live;w.doneR.add('create/documents');let r=w.editId&&L.find(x=>x.id===w.editId);
  if(!r){const n=Math.max(...[...S.T.progEx,...S.T.progSa].map(x=>+x.code.replace(/\D/g,'')))+1;r={id:(sa?'PS':'PE')+'n'+n,code:'#PRG-'+n,responses:0,...(sa?{}:{deadline:'—',partners:0})};L.unshift(r)}
- Object.assign(r,{name:f.name.trim(),status:'Active',stages:w.stages.filter(s=>!s.hidden).length},sa?{schools:(w.sch?.pick||[]).length,ccs:[...new Set((w.sch?.pick||[]).map(id=>(SCH_ALL.find(s=>s[0]===id)||[])[2]).filter(Boolean))]}:{start:d(f.allYear?'':f.start)});
+ Object.assign(r,{name:f.name.trim(),status:was&&r.status?r.status:'Active',stages:w.stages.filter(s=>!s.hidden).length},sa?{schools:(w.sch?.pick||[]).length,ccs:[...new Set((w.sch?.pick||[]).map(id=>(SCH_ALL.find(s=>s[0]===id)||[])[2]).filter(Boolean))]}:{start:d(f.allYear?'':f.start)});
  (S.progWiz=S.progWiz||{})[r.id]=structuredClone({info:w.info,stages:w.stages,sections:w.sections,docs:w.docs,sch:w.sch||null,com:w.com||null,saFixed:w.saFixed});const id=r.id;
  successModal({title:was?'Changes published':'Program published',body:was?'New applications will use the updated program.':'Students can now see "'+esc(r.name)+'" and apply.',actions:[{label:'View program',fn:()=>setTimeout(()=>H.progEdit({dataset:{id}}),0)},{label:'Back to programs',cls:'btn-p',fn:()=>{resetWiz();go('programs')}}]})};
 const coreBase=()=>{const c=S.core;c.base=structuredClone({sections:c.sections,docs:c.docs})};
@@ -18319,15 +18389,14 @@ function ledAddPay(r,pre){const l=led(r),O=l.inv.filter(i=>!i.void&&due(i)>0);if
     r.upd=0;r.updWhat='Payment recorded';rr(r);undoToast(`${money(a)} recorded for ${i.no}`,()=>{i.payments=i.payments.filter(x=>x!==p);rr(r)});askDone(r,pon)}}]});
   $('#layer [data-pinv]')?.addEventListener('click',e=>{e.stopPropagation();openMenu(e.currentTarget,O.map(x=>({label:lab(x)})),v=>{const f=O.find(x=>lab(x)===v);if(f&&f.no!==sel){sel=f.no;amt=null;err=''}draw()},{cur:lab(i),fit:1})})};
  draw()}
-function ledVoid(r,no){const i=led(r).inv.find(x=>x.no===no);if(!i)return;if(!canVoidI(i)){toast('Remove its payments first, then void the whole invoice');return}hold();let rs=CVR[0],err='',oth='',nt='';
+function ledVoid(r,no){const i=led(r).inv.find(x=>x.no===no);if(!i)return;if(!canVoidI(i)){toast('Remove its payments first, then void the whole invoice');return}hold();let rs=CVR[0],err='',txt=rs;
  const draw=()=>{modal({title:'Void invoice?',body:`<div class="flex flex-col gap-4">${uaNote(`${esc(i.no)}${i.title?' · '+esc(i.title):''} · ${money(i.amount)} · due ${esc(uaDate(i.due))} · ${esc(r.name)}`)}
    ${uaF('<span>Reason <span class="text-red-600" aria-hidden="true">*</span></span>',uaOpts('ivr',CVR,rs))}
-   <div data-ivo class="${rs==='Other'?'':'hidden'}">${uaF('<span>Other reason <span class="text-red-600" aria-hidden="true">*</span></span>',`<input class="inp w-full" data-uf="ivo" maxlength="120" value="${esc(oth)}" placeholder="Why this invoice won't be paid">`)}${err?`<p class="text-xs text-red-600 mt-1" role="alert">${esc(err)}</p>`:''}</div>
-   ${uaF('<span>Note (optional)</span>',`<textarea class="inp w-full" data-uf="ivn" maxlength="500" placeholder="Anything the team should know">${esc(nt)}</textarea>`)}
+   ${window.voidTxt(txt,err)}
    <p class="text-sm text-grey-600">The invoice stays in the record as Voided and no longer counts as due. You can restore it later.</p></div>`,
-  actions:[{label:'Cancel'},{label:'Void invoice',cls:'btn-red',fn:()=>{rs=uaV('ivr')||rs;oth=(uaVal('ivo')||'').trim();nt=(uaVal('ivn')||'').trim();if(rs==='Other'&&!oth){err='Write the reason';draw();throw 'keep'}
-   i.void={reason:rs==='Other'?oth:rs,note:nt,on:uaAdd(0),by:ADMIN_NAME};r.upd=0;r.updWhat='Invoice voided';rr(r);undoToast(`${i.no} voided`,()=>{delete i.void;rr(r)});askDone(r)}}]});
-  const g=$('#layer [data-ug="ivr"]');g&&g.addEventListener('click',()=>setTimeout(()=>{const v=g.dataset.v;$('#layer [data-ivo]')?.classList.toggle('hidden',v!=='Other');if(v==='Other')$('#layer [data-uf="ivo"]')?.focus()}),true)};
+  actions:[{label:'Cancel'},{label:'Void invoice',cls:'btn-red',fn:()=>{rs=uaV('ivr')||rs;txt=(uaVal('ivo')||'').trim();if(!txt){err='Write the reason';draw();throw 'keep'}
+   i.void={reason:txt,type:rs,note:'',on:uaAdd(0),by:ADMIN_NAME};r.upd=0;r.updWhat='Invoice voided';rr(r);undoToast(`${i.no} voided`,()=>{delete i.void;rr(r)});askDone(r)}}]});
+  window.voidWire()};
  draw()}
 function ledRestore(r,no){const i=led(r).inv.find(x=>x.no===no);if(!i||!i.void)return;const v=i.void;delete i.void;r.upd=0;r.updWhat='Invoice restored';rr(r);undoToast(`${i.no} restored`,()=>{i.void=v;rr(r)})}
 function payAct(v,r,p){const i=p.inv;if(p.refunds.length)return;hold();
@@ -18576,6 +18645,21 @@ H.wizPlcOpen=()=>{const i=S.wiz.info,sel=new Set(i.plc||[]);let q='';
  const ly=$('#layer');sync();const box=ly.querySelector('[data-pll]');
  ly.querySelector('[data-plq]').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();box.innerHTML=list()});
  box.addEventListener('change',e=>{const c=e.target.closest('[data-plc]');if(!c)return;c.checked?sel.add(c.dataset.plc):sel.delete(c.dataset.plc);c.closest('label').classList.toggle('border-primary-1000',c.checked);c.closest('label').classList.toggle('bg-primary-50',c.checked);sync()})};
+})();
+</script>
+<script>
+/* ===== 31 Dec 2026 (Saeed) — handoff notes HN-07 and HN-11 ===== */
+(()=>{
+/* HN-07: the Follow-up tooltip names the answer as it is typed */
+document.addEventListener('input',e=>{const t=e.target;if(!/\.answers\.\d+$/.test(t.dataset?.bind||''))return;const b=t.parentElement?.querySelector('[data-act=addFu][data-tip]');if(b)b.dataset.tip=fuTip(t.value)});
+/* HN-11: a click outside the open card (question, rule, document) closes it. Menus, popups, drawers and the preview live outside #page, so they never count.
+   Buttons that act on the page keep doing only their own job, except panel headers and the steps row. */
+let inside=false;const CARD='.qsel';
+document.addEventListener('mousedown',e=>{inside=!!e.target.closest?.(CARD)||!!document.querySelector('.popover,.pop2,#layer .modal')},true);
+const openSel=()=>{if(!/^(create|core)\/(stages|application|documents)$/.test(rb()))return null;const w=cx();return {w,on:rb().endsWith('documents')?w.docSel>=0:rb().endsWith('stages')?!!w.ruleSel:!!w.qSel}};
+document.addEventListener('click',e=>{const t=e.target;if(inside||!t.closest?.('#page')||t.closest(CARD)||t.closest('[data-closed]'))return;
+ const a=t.closest('[data-act]')?.dataset.act;if(a&&!['pcol','wstep','cstep'].includes(a))return;if(!openSel()?.on)return;
+ setTimeout(()=>{const o=openSel();if(!o?.on)return;if(rb().endsWith('documents'))o.w.docSel=-1;else if(rb().endsWith('stages'))o.w.ruleSel=null;else o.w.qSel=null;render(1)},0)},true);
 })();
 </script>
 </body>
